@@ -74,3 +74,83 @@
 @media(max-height:620px){.lw-game .lw-story-opening h2{font-size:30px}.lw-game .lw-prologue.lw-story-opening{padding:16px 22px}.lw-story-opening-actions{margin:10px 0}.lw-game .lw-story-opening .lw-small{display:none}}
 /* Four HUD actions stay together; the connection notice begins below their touch targets. */
 @media(max-width:640px){.lw-game .lw-hud{position:relative;box-sizing:border-box}.lw-game .lw-hud-place{max-width:100%}.lw-game .lw-hud-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}.lw-game .lw-hud-actions button{min-width:0;min-height:44px;font-size:12px;padding:6px 4px}.lw-game .lw-sync{position:relative;top:auto;right:auto;width:fit-content;max-width:calc(100% - 24px);margin:8px 12px 0 auto;box-sizing:border-box}}
+
+/* Keep dismissal controls visible while the panel content scrolls. */
+.lw-story-journal[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lw-story-journal-head,
+.lw-story-sections,
+.lw-story-journal-footer {
+  flex: none;
+}
+
+.lw-story-journal-body,
+.lw-overlay-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.lw-game .lw-overlay {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #162922;
+  border: 1px solid #bfa77577;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px #0007;
+}
+
+.lw-overlay-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #bfa77555;
+  color: #f2ecd9;
+}
+
+.lw-game .lw-overlay-body > .lw-card {
+  margin: 0;
+}
+
+.lw-game .lw-compass > .lw-dialog .lw-close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #193b30;
+  color: #f4ecd6;
+}
+
+@media (min-width: 768px) and (max-height: 900px) {
+  .lw-game .lw-hud-actions { gap: 6px; }
+  .lw-game .lw-hud-actions button { padding-inline: 10px; }
+  .lw-story-journal-head { padding-block: 14px; }
+  .lw-story-journal-footer { padding-block: 10px; }
+  .lw-game .lw-model-panel {
+    box-sizing: border-box;
+    max-height: calc(100% - 48px);
+    padding: 14px;
+  }
+}
+
+.quest-world-viewport .lw-game .lw-overlay-body .lw-small,
+.quest-world-viewport .lw-game .lw-overlay-body small {
+  color: #52645a;
+}
+
+@media (min-width: 1024px) {
+  .quest-world-viewport .lw-game .lw-overlay {
+    left: auto;
+    right: 12px;
+    width: min(580px, calc(100% - 24px));
+    transform: none;
+  }
+}
