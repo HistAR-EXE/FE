@@ -4,6 +4,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {Sky} from 'three/addons/objects/Sky.js'
 import type {Kit} from '../../time-portal/tunnel3d/kit'
+import {rendererEnvironment} from './rendererEnvironmentCache'
 
 // G3 immersive integration: runtime loader for the optimized R2 asset set (public/living-world/r2, built by
 // FE/scripts/build-r2-runtime-assets.mjs from Poly Haven CC0 + Quaternius CC0 sources).
@@ -78,7 +79,10 @@ export function cardClump(size=2){
  out.setAttribute('normal',new T.BufferAttribute(n,3));out.setIndex(idx);return out
 }
 /** Lighting environments without HDR downloads: studio room (S0, interiors) or an analytic sky (outdoors). */
-export function roomEnvironment(renderer:T.WebGLRenderer){const pm=new T.PMREMGenerator(renderer);const env=new RoomEnvironment();const rt=pm.fromScene(env,.04);env.dispose();pm.dispose();return rt}
+export function roomEnvironment(renderer:T.WebGLRenderer){return rendererEnvironment(renderer,()=>{
+ const pm=new T.PMREMGenerator(renderer),env=new RoomEnvironment()
+ try{return pm.fromScene(env,.04)}finally{env.dispose();pm.dispose()}
+})}
 export function skyEnvironment(renderer:T.WebGLRenderer,scene:T.Scene,sunDir:T.Vector3){
  // The analytic sky is the visible backdrop only: its sun disc overflows half-float PMREM targets (NaN → black PBR),
  // so image-based lighting comes from the neutral room environment instead.

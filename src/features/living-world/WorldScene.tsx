@@ -26,6 +26,7 @@ export default function WorldScene(props:Props){
  const host=useRef<HTMLDivElement>(null),live=useRef(props)
  const walkCamera=useRef<{zone:string;position:THREE.Vector3;target:THREE.Vector3;firstPerson:boolean}|null>(null)
  const rendererRef=useRef<THREE.WebGLRenderer|null>(null)
+ const releaseRendererEnvironment=useRef<(()=>void)|null>(null)
  useEffect(()=>{live.current=props},[props])
  // OrbitControls disconnects from canvas.getRootNode(). Dispose before React detaches the canvas,
  // otherwise its document key listener is removed from the detached root and retains the whole scene.
@@ -64,6 +65,8 @@ export default function WorldScene(props:Props){
   cleanup=()=>{stopPreview();previewKit.dispose();renderer.domElement.remove()}
   void Promise.all([prepareWorldZone(zone),immersive?prepareR2Zone(zone).then(m=>{R=m}):null]).then(async()=>{
   if(cancelled)return
+  const runtime=R
+  if(runtime)releaseRendererEnvironment.current=()=>runtime.disposeRendererEnvironment(renderer)
   stopPreview();previewKit.dispose()
   renderer.domElement.dataset.readiness='building'
   const kit=new Kit(),scene=new THREE.Scene(),labels:Label[]=[]
@@ -117,6 +120,7 @@ export default function WorldScene(props:Props){
   if(R){const b=r2Bytes();renderer.domElement.dataset.r2Zone=JSON.stringify({zone,view:tunnelWalk?'walk':xray?'xray':'surface',r2BytesThisZone:b.encoded-bytesBefore.encoded,r2FilesThisZone:b.files-bytesBefore.files,r2BytesSession:b.encoded,prepareMs:Math.round(performance.now()-loadStart)})}
   if(s2){camera.position.set(7,6,9);controls.target.set(0,.6,-.7);controls.minDistance=4;controls.maxDistance=20;controls.minAzimuthAngle=-Math.PI/3;controls.maxAzimuthAngle=Math.PI/3;controls.maxPolarAngle=1.25}
   if(env){const c=env.camera;camera.position.set(...c.position);controls.target.set(...c.target);controls.minDistance=c.min;controls.maxDistance=c.max;controls.maxPolarAngle=c.polar;controls.minAzimuthAngle=-Math.PI/2.6;controls.maxAzimuthAngle=Math.PI/2.6;if(zone!=='S0'){sun.position.set(-2,9,5);hemi.intensity=2.8}else{sun.color.set('#ffd9a8');sun.position.set(-6,6,3)}}
+  if(R)renderer.domElement.dataset.environmentCache=JSON.stringify(R.rendererEnvironmentStats(renderer))
   // Tunnel readability: a soft warm fill that travels with the Avatar (gameplay light, not a depicted lamp).
   const fill=tunnelWalk?new THREE.PointLight('#ffcf9a',1.1,3.6,1.5):null;if(fill)scene.add(fill)
   const doors=R&&zone.startsWith('L')&&!xray?R.buildPassages(scene,kit,zone):{}
@@ -419,6 +423,6 @@ export default function WorldScene(props:Props){
   }).catch((error:unknown)=>{console.error('[living-world] scene build failed',error);cleanup();if(!cancelled)live.current.onFailure()})
   return()=>{cancelled=true;cleanup()}
  },[props.shell.zone,props.proof,props.view])
- useLayoutEffect(()=>()=>{rendererRef.current?.dispose();rendererRef.current=null},[])
+ useLayoutEffect(()=>()=>{try{releaseRendererEnvironment.current?.()}finally{releaseRendererEnvironment.current=null;rendererRef.current?.dispose();rendererRef.current=null}},[])
  return <div className="lw-canvas" ref={host} aria-label="Mô hình tương tác: chọn chính vật thể để đến gần và tương tác. Có điều khiển tương đương bên cạnh." />
 }

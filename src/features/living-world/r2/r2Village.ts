@@ -134,7 +134,7 @@ export function buildVillage(scene:T.Scene,kit:Kit,renderer:T.WebGLRenderer,vari
  // ---- rigged people: người dân mặc áo bà ba khăn rằn giản dị; chiến sĩ mặc quân phục xanh lá, nón tai bèo, áo choàng vải dù ----
  const extras:RigActor[]=[]
  if(s2Only){
-  const cook=createRigActor(root,kit,{body:'female',height:1.52,skin:'#be8c69',hair:'Hair_Buns',hairColor:'#120e0b',clothing:{top:'#1f1e1c',bottom:'#191817',scarf:true},idle:'Fixing_Kneeling'})
+  const cook=createRigActor(root,kit,{body:'female',height:1.52,skin:'#be8c69',hair:'Hair_Buns',hairColor:'#120e0b',clothing:{top:'#1f1e1c',bottom:'#191817',scarf:true},idle:'Fixing_Kneeling',sample:true})
   cook.g.position.set(6.6,0,-.3);cook.g.rotation.y=-2.2;extras.push(cook)
   // Chiến sĩ cách mạng ghé thăm hiên nhà kho / xóm nghề (quân phục xanh lá + nón tai bèo + khăn rằn + áo choàng vải dù + bi-đông)
   const sentry=createRigActor(root,kit,{body:'male',height:1.65,skin:'#bc8e6b',hair:'Hair_SimpleParted',hairColor:'#16120e',clothing:{top:'#485b32',bottom:'#3b4a29',style:'soldier',hat:'taibeo',scarf:true,camoCape:true,belt:true,canteen:true},idle:'Idle_Loop',sample:true})
@@ -146,7 +146,7 @@ export function buildVillage(scene:T.Scene,kit:Kit,renderer:T.WebGLRenderer,vari
    :role==='cobbler'?{body:'male' as const,height:1.63,skin:'#b88a68',hair:'Hair_SimpleParted' as const,hairColor:'#15110e',clothing:{top:'#475931',bottom:'#3a4828',style:'soldier' as const,hat:'taibeo' as const,scarf:true,camoCape:true,belt:true,canteen:true}}
    :role==='helper'||role==='crafter'?{body:'female' as const,height:1.55,skin:'#c3936f',hair:'Hair_Buns' as const,brows:true,hairColor:'#120e0b',clothing:{top:'#36281f',bottom:'#1b1a18',hat:'non' as const,scarf:true}}
    :{body:'female' as const,height:1.52,skin:'#be8c69',hair:'Hair_Buns' as const,hairColor:'#120e0b',clothing:{top:'#1f1e1c',bottom:'#191817',scarf:scarf||true},idle:'Sitting_Idle_Loop'}
-  return createRigActor(parent,kit,{...o,sample:role==='crafter'||role==='cobbler'})}}
+  return createRigActor(parent,kit,{...o,sample:s2Only||role==='crafter'||role==='cobbler'})}}
  return {r2,extras}
 }
 
