@@ -214,7 +214,8 @@ export default function WorldScene(props:Props){
    else{
     const moving=!!s.path.length;avatar.g.position.set(s.position[0],0,s.position[1]);avatar.g.rotation.y=s.heading;avatar.contact.position.set(s.position[0],.005,s.position[1])
     avatar.legs.forEach((leg,i)=>{leg.rotation.x=moving&&!reduced?Math.sin(t*9+i*Math.PI)*.32:0});avatar.left.rotation.x=moving&&!reduced?Math.sin(t*9)*.25:0;avatar.right.rotation.x=moving&&!reduced?-Math.sin(t*9)*.25:0
-    if(npc){const talking=p.talk==='KHA'||p.talk==='MACHINE';if(npc===rigNpc)rigNpc?.setTalking(p.talk==='KHA');npcFacing.set(s.position[0],0,s.position[1]);const want=talking?Math.atan2(npcFacing.x-npc.g.position.x,npcFacing.z-npc.g.position.z):.5;npc.g.rotation.y+=(want-npc.g.rotation.y)*Math.min(1,dt*4);npc.g.position.y=reduced?0:Math.sin(t*1.6)*.008
+    if(npc&&npc===rigNpc&&R){R.updateStationGuardian(rigNpc,s.position,p.talk??null,dt)}
+    else if(npc){const talking=p.talk==='KHA'||p.talk==='MACHINE';npcFacing.set(s.position[0],0,s.position[1]);const want=talking?Math.atan2(npcFacing.x-npc.g.position.x,npcFacing.z-npc.g.position.z):.5;npc.g.rotation.y+=(want-npc.g.rotation.y)*Math.min(1,dt*4);npc.g.position.y=reduced?0:Math.sin(t*1.6)*.008
      npc.reach(p.talk==='MACHINE'||(talking&&!reduced&&Math.sin(t*1.2)>.3)?new THREE.Vector3(0,1.4,-1.05):null)}
     env?.update(t,dt,{reduced,working:p.working||!!p.departing,active:p.departing?'MACHINE':p.talk??null,hatch:p.hatch,p2:p.p2,p2Era:p.p2Era,completed:p.completed,selectedTarget:p.selectedTarget,hidden:document.hidden,player:p.passageMotion?null:s.position,atmosphere:p.atmosphere,modelView:p.modelView})
     // Q1 hatch: kneel and sweep, lift the lid with both hands, then crawl down into the shaft (S1 only, rigged Avatar).
@@ -414,6 +415,7 @@ export default function WorldScene(props:Props){
     if(at){entry.element.style.transform='none';entry.element.style.left=`${at.x}px`;entry.element.style.top=`${at.y}px`;occupied.push({...at,width,height})}
    }
    if(Math.floor(t)!==lastStat){lastStat=Math.floor(t);renderer.domElement.dataset[s2?'s2Render':'zoneRender']=JSON.stringify({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures})
+    if(zone==='S0'&&rigNpc)renderer.domElement.dataset.guardian=JSON.stringify({identity:rigNpc.g.children[0]?.userData.identity,activeContact:!!rigNpc.g.userData.activeContact,y:rigNpc.g.position.y})
     if(['L1-C','S2','S3','S4','L2-B'].includes(zone)){const actors:unknown[]=[];let legacyMeshes=0;scene.traverse(o=>{if(o.userData.characterArt)actors.push({art:o.userData.characterArt,ambientReaction:o.userData.ambientReaction,position:o.position.toArray(),activeContact:o.userData.activeContact,contactFrame:o.userData.contactFrame,footFrame:o.userData.footFrame,workbench:o.userData.workbench?{...o.userData.workbench,screenHands:(o.userData.workbench.handles as number[][]).map(v=>new THREE.Vector3().fromArray(v).project(camera).toArray())}:undefined});if(o instanceof THREE.Mesh&&/superhero/i.test(o.name))legacyMeshes++});renderer.domElement.dataset.characterQc=JSON.stringify({actors,legacyMeshes})}
    }
   };

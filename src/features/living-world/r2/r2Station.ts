@@ -3,6 +3,7 @@ import type {Kit} from '../../time-portal/tunnel3d/kit'
 import type {ZoneEnv} from '../zoneEnvironments'
 import {pbr,ensureUv1,place,canvasTexture,leafCard,cardClump,preload,roomEnvironment} from './r2Assets'
 import {createRigActor,R2_CHAR_FILES,type RigActor} from './r2Actors'
+import {dressChronoGuardian} from './chronoGuardian'
 
 // S0 · Trạm thời gian — R2 integration into the playable build (LOOKDEV CANDIDATE, fictional present-day station).
 // Gameplay frame is unchanged: walk grid |x|<3.5, |z|<2.5; Kha at (-2,-1); MACHINE at (0,-1), approached from (0,0).
@@ -103,7 +104,8 @@ export function buildStation(scene:T.Scene,kit:Kit,renderer:T.WebGLRenderer):Sta
  titles.forEach((title,k)=>{const t=canvasTexture(512,300,(x,w,h)=>{x.fillStyle='#06141a';x.fillRect(0,0,w,h);x.strokeStyle='rgba(127,214,255,0.18)';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}x.fillStyle='#e6b07a';x.font='600 26px sans-serif';x.fillText(title,20,40);x.strokeStyle='#7fd6ff';x.lineWidth=2;x.beginPath();for(let i=0;i<w;i+=8)x.lineTo(i,h*.6+Math.sin(i*.04+k)*30*(k%2?1:.5));x.stroke()});kit.track(t);const a=(k-2)*.2;box(.68,.42,.03,std({color:'#000',emissive:'#fff',emissiveMap:t,emissiveIntensity:.8}),[(k-2)*.7,1.3+(k%2)*.05,-.2+Math.abs(k-2)*.1],G,[-.08,-a,0])})
  place(G,'industrial_wall_lamp',[-1.9,2,-.6],{rotY:.4})
  const opsLight=new T.PointLight('#9fdcff',1.5,4,2);opsLight.position.set(0,2,.4);G.add(opsLight)
- const kha=createRigActor(scene,kit,{body:'male',height:1.76,skin:'#c99a7a',hair:'Hair_SimpleParted',brows:true,hairColor:'#0f0d0c',clothing:{top:'#1f2a33',bottom:'#2a2f35',style:'modern'}})
+ const kha=createRigActor(scene,kit,{body:'male',height:1.92,skin:'#936952',hair:'Hair_SimpleParted',brows:true,hairColor:'#b6c2cc',clothing:{top:'#13232e',bottom:'#17212c',style:'modern'},sample:true})
+ dressChronoGuardian(kha.g.children[0] as T.Group,kit)
 
  // ---- timeline wall (right) ----
  const tl=canvasTexture(1536,576,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#071319');g.addColorStop(1,'#0c1f26');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='rgba(127,214,255,0.5)';x.lineWidth=4;x.beginPath();x.moveTo(60,h*.55);x.lineTo(w-60,h*.55);x.stroke()
