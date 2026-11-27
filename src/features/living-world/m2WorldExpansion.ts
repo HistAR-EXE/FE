@@ -526,6 +526,7 @@ export type ActivityCompletionContext = {
   riceProcessed: number
   memorialChoice?: string | null
   memorialPhase?: string | null
+  epilogueReturned?: boolean
   atmosphereSeen?: boolean
   echoSeen?: boolean
   modelCompared?: boolean
@@ -886,13 +887,13 @@ export const CROSS_ACTIVITY_CHAINS_8: readonly CrossActivityChain[] = [
     progressCount: ctx => {
       const checks = [
         ctx.facts.includes('MS_SYNTHESIS_COMPLETE'),
-        ctx.facts.includes('MS_SYNTHESIS_COMPLETE') && Boolean(ctx.memorialPhase),
+        ctx.epilogueReturned === true,
         hasActivity('A01', ctx),
         hasActivity('A21', ctx),
       ]
       return { done: checks.filter(Boolean).length, total: 4 }
     },
-    isUnlocked: ctx => ctx.facts.includes('MS_SYNTHESIS_COMPLETE') && hasActivity('A01', ctx) && hasActivity('A21', ctx),
+    isUnlocked: ctx => ctx.facts.includes('MS_SYNTHESIS_COMPLETE') && ctx.epilogueReturned === true && hasActivity('A01', ctx) && hasActivity('A21', ctx),
   },
 ]
 

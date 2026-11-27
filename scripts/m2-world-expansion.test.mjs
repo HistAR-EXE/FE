@@ -227,6 +227,7 @@ test('M2 catalogs 24 entries but source pending A17 and C06 cannot complete', ()
     riceProcessed: 6,
     memorialChoice: 'FLOWERS',
     memorialPhase: 'OFFERED',
+    epilogueReturned: true,
     atmosphereSeen: true,
     echoSeen: true,
     modelCompared: true,
@@ -283,6 +284,16 @@ test('M2 catalogs 24 entries but source pending A17 and C06 cannot complete', ()
     const prog = chain.progressCount(fullCtx)
     assert.equal(prog.done, prog.total - (chain.code === 'C06' ? 1 : 0), `Chain ${chain.code} must count only complete steps`)
   }
+  const epilogue = CROSS_ACTIVITY_CHAINS_8.find(chain => chain.code === 'C08')
+  const memorialWithoutReturn = { ...fullCtx, epilogueReturned: false }
+  assert.equal(epilogue.isUnlocked(memorialWithoutReturn), false)
+  assert.deepEqual(epilogue.progressCount(memorialWithoutReturn), { done: 3, total: 4 })
+
+  const withoutPrivateCreations = { ...fullCtx, m2: initialM2OwnerState() }
+  for (const code of ['C04', 'C07', 'C08']) {
+    assert.equal(CROSS_ACTIVITY_CHAINS_8.find(chain => chain.code === code).isUnlocked(withoutPrivateCreations), false)
+  }
+
 })
 
 test('M2 NPC conversation profiles (A22), sound echoes (A16), and owner-isolated personal creations (A18-A21) work cleanly', () => {

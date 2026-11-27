@@ -529,6 +529,7 @@ function InternalWorldPage({presentation}:{presentation:'standalone'|'product'})
   riceProcessed:rice.processed,
   memorialChoice:memorial?.choice??null,
   memorialPhase:memorial?.phase??null,
+  epilogueReturned,
   atmosphereSeen,
   echoSeen,
   modelCompared,

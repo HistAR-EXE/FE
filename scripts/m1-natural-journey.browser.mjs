@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url'
 const feDir=fileURLToPath(new URL('..',import.meta.url))
 
 const [output,build,user1File,user2File]=process.argv.slice(2)
-const out=path.resolve(output),base='http://127.0.0.1:5419',api=(process.env.LW_CORE_BACKEND??'http://127.0.0.1:8096')+'/api/v2/worlds/cuchi-mach-song'
+const out=path.resolve(output),base=process.env.LW_EXISTING_BASE??'http://127.0.0.1:5419',api=(process.env.LW_CORE_BACKEND??'http://127.0.0.1:8096')+'/api/v2/worlds/cuchi-mach-song'
 mkdirSync(out,{recursive:true})
 const user1=JSON.parse(readFileSync(user1File,'utf8').replace(/^\uFEFF/,''))
 const user2=user2File?JSON.parse(readFileSync(user2File,'utf8').replace(/^\uFEFF/,'')):null
@@ -18,19 +18,24 @@ const sign=user=>{
  const p=Buffer.from(JSON.stringify({sub:user.email,userId:user.id,role:'USER',exp:Math.floor(Date.now()/1000)+3600})).toString('base64url')
  return `${h}.${p}.${createHmac('sha256','local-g2-browser-test-key-not-production-20261101').update(`${h}.${p}`).digest('base64url')}`
 }
-const token1=sign(user1),token2=user2?sign(user2):null
-const buildIndexSha256=createHash('sha256').update(readFileSync(path.join(build,'index.html'))).digest('hex')
+const token1=user1.accessToken??sign(user1),token2=user2?(user2.accessToken??sign(user2)):null
+const buildIndexSha256=process.env.LW_EXISTING_BASE?null:createHash('sha256').update(readFileSync(path.join(build,'index.html'))).digest('hex')
+const priorFile=process.env.LW_M2_RESUME_EVIDENCE
+const prior=priorFile?JSON.parse(readFileSync(priorFile,'utf8')):null
+if(prior&&(prior.primaryUserId!==user1.id||!prior.checks.some(c=>c.id==='M1-all-15-zones-6-quests-8-activities-visited-naturally'&&c.result==='PASS'))){
+ throw new Error('M2 continuation requires successful M1 evidence for the same account')
+}
 const result={
  milestone:'Natural M1 Walkthrough (15 zones, 6 quests, 8 activities + eligible bridges, no seeded facts or HTTP shortcuts)',
  buildIndexSha256,
  primaryUserId:user1.id,
  alternateOrderUserId:user2?.id??null,
- visitedZones:[],
- checks:[],
+ visitedZones:[...(prior?.visitedZones??[])],
+ checks:[...(prior?.checks??[])],
  errors:[],
 }
 const save=()=>writeFileSync(path.join(out,'results.json'),JSON.stringify(result,null,2))
-const server=spawn(process.execPath,[path.join(feDir,'node_modules/vite/bin/vite.js'),'preview','--outDir',path.resolve(build),'--host','127.0.0.1','--port','5419','--strictPort'],{cwd:feDir,windowsHide:true,stdio:'ignore',env:{...process.env,HISTAR_LOCAL_API_TARGET:process.env.LW_CORE_BACKEND??'http://127.0.0.1:8096'}})
+const server=process.env.LW_EXISTING_BASE?null:spawn(process.execPath,[path.join(feDir,'node_modules/vite/bin/vite.js'),'preview','--outDir',path.resolve(build),'--host','127.0.0.1','--port','5419','--strictPort'],{cwd:feDir,windowsHide:true,stdio:'ignore',env:{...process.env,HISTAR_LOCAL_API_TARGET:process.env.LW_CORE_BACKEND??'http://127.0.0.1:8096'}})
 
 let browser,context,page,video
 try{
@@ -42,10 +47,16 @@ try{
  const stateFor=async token=>{const r=await context.request.get(api+'/state',{headers:{Authorization:`Bearer ${token}`}});expect(r.status()).toBe(200);return(await r.json()).data}
  // Verify primary account starts completely clean (zero facts, zero foundations, zero activities, revision 0)
  const initial=await stateFor(token1)
- expect(initial.revision).toBe(0)
- expect(initial.facts).toEqual([])
- expect(initial.foundations).toEqual([])
- expect(initial.activities).toEqual([])
+ if(prior){
+  expect(initial.checkpoint.zone).toBe('S5')
+  expect(initial.facts).toEqual(prior.primaryFinalState.facts)
+  expect(initial.activities).toEqual(prior.primaryFinalState.activities)
+ }else{
+  expect(initial.revision).toBe(0)
+  expect(initial.facts).toEqual([])
+  expect(initial.foundations).toEqual([])
+  expect(initial.activities).toEqual([])
+ }
 
  await page.addInitScript(({user,token})=>{
   if(!sessionStorage.getItem('m1_natural_auth')){
@@ -90,6 +101,12 @@ try{
  }
  const openProof=async()=>{const d=page.locator('.lw-core-proof');if(!await d.evaluate(e=>e.open))await d.locator(':scope > summary').click();return d}
 
+ let finalPrimary
+ if(prior){
+  await ready('S5')
+  finalPrimary=initial
+  result.primaryFinalState=initial
+ }else{
  // --- ZONE 1: S0 (Trạm thời gian) & ZONE 2: S5 standalone visit before departure ---
  await ready('S0')
  const gpu=await page.locator('canvas').evaluate(c=>{const gl=c.getContext('webgl2'),ext=gl.getExtension('WEBGL_debug_renderer_info');return gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)})
@@ -240,7 +257,8 @@ try{
  // --- ZONE 10: L2-D (Trạm ký ức cấu trúc · A24 model bridge) ---
  await travel('REST_MIDDLE','L2-A')
  await travel('MIDDLE_MODEL','L2-D')
- await approach('MODEL_COMPARE');await page.keyboard.press('e')
+ await approach('MODEL_COMPARE')
+ await page.getByRole('button',{name:'Quan sát sa bàn',exact:true}).click()
  const modelDialog=page.getByRole('dialog',{name:'Quan sát sa bàn',exact:true})
  await expect(modelDialog).toBeVisible()
  await modelDialog.getByRole('button',{name:'Tách các lớp',exact:true}).click()
@@ -409,7 +427,7 @@ try{
  // Return from S5 to S0 and back to S5 to verify roundtrip preserves epilogue: RETURNED
  await travel('MEMORIAL_STATION','S0',true)
  await travel('STATION_MEMORIAL','S5',true)
- const finalPrimary=await stateFor(token1)
+ finalPrimary=await stateFor(token1)
  expect(finalPrimary.checkpoint.epilogue).toBe('RETURNED')
  expect(finalPrimary.foundations.length).toBe(5)
  expect(finalPrimary.facts.length).toBe(26)
@@ -418,8 +436,10 @@ try{
  result.primaryFinalState=finalPrimary
  result.checks.push({id:'M1-all-15-zones-6-quests-8-activities-visited-naturally',result:'PASS'})
 
+ }
+
  // Optional M2 continuation uses the SAME naturally completed primary account; no seeded checkpoints/facts.
- if(process.env.LW_M2_EXTENSION==='true'){
+ if(prior||process.env.LW_M2_EXTENSION==='true'){
   result.m1VisitedZones=[...result.visitedZones]
   const m2Targets=[]
   const doStep=async id=>{await approach(id);await page.keyboard.press('e');await expect.poll(async()=>(await stateFor(token1)).activities.includes(id)).toBe(true);m2Targets.push(id)}
@@ -581,5 +601,5 @@ try{
  await context?.close()
  if(video)await video.saveAs(path.join(out,'m1-natural-journey.webm')).catch(()=>{})
  await browser?.close()
- server.kill()
+ server?.kill()
 }
