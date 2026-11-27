@@ -154,3 +154,31 @@
     transform: none;
   }
 }
+
+.lw-game .lw-model-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lw-model-panel > h2,
+.lw-model-panel > .lw-model-close {
+  flex: none;
+}
+
+.lw-model-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.lw-model-body > p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.lw-model-panel .lw-model-close {
+  position: static;
+  box-shadow: none;
+}

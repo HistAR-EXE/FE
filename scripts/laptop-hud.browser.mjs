@@ -66,7 +66,16 @@ try {
         await expect(overlay).toHaveCount(0)
         await expect(opener).toBeFocused()
       }
-      console.log(size + ': HUD, journal, atlas and sources passed')
+      await page.getByRole('button', { name: /Gặp người giữ trạm/ }).click()
+      const talk = page.locator('.lw-dialog[data-target="KHA"]')
+      await expect(talk.locator('.lw-close')).toBeFocused()
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('e')
+      await expect(talk).toBeVisible()
+      await page.screenshot({ path: path.join(outputDir, size + '-npc.png') })
+      await page.keyboard.press('Escape')
+      await expect(talk).toHaveCount(0)
+      console.log(size + ': HUD, journal, atlas, sources and NPC passed')
     } finally {
       await context.close()
     }
