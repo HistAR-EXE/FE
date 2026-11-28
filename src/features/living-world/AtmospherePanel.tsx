@@ -14,6 +14,12 @@ export function AtmospherePanel({ phase, zone, onSkip }: Props) {
   const caption = captions[phase]
   const text = phase === 'ALERT' && zone === 'L1-C'
     ? 'Có tiếng ù trầm từ xa trong cảnh dựng. Người nấu và người phụ việc tạm dừng để lắng nghe.'
+    : phase === 'ALERT' && zone === 'L3-B'
+    ? 'Một tiếng rền vọng qua trần đất. Người quân y dừng tay bên giường để lắng nghe.'
+    : phase === 'RECOVERY' && zone === 'L3-B'
+    ? 'Tiếng rền xa dần. Bên ngọn đèn dầu, người quân y lại cúi xuống chăm người nằm nghỉ.'
+    : phase === 'ALERT' && zone === 'L2-C'
+    ? 'Tiếng rền vọng xuống. Đầu bút dừng trên trang giấy. Bên chiếu, người vá áo cũng ngừng kéo chỉ.'
     : phase === 'ALERT' && (zone === 'S3' || zone === 'S4')
     ? 'Có tiếng ù trầm từ xa nơi chân trời. Mọi người trên sân và cánh đồng tạm dừng tay lắng nghe trước khi trở lại nhịp sinh hoạt.'
     : caption.text

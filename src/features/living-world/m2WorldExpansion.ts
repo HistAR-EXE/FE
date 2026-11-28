@@ -526,6 +526,7 @@ export type ActivityCompletionContext = {
   riceProcessed: number
   memorialChoice?: string | null
   memorialPhase?: string | null
+  epilogueReturned?: boolean
   atmosphereSeen?: boolean
   echoSeen?: boolean
   modelCompared?: boolean
@@ -822,7 +823,7 @@ export const CROSS_ACTIVITY_CHAINS_8: readonly CrossActivityChain[] = [
     title: 'Tuyến Nghề và sáng tạo',
     steps: ['A12', 'A13', 'A22'],
     meaning: 'Những vật dụng nhỏ như đôi dép cao su và chiếc túi vải giữ nhịp sống bình thường trong hoàn cảnh đặc biệt.',
-    callbackLine: 'Người thợ dép (S2) & Người giữ góc nghỉ (L2-C): “Đôi dép luồn quai trên sân nắng nay nằm gọn bên góc chiếu nghỉ dưới hầm.”',
+    callbackLine: 'Người thợ dép (S2) & Người vá áo (L2-C): “Đôi dép luồn quai trên sân nắng nay nằm gọn bên góc chiếu nghỉ dưới hầm.”',
     progressCount: ctx => {
       const checks = [hasActivity('A12', ctx), hasActivity('A13', ctx), hasActivity('A22', ctx)]
       return { done: checks.filter(Boolean).length, total: 3 }
@@ -886,13 +887,13 @@ export const CROSS_ACTIVITY_CHAINS_8: readonly CrossActivityChain[] = [
     progressCount: ctx => {
       const checks = [
         ctx.facts.includes('MS_SYNTHESIS_COMPLETE'),
-        ctx.facts.includes('MS_SYNTHESIS_COMPLETE') && Boolean(ctx.memorialPhase),
+        ctx.epilogueReturned === true,
         hasActivity('A01', ctx),
         hasActivity('A21', ctx),
       ]
       return { done: checks.filter(Boolean).length, total: 4 }
     },
-    isUnlocked: ctx => ctx.facts.includes('MS_SYNTHESIS_COMPLETE') && hasActivity('A01', ctx) && hasActivity('A21', ctx),
+    isUnlocked: ctx => ctx.facts.includes('MS_SYNTHESIS_COMPLETE') && ctx.epilogueReturned === true && hasActivity('A01', ctx) && hasActivity('A21', ctx),
   },
 ]
 
@@ -928,19 +929,19 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
     topics: [
       {
         id: 'S1_LIAISON_ATTIRE',
-        question: 'Vì sao các anh chị thường đội nón tai bèo, quàng khăn rằn và khoác áo vải dù?',
+        question: 'Trang phục này có gì đặc biệt?',
         title: 'Trang phục hòa vào tán lá rừng Củ Chi',
         reply: () =>
-          'Ở vùng rừng chồi Củ Chi, chiếc nón tai bèo mềm che nắng mưa mà không vướng cành thấp; tấm vải dù pháo sáng hoặc dù hàng thu được may lại thành áo choàng ngụy trang tiệp màu lá mục; còn chiếc khăn rằn Nam Bộ và đôi dép cao su thì gắn bó với từng bước chân giao liên.',
+          'Chiếc nón mềm giúp tránh vướng cành thấp. Áo choàng trong cảnh tái dựng lấy màu lá mục làm tham chiếu.',
       },
       {
         id: 'S1_LIAISON_OBSERVE',
-        question: 'Đi giữa bìa rừng này cần chú ý điều gì để hiểu đời sống nơi đây?',
-        title: 'Quan sát bằng đôi mắt chậm rãi và tôn trọng',
+        question: 'Tôi nên nhìn ở đâu?',
+        title: 'Dấu vết trên lối mòn',
         reply: ctx =>
           ctx.facts.includes('ENTRANCE_CONFIRMED')
-            ? 'Bạn đã tự mình nhận ra quy luật ngụy trang của mặt đất rừng Củ Chi rồi đó. Từng chiếc lá phủ lại đều là sự cẩn trọng để bảo vệ cả một cộng đồng đang sinh sống bên dưới.'
-            : 'Rừng Củ Chi nhìn thoáng qua chỉ thấy cây bụi và lá rụng, nhưng nếu quan sát kỹ chỗ lối mòn dừng lại hay sắc lá thay đổi trên mặt đất, bạn sẽ dần đọc được câu chuyện ẩn dưới tán rừng.',
+            ? 'Bạn đã tìm thấy lối vào. Xuống dưới, hãy để ý đường đi và không khí.'
+            : 'Thấy chỗ lối mòn đột ngột mất dấu không? Lại gần rồi quan sát mặt đất.',
       },
     ],
   },
@@ -1124,9 +1125,9 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
   NPC_ORGANIZER: {
     targetId: 'NPC_ORGANIZER',
     zone: 'L2-B',
-    speakerLabel: 'NGƯỜI GHI CHÉP · NHÂN VẬT HƯ CẤU GIÁO DỤC',
+    speakerLabel: 'NGƯỜI PHỤ TRÁCH CUỘC HỌP · NHÂN VẬT HƯ CẤU GIÁO DỤC',
     roleTitle: 'Người phụ trách sổ phân công và lưu giữ thư từ tại L2-B',
-    sceneIntro: 'Dưới ánh đèn dầu nơi phòng họp tầng 2, người ghi chép đang đối chiếu sơ đồ các tổ lao động, bếp ăn và trạm chăm sóc.',
+    sceneIntro: 'Người đứng đầu bàn trao đổi với các tổ về phần ăn, nước uống và việc chăm sóc. Bên cạnh, một người ngồi ghi lại phần việc vào sổ.',
     echoId: 'ECHO_L2B_PEN',
     echoPrompt: 'Tiếng lật trang sổ giấy và tiếng trao đổi khẽ bên bàn họp gỗ.',
     echoDescription: 'Âm thanh lật sổ và tiếng thì thầm bàn bạc công việc trong phòng họp ngầm L2-B.',
@@ -1152,7 +1153,7 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
   NPC_MENDER: {
     targetId: 'NPC_MENDER',
     zone: 'L2-C',
-    speakerLabel: 'NGƯỜI GIỮ GÓC NGHỈ · NHÂN VẬT HƯ CẤU GIÁO DỤC',
+    speakerLabel: 'NGƯỜI VÁ ÁO · NHÂN VẬT HƯ CẤU GIÁO DỤC',
     roleTitle: 'Người sắp xếp đồ dùng và khâu vá tại khu nghỉ tầng 2',
     sceneIntro: 'Bên kệ gỗ nhỏ, người phụ việc đang xếp lại chiếc túi vải và đôi dép cao su để nhường chỗ nằm nghỉ cho người vừa đổi ca.',
     echoId: 'ECHO_L2C_REST',
@@ -1210,7 +1211,7 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
     zone: 'L3-C',
     speakerLabel: 'NGƯỜI GIỮ NGUỒN NƯỚC · NHÂN VẬT HƯ CẤU GIÁO DỤC',
     roleTitle: 'Người trông coi chum nước dự trữ và phân phối tầng 3',
-    sceneIntro: 'Bên những chiếc chum sành đặt nơi góc hầm mát lạnh, người giữ nước đang cẩn thận đậy lại nắp gỗ sau khi múc từng gàu.',
+    sceneIntro: 'Bên những chiếc chum sành đặt nơi góc hầm mát lạnh, người giữ nước đang cẩn thận đậy lại nắp gỗ sau khi múc từng gàu. Cạnh đó, một người khác kéo gàu lên từ miệng giếng ngầm tối sâu qua chiếc ròng rọc khung tre; góc hầm phía cửa có chậu giặt, rãnh dẫn nước thải và dây phơi áo.',
     echoId: 'ECHO_L3C_WATER',
     echoPrompt: 'Tiếng gàu múc nước chạm thành chum sành vang nhẹ nơi tầng sâu.',
     echoDescription: 'Âm thanh nước nhỏ giọt và tiếng gàu múc nước trong khoang lưu trữ tầng 3 (L3-C).',
@@ -1225,12 +1226,19 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
             : 'Nước dưới hầm phải tính từng gàu. Chúng tôi chia đều cho hai nơi cần nhất: gian bếp ở tầng 1 để nấu bữa ăn chung và phòng chăm sóc ngay kế bên.',
       },
       {
+        id: 'L3C_WATER_WELL',
+        question: 'Vì sao lại phải đào giếng ngay dưới lòng đất?',
+        title: 'Giếng ngầm giữ nguồn nước an toàn',
+        reply: () =>
+          'Giếng trên mặt đất dễ bị đối phương phát hiện, đầu độc hoặc gài bẫy, nên nước phải lấy từ giếng ngầm trong địa đạo. Một giếng ngầm ở khu Bến Dược được ghi nhận sâu khoảng 15 m, cấp nước uống và sinh hoạt cho cả khu. Nước kéo lên được đổ vào chum có nắp hoặc bịt vải cho lắng và sạch, đun sôi trước khi uống, rồi rót vào bi-đông cho người đi chiến đấu. Nước giặt và nước thải được dẫn theo rãnh vào hố thấm để nền hầm không lầy. Giếng và đồ vật trong phòng này là phục dựng diễn giải.',
+      },
+      {
         id: 'L3C_WATER_SYNTHESIS',
         question: 'Khi nhìn từ nguồn nước này, bạn thấy toàn bộ hệ thống hầm ra sao?',
         title: 'Hội tụ về bức tranh cộng đồng ở L3-D',
         reply: ctx =>
           ctx.facts.includes('CARE_MEANING_CONFIRMED')
-            ? 'Khi đã hiểu chuyện nước và chăm sóc, bạn hãy bước qua lối nối tới sa bàn tổng hợp (L3-D). Tất cả năm nền tảng của Mạch Sống đã sẵn sàng hội tụ ở đó.'
+            ? 'Khi đã hiểu chuyện nước và chăm sóc, bạn hãy bước qua lối nối tới hầm trú ẩn sâu (L3-D). Tất cả năm nền tảng của Mạch Sống đã sẵn sàng hội tụ ở đó.'
             : 'Hãy hoàn tất việc chia nước ở đây và chuẩn bị góc chăm sóc ở L3-B, bạn sẽ thấy công trình ngầm này thực sự là một ngôi nhà chung giữ gìn sự sống.',
       },
     ],

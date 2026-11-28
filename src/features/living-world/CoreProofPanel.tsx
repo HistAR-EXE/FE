@@ -37,7 +37,7 @@ export function CoreProofPanel({target,facts,pendingFacts=[],enabled=true,onSpat
   {care?.careConfirmed&&<>
    <p role="status">{care.turn2Summary}</p>
    {care.kitchenCallbackStatus==='AVAILABLE'&&<p>Góc nhìn mới đã mở tại Bếp Hoàng Cầm (L1-C): hãy quay lại bếp để nhìn bữa ăn trong mối liên hệ với nguồn nước và sự chăm sóc.{onNavigateZone&&<> <button onClick={()=>onNavigateZone('L1-C')}>Quay lại khu bếp (L1-C)</button></>}</p>}
-   {care.nextZone==='L3-D'&&<p>Đủ 5 nền tảng đã được máy chủ xác nhận. Bạn có thể tiến tới sa bàn tổng hợp tại L3-D.{onNavigateZone&&<> <button onClick={()=>onNavigateZone('L3-D')}>Tới sa bàn tổng hợp (L3-D)</button></>}</p>}
+   {care.nextZone==='L3-D'&&<p>Đủ 5 nền tảng đã được máy chủ xác nhận. Bạn có thể tiến tới hầm trú ẩn sâu tại L3-D.{onNavigateZone&&<> <button onClick={()=>onNavigateZone('L3-D')}>Tới hầm trú ẩn sâu (L3-D)</button></>}</p>}
   </>}
  </>}
  {['A02_SMOKE','A02_PREPARE'].includes(target)&&has('CARE_MEANING_CONFIRMED')&&has('KITCHEN_MEANING_CONFIRMED')&&!has('KITCHEN_CARE_REFLECTED')&&<><p>Trở lại bếp sau nơi chăm sóc, bữa ăn có thêm ý nghĩa: công trình, nước và những bàn tay cùng duy trì đời sống.</p><button onClick={()=>onProof('Q4','REFLECT_KITCHEN_CARE','',{},'KITCHEN_CARE_REFLECTED')}>Lưu góc nhìn mới về bếp</button></>}

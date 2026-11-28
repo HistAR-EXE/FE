@@ -20,8 +20,6 @@ export const worldRoutes:WorldRoute[]=[
  route('AIR_ENTRANCE','L1-B','L1-A','Quay lại lối vào','THEMATIC_SCENE'),
  route('STRUCTURE_ENTRANCE','L1-D','L1-A','Quay lại lối vào','THEMATIC_SCENE'),
  route('LABOR_FOREST','S2','S1','Về bìa rừng','THEMATIC_SCENE',-1),
- route('LABOR_AIR','S2','L1-B','Từ đời sống tới thông khí','THEMATIC_SCENE'),
- route('AIR_LABOR','L1-B','S2','Nhìn lại góc lao động','THEMATIC_SCENE',-1),
  route('AIR_STRUCTURE','L1-B','L1-D','Quan sát cấu trúc nhiều tầng','THEMATIC_SCENE'),
  route('LAYER_MIDDLE','L1-D','L2-A','Góc nhìn lớp giữa','KNOWLEDGE_LINK'),
  route('LAYER_DEEP','L2-A','L3-A','Góc nhìn lớp dưới','KNOWLEDGE_LINK'),
@@ -33,7 +31,7 @@ export const worldRoutes:WorldRoute[]=[
 // Separate signposts within each existing scene; no physical tunnel is asserted.
 for(const zone of ['S1','S2','L1-A','L1-B','L1-D','L2-A','L3-A'] as Zone[]){
  // G3: Q2/Q3 scenes end at the excavation bank (z>-1.6) and frame closer, so their markers sit inside the view.
- const positions:Point[]=zone==='S1'?[[3.6,1.5],[-3.6,-1.5],[-3.6,2]]:zone==='S2'?[[3.3,-2.2],[-3.3,-2.2],[3.3,2.4],[-3.3,2.4]]:[[3.1,-1.2],[-3.1,-1.2],[2.9,1.1],[-2.9,1.1],[0,1.7]]
+ const positions:Point[]=zone==='S1'?[[3.6,1.5],[-3.6,-1.5],[-3.6,2]]:zone==='S2'?[[3.3,-2.2],[3.3,2.4],[-3.3,2.4]]:[[3.1,-1.2],[-3.1,-1.2],[2.9,1.1],[-2.9,1.1],[0,1.7]]
  worldRoutes.filter(r=>r.from===zone).forEach((r,i)=>{r.at=positions[i];r.approach=zone==='S1'?[Math.sign(r.at[0])*3,r.at[1]]:zone==='S2'?[Math.sign(r.at[0])*3,r.at[1]<0?-1.5:2]:[Math.sign(r.at[0])*2.5,r.at[1]<0?-1:1.5]})
 }
 // G3 WS6: underground signposts sit where each layer's own layout puts them (tunnelLayouts.ts).
@@ -45,8 +43,6 @@ const entranceRoute=worldRoutes.find(r=>r.id==='FOREST_ENTRANCE')!;entranceRoute
 // Representative branches are authored thematic transitions, never archaeological corridors.
 // Added after the legacy anchor assignment so existing Q1/Q2/Q3 routes retain their positions/order.
 for(const [from,to,id,label,at,approach,spawn] of [
- ['S2','L1-C','LABOR_KITCHEN','Theo bữa cơm tới cảnh bếp',[5,3],[4.5,3],[0,2.5]],
- ['L1-C','S2','KITCHEN_LABOR','Về xóm lao động',[-2.6,1],[-2,1],[4,3]],
  ['S1','S3','FOREST_FIELD','Theo lối mòn ra đồng ruộng',[-3.8,1],[-3,1],[-3,1.5]],
  ['S3','S1','FIELD_FOREST','Theo lối mòn về bìa rừng',[-3.8,1.5],[-3,1.5],[-3,1]],
  ['S2','S3','LABOR_FIELD','Qua bờ tre sang đồng ruộng',[-4.5,2],[-4,2],[-3,-1.5]],
