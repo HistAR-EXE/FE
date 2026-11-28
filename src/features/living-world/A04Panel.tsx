@@ -14,6 +14,6 @@ export function A04Panel({phase,processed,observe,onObserve,onAction,onStroke,on
  {['COMPARE','STORY'].includes(phase)&&processed<6&&<button onClick={()=>onAction('READY')}>Quay lại mẻ đang làm</button>}
  </>}
  {processed>=6&&<button onClick={()=>onAction('REPLAY')}>Làm lại một mẻ · không thưởng thêm</button>}
- <button onClick={onContinue}>Đi tiếp · Hơi thở của lòng đất</button>
+ <button onClick={onContinue}>Về Bìa rừng</button>
  <p className="lw-small">RECONSTRUCTED · động tác và góc lao động cần duyệt. Không XP/foundation; rời đi giữ số nhịp đã xác nhận, không tự hoàn thành.</p>
  </>}

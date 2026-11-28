@@ -10,9 +10,9 @@ async function air(page:Page){
  await page.getByRole('button',{name:'Thử đường nối',exact:true}).click();await page.getByRole('button',{name:'Nối thông khí ↔ điều kiện sinh hoạt'}).click()
 }
 async function structure(page:Page){
- await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp trên',exact:true}).click();for(const name of ['Quan sát lớp trên','Quan sát điểm chuyển 1–2'])await inspect(page,name)
- await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp giữa',exact:true}).click();for(const name of ['Quan sát lớp giữa','Quan sát điểm chuyển 2–3'])await inspect(page,name)
- await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp dưới',exact:true}).click();await inspect(page,'Quan sát lớp dưới')
+ await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp trên',exact:true}).click();for(const name of ['Quan sát ụ chiến đấu tầng 1','Quan sát điểm chuyển 1–2'])await inspect(page,name)
+ await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp giữa',exact:true}).click();for(const name of ['Quan sát hầm cất giấu lương thực tầng 2','Quan sát điểm chuyển 2–3'])await inspect(page,name)
+ await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp dưới',exact:true}).click();await inspect(page,'Quan sát đoạn ngăn nước tầng 3')
  await page.getByRole('button',{name:'Đặt đường nối'}).click();await page.getByLabel('Lớp bắt đầu',{exact:true}).selectOption('STRUCT_LAYER_2');await page.getByLabel('Lớp kết thúc',{exact:true}).selectOption('STRUCT_LAYER_3');await page.getByRole('button',{name:'Đặt đường nối'}).click();await page.getByRole('button',{name:'Ghép thành hệ thống'}).click()
 }
 test('guest plays Q2 then Q3 and revisits actual callback; no Q1 prerequisite',async({page})=>{
@@ -49,6 +49,6 @@ test('Compass continues the explicitly selected Q3 before Q2',async({page})=>{
  await enter(page);await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp trên',exact:true}).click()
  await expect(page.locator('.lw-compass h2')).toHaveText('Những lớp hầm liên hệ thế nào?')
  await page.locator('.lw-compass').getByRole('button',{name:'Tiếp tục hành trình',exact:true}).click()
- await expect(page.getByRole('dialog',{name:'Quan sát lớp trên'})).toBeVisible()
+ await expect(page.getByRole('dialog',{name:'Quan sát ụ chiến đấu tầng 1'})).toBeVisible()
  await expect(page.getByRole('heading',{level:1})).toHaveText('Thành phố nhiều tầng · lớp trên')
 })

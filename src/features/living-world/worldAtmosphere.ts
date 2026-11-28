@@ -27,5 +27,5 @@ export function skipAtmosphere(_state: AtmosphereState): AtmosphereState {
 }
 
 export function atmosphereEligible(zone: string): boolean {
-  return zone === 'S1' || zone === 'L1-C' || zone === 'S3' || zone === 'S4'
+  return zone === 'L3-B' || zone === 'L2-C' || zone === 'S1' || zone === 'L1-C' || zone === 'S3' || zone === 'S4'
 }

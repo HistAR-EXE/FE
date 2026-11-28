@@ -81,8 +81,10 @@ try{
  }
  const shot=async n=>{await page.screenshot({path:path.join(out,n+'.png')});save()}
  const close=async()=>{const c=page.locator('.lw-dialog .lw-close');if(await c.isVisible())await c.click()}
+ const openHelp=async()=>{if(await page.getByRole('button',{name:'Đóng trợ năng',exact:true}).isVisible())return;await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Trợ năng',exact:true}).click()}
  const approach=async id=>{
   await close()
+  await openHelp()
   const a=page.getByRole('button',{name:'Điều khiển bàn phím / 2D',exact:true})
   if(await a.getAttribute('aria-expanded')==='false')await a.click()
   await page.locator(`.lw-alternatives [data-target="${id}"]`).click()
@@ -183,6 +185,7 @@ try{
   await expect.poll(async()=>(await stateFor(token1)).facts.includes(fact)).toBe(true)
  }
  // Connect air path and confirm meaning via accessible workbench in L1-B
+ await openHelp()
  const assistBtn=page.getByRole('button',{name:'Điều khiển bàn phím / 2D',exact:true})
  if(await assistBtn.getAttribute('aria-expanded')==='false')await assistBtn.click()
  for(const label of ['Mặt đất','Đoạn dẫn','Không gian trong']){
@@ -295,6 +298,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('main')?.getAttribute('data-arrived')==='ROUTE_CALLBACK_L3-A')
  await page.getByRole('button',{name:'Tiếp tục qua điểm chuyển',exact:true}).click()
  await ready('L1-B')
+ await openHelp()
  await page.locator('.lw-reveal').getByRole('button',{name:'Lưu góc nhìn này',exact:true}).click()
  await expect.poll(async()=>(await stateFor(token1)).moment).toBe('VIEWED')
  await expect.poll(async()=>(await stateFor(token1)).resolution).toBe('WATCHED')
@@ -338,6 +342,7 @@ try{
  await travel('LAYER_BACK','L2-A')
  await travel('MIDDLE_KITCHEN','L1-C')
  await expect(page.locator('.lw-reveal')).toContainText('Nhìn lại gian bếp sau nơi chăm sóc')
+ await openHelp()
  await page.locator('.lw-reveal').getByRole('button',{name:'Lưu góc nhìn mới về bếp',exact:true}).click()
  await expect.poll(async()=>(await stateFor(token1)).kitchenCareCallback).toBe('VIEWED')
  result.checks.push({id:'KITCHEN-CARE-callback-viewed-in-L1C',result:'PASS'})
@@ -465,7 +470,7 @@ try{
   for(const id of ['L2B_RECORDS','L2B_LETTER'])await doStep(id)
   const standaloneLetter=page.locator('.lw-dialog [data-activity="A21"]')
   await standaloneLetter.getByRole('checkbox').check();await standaloneLetter.getByRole('textbox',{name:'Lời nhắn suy ngẫm của bạn',exact:true}).fill('PRIVATE_STANDALONE_QA');await standaloneLetter.getByRole('button',{name:'Lưu lá thư gửi tương lai (A21)',exact:true}).click()
-  await page.getByRole('button',{name:/Atlas ký ức/}).click();await page.getByRole('button',{name:'Xóa toàn bộ dữ liệu sáng tạo cá nhân (A18–A21) trên thiết bị này',exact:true}).click();await page.getByRole('button',{name:'Không gian',exact:true}).click();await expect(standaloneLetter.getByRole('textbox',{name:'Lời nhắn suy ngẫm của bạn',exact:true})).not.toHaveValue('PRIVATE_STANDALONE_QA')
+  await page.getByRole('button',{name:/Atlas ký ức/}).click();await page.getByRole('button',{name:'Kỷ niệm của tôi',exact:true}).click();await page.getByRole('button',{name:'Xóa toàn bộ dữ liệu sáng tạo cá nhân (A18–A21) trên thiết bị này',exact:true}).click();await page.getByRole('button',{name:'Không gian',exact:true}).click();await expect(standaloneLetter.getByRole('textbox',{name:'Lời nhắn suy ngẫm của bạn',exact:true})).not.toHaveValue('PRIVATE_STANDALONE_QA')
   result.checks.push({id:'M2-delete-clears-private-letter-in-underlying-dialog-as-well-as-Atlas',result:'PASS'})
   await page.reload({waitUntil:'domcontentloaded',timeout:60000});await ready('L2-B');await expect.poll(async()=>(await stateFor(token1)).checkpoint.zone).toBe('L2-B')
   const m2State=await stateFor(token1);expect(m2State.activities.length).toBe(27);expect(m2State.facts).toEqual(finalPrimary.facts);expect(m2State.foundations).toEqual(finalPrimary.foundations)
@@ -566,7 +571,8 @@ try{
   }
   await expect.poll(async()=>(await stateFor(token2)).foundations.includes('MS_FOUNDATION_KITCHEN')).toBe(true)
   await expect.poll(async()=>(await stateFor(token2)).kitchenCareCallback).toBe('AVAILABLE')
-  await page.locator('.lw-reveal').getByRole('button',{name:'Lưu góc nhìn mới về bếp',exact:true}).click()
+  await openHelp()
+ await page.locator('.lw-reveal').getByRole('button',{name:'Lưu góc nhìn mới về bếp',exact:true}).click()
   await expect.poll(async()=>(await stateFor(token2)).kitchenCareCallback).toBe('VIEWED')
 
   // Return to L1-B and complete Q2 (AIR after STRUCTURE): AIR+STRUCTURE callback unlocks without replaying Q3

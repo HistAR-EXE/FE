@@ -46,9 +46,9 @@ test('authenticated inspection is server-confirmed, retained offline and restore
  await page.getByRole('button',{name:'Thử đường nối',exact:true}).click();await expect(page.getByRole('button',{name:'Nối thông khí ↔ điều kiện sinh hoạt'})).toBeEnabled();await page.getByRole('button',{name:'Nối thông khí ↔ điều kiện sinh hoạt'}).click()
  await expect.poll(async()=>(await state()).facts.includes('AIR_MEANING_CONFIRMED')).toBe(true)
  for(const [zone,targets] of [
-  ['Thành phố nhiều tầng · lớp trên',[['Quan sát lớp trên','STRUCT_LAYER_1'],['Quan sát điểm chuyển 1–2','STRUCT_LINK_12']]],
-  ['Thành phố nhiều tầng · lớp giữa',[['Quan sát lớp giữa','STRUCT_LAYER_2'],['Quan sát điểm chuyển 2–3','STRUCT_LINK_23']]],
-  ['Thành phố nhiều tầng · lớp dưới',[['Quan sát lớp dưới','STRUCT_LAYER_3']]],
+  ['Thành phố nhiều tầng · lớp trên',[['Quan sát ụ chiến đấu tầng 1','STRUCT_LAYER_1'],['Quan sát điểm chuyển 1–2','STRUCT_LINK_12']]],
+  ['Thành phố nhiều tầng · lớp giữa',[['Quan sát hầm cất giấu lương thực tầng 2','STRUCT_LAYER_2'],['Quan sát điểm chuyển 2–3','STRUCT_LINK_23']]],
+  ['Thành phố nhiều tầng · lớp dưới',[['Quan sát đoạn ngăn nước tầng 3','STRUCT_LAYER_3']]],
  ] as [string,string[][]][]){
   await page.getByRole('button',{name:zone,exact:true}).click()
   for(const [label,code] of targets){await page.getByRole('button',{name:label,exact:true}).last().click();await page.getByRole('button',{name:'Ghi điều vừa quan sát'}).click();await expect.poll(async()=>(await state()).facts.includes(code)).toBe(true)}

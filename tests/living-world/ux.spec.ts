@@ -61,7 +61,7 @@ test('actual 3D objects support Q2/Q3 connections and return callback without ex
  for(const id of ['AIR_SURFACE_OPENING','AIR_PASSAGE','AIR_INTERIOR'])await sceneHit(page,id)
  await sceneHit(page,'LINK_AIR_LIFE')
  await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp trên',exact:true}).click()
- for(const [zone,id,name] of [['L1-D','STRUCT_LAYER_1','Quan sát lớp trên'],['L1-D','STRUCT_LINK_12','Quan sát điểm chuyển 1–2'],['L2-A','STRUCT_LAYER_2','Quan sát lớp giữa'],['L2-A','STRUCT_LINK_23','Quan sát điểm chuyển 2–3'],['L3-A','STRUCT_LAYER_3','Quan sát lớp dưới']]){
+ for(const [zone,id,name] of [['L1-D','STRUCT_LAYER_1','Quan sát ụ chiến đấu tầng 1'],['L1-D','STRUCT_LINK_12','Quan sát điểm chuyển 1–2'],['L2-A','STRUCT_LAYER_2','Quan sát hầm cất giấu lương thực tầng 2'],['L2-A','STRUCT_LINK_23','Quan sát điểm chuyển 2–3'],['L3-A','STRUCT_LAYER_3','Quan sát đoạn ngăn nước tầng 3']]){
   if(zone==='L2-A')await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp giữa',exact:true}).click()
   if(zone==='L3-A')await page.getByRole('button',{name:'Thành phố nhiều tầng · lớp dưới',exact:true}).click()
   await inspect3d(page,id,name)

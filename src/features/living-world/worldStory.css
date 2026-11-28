@@ -182,3 +182,299 @@
   position: static;
   box-shadow: none;
 }
+
+.lw-root .lw-scene-label[data-scene-target] {
+  pointer-events: auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 5px 9px;
+}
+
+.lw-root .lw-scene-label.lw-scene-guide {
+  z-index: 3;
+  opacity: 1;
+  color: #18251c;
+  background: #f1d597;
+  border-color: #f7e8bb;
+  box-shadow: 0 0 0 2px #25251d, 0 4px 12px #0007;
+}
+
+.lw-game[data-hints="off"] .lw-scene-label.lw-scene-guide {
+  visibility: visible;
+}
+
+.lw-room-location {
+  display: block;
+  color: #f1d597;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lw-journey-cue,
+.lw-journey-action,
+.lw-model-location {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.lw-journey-cue {
+  bottom: 62px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+
+.lw-journey-cue p,
+.lw-model-location {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #15251fee;
+  color: #f8edd4;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.lw-journey-cue strong { color: #f1d597; }
+.lw-journey-action { bottom: 58px; width: max-content; }
+.lw-model-location { top: 74px; pointer-events: none; z-index: 36; }
+.lw-game[data-model-viewer="on"] .lw-model-location { top: 12px; }
+
+.lw-atlas-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.lw-game .lw-compass:has(.lw-dialog-npc) {
+  top: auto;
+  right: auto;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(660px, calc(100% - 24px));
+  max-height: 38%;
+  min-height: 0;
+}
+
+.lw-game .lw-compass:has(.lw-dialog-npc) > .lw-world-exits,
+.lw-game[data-journey-assist="off"] .lw-compass:has(.lw-dialog-npc) > .lw-assist-toggle {
+  display: none;
+}
+
+.lw-game .lw-dialog-npc > p:not(.lw-eyebrow) { display: none; }
+
+@media (max-width: 640px) {
+  .lw-model-location { top: 108px; }
+  .lw-journey-cue { bottom: 74px; }
+  .lw-journey-action { bottom: 74px; }
+}
+
+.lw-game[data-journey-model="on"] .lw-scene-label[data-scene-target^="AIR_"],
+.lw-game[data-journey-model="on"] .lw-scene-label[data-scene-target^="STRUCT_LAYER_"],
+.lw-game .lw-scene-label[data-scene-target="REST_DIARY"],
+.lw-game .lw-scene-label[data-affordance="door"],
+.lw-game .lw-scene-label[data-scene-target^="NPC_"],
+.lw-game .lw-scene-label[data-scene-target="KHA"] {
+  visibility: visible;
+}
+
+.lw-atlas-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fbf8ee;
+  padding-block: 8px;
+  border-bottom: 1px solid #c6c4ad;
+}
+
+.lw-game[data-journey-guide="on"][data-journey-assist="off"] .lw-compass:not(:has(.lw-dialog)) {
+  top: auto;
+  bottom: 14px;
+  left: 14px;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.lw-game[data-journey-guide="on"][data-journey-assist="off"] .lw-world-exits {
+  display: none;
+}
+
+.lw-game:has(.lw-overlay) .lw-compass { visibility: hidden; }
+
+.lw-help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #ffedc7;
+}
+
+.lw-game[data-help-open="off"] .lw-compass:not(:has(> .lw-dialog, > .lw-prologue, > .lw-moment)) {
+  display: none;
+}
+
+.lw-game[data-help-open="off"] .lw-compass > :not(.lw-dialog, .lw-prologue, .lw-moment) {
+  display: none;
+}
+
+.lw-game[data-help-open="on"] .lw-compass:not(:has(> .lw-dialog, > .lw-prologue, > .lw-moment)) {
+  top: 82px;
+  bottom: auto;
+  left: 12px;
+  width: min(320px, calc(100% - 24px));
+  max-height: calc(100% - 98px);
+  padding: 12px;
+  border: 1px solid #cfb57d66;
+  background: #172820f2;
+}
+
+.lw-game[data-help-open="on"] .lw-compass > .lw-world-exits,
+.lw-game[data-help-open="on"] .lw-compass > .lw-assist-toggle {
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .lw-game[data-help-open="on"] .lw-compass:not(:has(> .lw-dialog, > .lw-prologue, > .lw-moment)) {
+    top: 120px;
+    max-height: calc(100% - 136px);
+  }
+}
+
+/* The machine's controls share the scene with the console. */
+.lw-game .lw-compass:has(> .lw-dialog-machine) {
+  top: auto;
+  right: auto;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(590px, calc(100% - 24px));
+  max-height: 44%;
+  min-height: 0;
+  padding: 10px 14px;
+  border: 1px solid #c9ad746e;
+  border-radius: 10px;
+  background: #14251ff5;
+  box-shadow: 0 12px 40px #0007;
+  scrollbar-gutter: auto;
+}
+
+.lw-game .lw-compass:has(> .lw-dialog-machine) > :not(.lw-dialog-machine) {
+  display: none;
+}
+
+.lw-dialog-machine .lw-p2-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lw-dialog-machine .lw-p2-list button:first-child {
+  grid-column: 1 / -1;
+}
+
+.lw-dialog-machine .lw-p2-list button {
+  min-width: 0;
+  margin: 0;
+}
+
+.lw-dialog-machine .lw-p2-back,
+.lw-dialog-machine .lw-p2 > .lw-primary {
+  justify-self: start;
+  margin-block: 0;
+}
+
+.lw-game .lw-menu {
+  inset: 60px 12px auto auto;
+  width: min(340px, calc(100% - 24px));
+  max-height: calc(100% - 72px);
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #c9ad746e;
+  border-radius: 12px;
+  background: #14251ff7;
+  box-shadow: 0 12px 32px #0008;
+  overscroll-behavior: contain;
+}
+
+.lw-game .lw-menu-head {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  background: #14251f;
+  padding: 4px 0;
+}
+
+.lw-game .lw-menu-head h2 {
+  margin: 0;
+  color: #f7ead0;
+  font-size: 19px;
+}
+
+.lw-game .lw-menu .lw-menu-close {
+  width: 36px;
+  min-height: 36px;
+  padding: 0;
+  font-size: 22px;
+  text-align: center;
+}
+
+.lw-game .lw-menu-quick,
+.lw-game .lw-menu .lw-stage-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lw-game .lw-menu-quick button,
+.lw-game .lw-menu .lw-stage-tools button {
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.lw-game .lw-menu .lw-stage-tools span {
+  display: none;
+}
+
+.lw-menu-settings {
+  border-block: 1px solid #c9ad7440;
+}
+
+.lw-menu-settings > summary {
+  padding: 10px 2px;
+  color: #f1dab0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.lw-menu-settings-body {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.lw-menu-footer {
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .lw-game .lw-menu {
+    top: 122px;
+    max-height: calc(100% - 134px);
+  }
+}
+
+.lw-game[data-hints="off"] .lw-scene-label.lw-nearby-vent {
+  visibility: visible;
+  opacity: 1;
+}

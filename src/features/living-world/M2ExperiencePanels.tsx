@@ -34,7 +34,6 @@ export function ZoneNpcConversation({
 
   return (
     <div className="lw-conversation" data-npc={targetId}>
-      <p className="lw-conversation-scene">{profile.sceneIntro}</p>
       {activeTopic && (
         <section className="lw-conversation-reply" aria-label={`Lời ${profile.roleTitle}`}>
           <span className="lw-conversation-speaker">{profile.speakerLabel}</span>
@@ -44,7 +43,6 @@ export function ZoneNpcConversation({
           </p>
         </section>
       )}
-      <p className="lw-conversation-invite">Bạn muốn trao đổi điều gì? (Hoạt động A22 · Trò chuyện tự do)</p>
       <div className="lw-targets lw-conversation-choices" aria-label="Chủ đề trò chuyện">
         <button
           type="button"
