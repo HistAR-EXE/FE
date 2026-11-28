@@ -156,7 +156,7 @@ function paymentStatusMeta(status: string) {
   if (key === 'REFUNDED') {
     return { label: 'Đã hoàn tiền', className: 'bg-secondary/15 text-secondary border-secondary/25' }
   }
-  if (['VOID', 'VOIDED', 'CANCELLED', 'CANCELED'].includes(key)) {
+  if (key === 'VOIDED' || ['VOID', 'CANCELLED', 'CANCELED'].includes(key)) {
     return { label: 'Đã hủy', className: 'bg-surface-container-high text-on-surface-variant border-outline-variant' }
   }
   return { label: status || '—', className: 'bg-surface-container-high text-on-surface-variant border-outline-variant' }
