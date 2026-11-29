@@ -24,7 +24,7 @@ test('only confirmed foundations complete chapters, and a return alone is not an
   assert.notEqual(story.describeStory(['A17', 'C06', 'A24', 'KITCHEN_HEARTH_INSPECTED'], 'S0', false)[2].state, 'UNDERSTOOD')
 })
 
-test('Kha dialogue changes perspective with evidence and keeps the observer role explicit', () => {
+test('An Miên dialogue changes perspective with evidence and keeps the observer role explicit', () => {
   assert.ok(story)
   assert.match(story.khaReply('OBSERVE', []), /quan sát|quan sát viên/)
   assert.match(story.khaReply('RETURN', []), /trở về|hiện tại/)

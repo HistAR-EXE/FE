@@ -1,5 +1,5 @@
 // P2 · Bước lên máy (data) (FINAL Baseline 8.1/8.2): the player chooses the era and the reference site on the Chrono Vessel's
-// time axis, Kha states the limits of the reconstruction, then the machine is activated by a direct action (palm on the
+// time axis, An Miên states the limits of the reconstruction, then the machine is activated by a direct action (palm on the
 // console in the world, or this button as the accessible equivalent). Other eras stay visible but locked: the project
 // mentions 1948/1968/1975/2026 but their content and mapping are not verified (Baseline §3.5), so nothing is claimed.
 export type P2Stage = 'ERA' | 'SITE' | 'CONFIRM'

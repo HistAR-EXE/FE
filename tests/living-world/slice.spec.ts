@@ -38,7 +38,7 @@ test('2D fallback retains meaningful interactions on mobile',async({page})=>{
  await page.getByRole('button',{name:/Atlas ký ức/}).click();await expect(page.getByText('Một lỗ mở nối với bên ngoài')).toBeVisible()
  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);expect(overflow).toBe(false)
 })
-test('optional Kha and machine prologue is playable and keyboard movement resets safely',async({page})=>{
+test('optional An Miên and machine prologue is playable and keyboard movement resets safely',async({page})=>{
  await page.goto('/living-world?debug=1');await page.getByTestId('consent-decline').click();await page.getByRole('button',{name:'Gặp người giữ trạm'}).click();await page.getByRole('button',{name:'Tới cỗ máy'}).click();await chooseEra(page);await page.getByRole('button',{name:'Bước vào bối cảnh tái dựng'}).click()
  await page.getByRole('button',{name:'Bỏ qua chuyển cảnh'}).click();await expect(page.getByRole('heading',{level:1})).toHaveText('Góc lao động · một bữa ăn bắt đầu ở đây')
  await page.getByRole('button',{name:'Dùng sơ đồ 2D'}).click();const avatar=page.locator('.lw-map-avatar');const before=(await avatar.boundingBox())!

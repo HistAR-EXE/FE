@@ -123,7 +123,7 @@ function buildStation(scene:T.Scene,kit:Kit):ZoneEnv{
  const console1=new T.Mesh(kit.geo('lw-console',()=>new T.CylinderGeometry(.3,.38,.95,6)),lambert(kit,'#6d5a40',{flatShading:true}));console1.position.set(1.6,.47,-.6);root.add(console1)
  mergeStaticDescendants(root,kit,()=>true)
  scene.add(hills(kit,r,38,9,'#8a9372'))
- // The time machine: an upright ring gate with an animated veil (fictional device; Kha/Chrono are educational characters).
+ // The time machine: an upright ring gate with an animated veil (fictional device; An Miên/Chrono are educational characters).
  const machine=new T.Group();machine.position.set(0,0,-1.05);scene.add(machine)
  const plinth=new T.Mesh(kit.geo('lw-plinth',()=>new T.CylinderGeometry(1.25,1.4,.3,10)),lambert(kit,'#7c6a4b',{flatShading:true}));plinth.position.y=.15;machine.add(plinth)
  const ring=new T.Mesh(kit.geo('lw-machine-ring',()=>new T.TorusGeometry(1.05,.12,10,48)),lambert(kit,'#a88d55'));ring.position.y=1.38;machine.add(ring)

@@ -50,7 +50,7 @@ try{
   expect(await journal.locator('h2').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThan(20)
   const journalBox=await journal.boundingBox();expect(Math.abs(journalBox.x+journalBox.width/2-width/2)).toBeLessThan(2);expect(Math.abs(journalBox.y+journalBox.height/2-height/2)).toBeLessThan(2)
   await expect(journal.locator('.lw-story-chapters li')).toHaveCount(4)
-  await journal.getByRole('button',{name:'Người gặp gỡ',exact:true}).click();await expect(journal.getByRole('heading',{name:'Kha',exact:true})).toBeVisible()
+  await journal.getByRole('button',{name:'Người gặp gỡ',exact:true}).click();await expect(journal.getByRole('heading',{name:'An Miên',exact:true})).toBeVisible()
   await journal.getByRole('button',{name:'Căn cứ & sáng tạo',exact:true}).click();await expect(journal.locator('a')).toHaveCount(4)
   await expect(journal.getByRole('link',{name:/UNESCO/})).toHaveAttribute('href','https://whc.unesco.org/en/tentativelists/7038/')
   if(name==='portrait'){await page.screenshot({path:path.join(out,'journal-sources-portrait.png')});await journal.getByRole('button',{name:'Hành trình',exact:true}).click();await page.screenshot({path:path.join(out,'journal-story-portrait.png')})}

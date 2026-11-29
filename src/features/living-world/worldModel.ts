@@ -18,7 +18,7 @@ export const zones: Record<Zone, { title: string; targets: Target[] }> = {
   {id:'MEMORIAL_QUIET',label:'Dừng lại yên lặng',at:[2,-.8],approach:[2,0],description:'Bạn có thể dành một khoảng yên lặng để nhớ về những con người vừa gặp trong hành trình, rồi tự chọn lúc tiếp tục.'},
  ]},
  S0: { title: 'Trạm thời gian', targets: [
-  {id:'KHA',label:'Kha · người giữ trạm',at:[-2,-1],approach:[-2,0],description:'Kha là nhân vật giáo dục hư cấu. Chọn một cách khám phá rồi bước qua cổng; bạn có thể quay lại bất cứ lúc nào.'},
+  {id:'KHA',label:'An Miên · người gác cổng thời gian',at:[-2,-1],approach:[-2,0],description:'An Miên là nhân vật giáo dục hư cấu. Chọn một cách khám phá rồi bước qua cổng; bạn có thể quay lại bất cứ lúc nào.'},
   {id:'MACHINE',label:'Cỗ máy thời gian',at:[0,-1],approach:[0,0],description:'Một chuyến đi vào bối cảnh tái dựng Củ Chi năm 1967. Đây không phải bản đồ khảo cổ hay tái hiện một trận đánh cụ thể.'}] },
  // G3 immersive: Prologue P5 destination (FINAL Baseline / PLAYER-EXPERIENCE-LOCK). VERTICAL SLICE for Q1 only — not S1 FULL.
  // Q1 observations are client-side (no server quest rules exist for Q1 yet); they never grant XP or verified facts.

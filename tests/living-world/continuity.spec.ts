@@ -36,7 +36,7 @@ async function station(page:Page){
  // preserve the original 5 s dialogue assertions (loading smoothness remains a separate OPEN gate).
  await expect(page.locator('canvas')).toHaveAttribute('data-readiness','ready',{timeout:30000})
  await page.getByRole('button',{name:'Gặp người giữ trạm',exact:true}).click()
- await expect(page.getByRole('dialog',{name:'Kha · người giữ trạm'})).toBeVisible()
+ await expect(page.getByRole('dialog',{name:'An Miên · người gác cổng thời gian'})).toBeVisible()
  await expect(page.locator('main.lw-root')).toHaveAttribute('data-arrived','KHA')
  await page.getByRole('button',{name:'Tới cỗ máy',exact:true}).click()
  await expect(page.getByRole('dialog',{name:'Cỗ máy thời gian',exact:true})).toBeVisible()

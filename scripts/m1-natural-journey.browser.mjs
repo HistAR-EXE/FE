@@ -115,7 +115,7 @@ try{
  expect(gpu).not.toMatch(/swiftshader|llvmpipe/i)
  result.gpu=gpu
 
- // Prologue: Meet Kha
+ // Prologue: Meet An Miên
  await page.getByRole('button',{name:'Gặp người giữ trạm',exact:true}).click()
  await page.waitForFunction(()=>document.querySelector('main')?.getAttribute('data-arrived')==='KHA')
  await shot('01-S0-prologue-kha')

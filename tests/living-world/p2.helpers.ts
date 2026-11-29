@@ -1,6 +1,6 @@
 import {expect,type Page} from '@playwright/test'
 /** P2 · Bước lên máy (FINAL Baseline 8.2): on the console's time axis choose 01/1967, then the Bến Dược reference site;
- *  Kha's limits statement appears and only then the departure control. Remembered choice → already at the confirm step. */
+ *  An Miên's limits statement appears and only then the departure control. Remembered choice → already at the confirm step. */
 export async function chooseEra(page:Page){
  const go=page.getByRole('button',{name:'Bước vào bối cảnh tái dựng',exact:true})
  const p2=page.getByRole('group',{name:'Trục thời gian'});await expect(p2).toBeVisible()

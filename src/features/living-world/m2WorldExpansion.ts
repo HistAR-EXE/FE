@@ -871,7 +871,7 @@ export const CROSS_ACTIVITY_CHAINS_8: readonly CrossActivityChain[] = [
     title: 'Tuyến Ký ức cá nhân',
     steps: ['A16', 'A18', 'A19', 'A20'],
     meaning: 'Người chơi đi từ lắng nghe tiếng vọng đến lưu giữ bưu thiếp, trưng bày di sản và kể lại thước phim hành trình.',
-    callbackLine: 'Kha: “Từ một người ghé thăm, bạn đã trở thành người lưu giữ và kể lại câu chuyện Mạch Sống bằng góc nhìn trân trọng.”',
+    callbackLine: 'An Miên: “Từ một người ghé thăm, bạn đã trở thành người lưu giữ và kể lại câu chuyện Mạch Sống bằng góc nhìn trân trọng.”',
     progressCount: ctx => {
       const checks = [hasActivity('A16', ctx), hasActivity('A18', ctx), hasActivity('A19', ctx), hasActivity('A20', ctx)]
       return { done: checks.filter(Boolean).length, total: 4 }

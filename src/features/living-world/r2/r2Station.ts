@@ -6,8 +6,8 @@ import {createRigActor,R2_CHAR_FILES,type RigActor} from './r2Actors'
 import {dressChronoGuardian} from './chronoGuardian'
 
 // S0 · Trạm thời gian — R2 integration into the playable build (LOOKDEV CANDIDATE, fictional present-day station).
-// Gameplay frame is unchanged: walk grid |x|<3.5, |z|<2.5; Kha at (-2,-1); MACHINE at (0,-1), approached from (0,0).
-// Zones in the hall: operations (Kha's desk, left), boarding (console + gangway, centre), portal (Chrono Vessel bay, back).
+// Gameplay frame is unchanged: walk grid |x|<3.5, |z|<2.5; An Miên at (-2,-1); MACHINE at (0,-1), approached from (0,0).
+// Zones in the hall: operations (An Miên's desk, left), boarding (console + gangway, centre), portal (Chrono Vessel bay, back).
 const MATERIALS=['terrazzo_tiles','brushed_concrete','metal_plate','concrete_panels','bark_brown_01','forest_leaves_02','red_dirt_mud_01']
 export const prepareStation=()=>preload({materials:MATERIALS,models:['metal_tool_chest','industrial_wall_lamp'],chars:R2_CHAR_FILES})
 export type StationEnv=ZoneEnv&{kha:RigActor}
@@ -97,14 +97,14 @@ export function buildStation(scene:T.Scene,kit:Kit,renderer:T.WebGLRenderer):Sta
  const sitePin=nodeLabel('Bến Dược · site tham chiếu',true);sitePin.scale.set(.5,.125,1);sitePin.position.set(0,-.12,0);sitePin.visible=false;dial.add(sitePin)
  let dialOpen=0
 
- // ---- operations desk (Kha) ----
+ // ---- operations desk (An Miên) ----
  const G=new T.Group();G.position.set(-3.3,0,-2.5);G.rotation.y=.6;scene.add(G)
  box(3.4,.85,.8,dark,[0,.42,0],G);box(3.6,.06,1,concrete,[0,.88,.05],G)
  const titles=['THỜI TUYẾN','HỒ SƠ THỜI GIAN','TỌA ĐỘ ĐÍCH','LÕI NĂNG LƯỢNG','GIÁM SÁT']
  titles.forEach((title,k)=>{const t=canvasTexture(512,300,(x,w,h)=>{x.fillStyle='#06141a';x.fillRect(0,0,w,h);x.strokeStyle='rgba(127,214,255,0.18)';for(let i=0;i<w;i+=32){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}x.fillStyle='#e6b07a';x.font='600 26px sans-serif';x.fillText(title,20,40);x.strokeStyle='#7fd6ff';x.lineWidth=2;x.beginPath();for(let i=0;i<w;i+=8)x.lineTo(i,h*.6+Math.sin(i*.04+k)*30*(k%2?1:.5));x.stroke()});kit.track(t);const a=(k-2)*.2;box(.68,.42,.03,std({color:'#000',emissive:'#fff',emissiveMap:t,emissiveIntensity:.8}),[(k-2)*.7,1.3+(k%2)*.05,-.2+Math.abs(k-2)*.1],G,[-.08,-a,0])})
  place(G,'industrial_wall_lamp',[-1.9,2,-.6],{rotY:.4})
  const opsLight=new T.PointLight('#9fdcff',1.5,4,2);opsLight.position.set(0,2,.4);G.add(opsLight)
- const kha=createRigActor(scene,kit,{body:'male',height:1.92,skin:'#936952',hair:'Hair_SimpleParted',brows:true,hairColor:'#b6c2cc',clothing:{top:'#13232e',bottom:'#17212c',style:'modern'},sample:true})
+ const kha=createRigActor(scene,kit,{body:'female',height:1.72,skin:'#e7b18d',hair:'Hair_Buns',brows:true,hairColor:'#237d7a',clothing:{top:'#624532',bottom:'#3c4c48',style:'modern'},sample:true})
  dressChronoGuardian(kha.g.children[0] as T.Group,kit)
 
  // ---- timeline wall (right) ----

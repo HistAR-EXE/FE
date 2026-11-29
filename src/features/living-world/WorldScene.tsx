@@ -145,7 +145,7 @@ export default function WorldScene(props:Props){
   const updateChrono=chrono.userData.updateCompanion as ((input:ChronoCompanionInput)=>void)|undefined
   const chronoTerrain=R&&(zone==='S1'||zone==='S2'||zone==='S3'||zone==='S4')?R.villageHeight:env?.heightAt
   let chronoMeshes=0,chronoTris=0;chrono.traverse(o=>{if(o instanceof THREE.Mesh){chronoMeshes++;chronoTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3}})
-  if(npc)label(npc.g,zone==='S0'?'KHA':'NPC_A04',zone==='S0'?'Kha':'Người cùng làm')
+  if(npc)label(npc.g,zone==='S0'?'KHA':'NPC_A04',zone==='S0'?'An Miên':'Người cùng làm')
   if(env?.targets.MACHINE)label(env.targets.MACHINE,'MACHINE','Máy thời gian')
   if(s2){
    label(s2.mortar,'A04','Cối giã gạo');label(s2.playerGrip,'STROKE_LEFT','Chày · nắm / nâng / hạ');label(s2.npcGrip,'STROKE_RIGHT','Nhịp người cùng làm');label(s2.before,'RICE_BEFORE','Lúa còn vỏ');label(s2.after,'RICE_AFTER','Gạo · so sánh')
@@ -260,7 +260,7 @@ export default function WorldScene(props:Props){
    for(const mesh of links)(mesh.material as THREE.MeshLambertMaterial).color.set(p.structureConfirmed?'#8fc5a4':'#7fb6ff') // KNOWLEDGE_LINK colour (not a walkable passage)
    if(p.path!==lastPath||p.pairs!==lastPairs){lastPath=p.path;lastPairs=p.pairs;const segments:THREE.Vector3[]=[];if(s.zone==='L1-B')for(let i=1;i<p.path.length;i++){const a=endpoints.get(p.path[i-1]),b=endpoints.get(p.path[i]);if(a&&b)segments.push(a,b)}else for(const pair of p.pairs){const a=endpoints.get(pair[0]),b=endpoints.get(pair[1]);if(a&&b)segments.push(a,b)}linePositions.fill(0);segments.forEach((v,i)=>v.toArray(linePositions,i*3));lineGeo.attributes.position.needsUpdate=true;lineGeo.setDrawRange(0,segments.length)}
    // P4→P5 departure (S0 only, during the temporal transfer; skippable from the transfer bar): the Avatar walks the
-   // gangway into the pod, Kha runs the console, the vessel powers up and the camera pulls back to show its scale.
+   // gangway into the pod, An Miên runs the console, the vessel powers up and the camera pulls back to show its scale.
    if(p.departing&&zone==='S0'&&rigNpc){
     departT+=dt;const k=Math.min(1,departT/1.6)
     const from=new THREE.Vector3(s.position[0],0,s.position[1]),gang=new THREE.Vector3(0,.36,-2.4),pod=new THREE.Vector3(0,1.1,-4.6)

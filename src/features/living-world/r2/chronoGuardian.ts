@@ -6,29 +6,25 @@ import type {RigActor} from './r2Actors'
 /** Fictional station-only identity. Original hard-surface geometry; no historical costume claim. */
 export function dressChronoGuardian(model:T.Group,kit:Pick<Kit,'track'>){
  model.updateMatrixWorld(true)
- // Closed undersuit/gloves rather than the worker sample's exposed hands and feet.
- const skin=model.getObjectByName('authored-skin') as T.SkinnedMesh|undefined
- const colors=skin?.geometry.attributes.color,glove=new T.Color('#263d4a')
- if(colors){for(let i=0;i<colors.count;i++)colors.setXYZ(i,glove.r,glove.g,glove.b);colors.needsUpdate=true}
  const materials=[
-  new T.MeshStandardMaterial({color:'#162833',metalness:.65,roughness:.38}),
+  new T.MeshStandardMaterial({color:'#674734',metalness:.65,roughness:.38}),
   new T.MeshStandardMaterial({color:'#b89350',metalness:.8,roughness:.32}),
-  new T.MeshStandardMaterial({color:'#08151e',metalness:.45,roughness:.24}),
+  new T.MeshStandardMaterial({color:'#302d28',metalness:.45,roughness:.24}),
   new T.MeshStandardMaterial({color:'#55dbe3',emissive:'#40c8dd',emissiveIntensity:1.1,metalness:.35,roughness:.32}),
+  new T.MeshStandardMaterial({color:'#237d7a',roughness:.65}),
  ].map(m=>kit.track(m))
  const batches=new Map<string,{bone:string;material:number;parts:T.BufferGeometry[];name?:string}>()
  const add=(bone:string,material:number,g:T.BufferGeometry,name?:string)=>{const key=bone+':'+material+':'+(name??'');const b=batches.get(key)??{bone,material,parts:[],name};b.parts.push(g);batches.set(key,b)}
  const box=(x:number,y:number,z:number,w:number,h:number,d:number)=>new T.BoxGeometry(w,h,d).translate(x,y,z)
- // The fully enclosed angular visage distinguishes Kha from the visitor's human face.
- add('Head',0,new T.IcosahedronGeometry(1,1).scale(.117,.147,.115).translate(0,1.645,0))
- add('Head',2,box(0,1.648,.105,.173,.081,.028),'chrono-guardian-visage')
- for(const side of [-1,1]){
-  add('Head',3,box(side*.047,1.663,.123,.067,.012,.009))
-  add('Head',1,new T.ConeGeometry(.035,.105,4).rotateZ(side*.42).translate(side*.091,1.606,.086))
- }
- add('Head',1,box(0,1.75,.06,.023,.115,.065))
- add('Head',1,new T.TorusGeometry(.235,.012,6,48).translate(0,1.675,-.13),'chrono-guardian-halo')
- for(const angle of [-.65,0,.65])add('Head',1,new T.ConeGeometry(.025,.115,4).rotateZ(-angle).translate(Math.sin(angle)*.245,1.675+Math.cos(angle)*.27,-.13))
+ // Open human face, teal bob/bun and brass clockwork from the supplied concept.
+ for(const side of [-1,1])add('Head',4,new T.SphereGeometry(1,20,12).scale(.035,.073,.065).translate(side*.077,1.63,-.037),'an-mien-hair')
+ add('Head',4,new T.SphereGeometry(1,20,12).scale(.047,.049,.044).translate(-.083,1.735,-.032),'an-mien-hair')
+ add('Head',1,new T.TorusGeometry(.038,.009,6,24).rotateY(Math.PI/2).translate(-.118,1.725,-.02))
+ for(let i=0;i<10;i++){const a=i*Math.PI/5;add('Head',1,box(-.12,1.725+Math.cos(a)*.044,-.02+Math.sin(a)*.044,.018,.012,.012))}
+ // A wrist compass follows one forearm; no shared remote hand IK.
+ add('lowerarm_l',1,new T.TorusGeometry(.057,.009,6,32).translate(.51,1.38,.103),'an-mien-compass')
+ add('lowerarm_l',3,new T.CylinderGeometry(.048,.048,.007,24).rotateX(Math.PI/2).translate(.51,1.38,.103))
+ add('lowerarm_l',2,new T.ConeGeometry(.012,.071,4).translate(.51,1.38,.111))
  // Layered cuirass, a compass core, split hip plates and articulated bracers/greaves.
  add('spine_03',0,box(0,1.30,.093,.315,.235,.095))
  add('spine_03',1,box(0,1.415,.096,.29,.027,.10))
@@ -58,7 +54,7 @@ export function dressChronoGuardian(model:T.Group,kit:Pick<Kit,'track'>){
   const mesh=new T.Mesh(kit.track(geometry),materials[batch.material]);mesh.name=batch.name??'chrono-armor-'+batch.bone+'-'+batch.material;mesh.castShadow=true
   model.add(mesh);model.updateMatrixWorld(true);bone.attach(mesh)
  }
- model.userData.identity='KHA_CHRONO_GUARDIAN';model.userData.artStatus='FICTIONAL_STATION_REVIEW_CANDIDATE'
+ model.userData.identity='KHA_CHRONO_GUARDIAN';model.userData.displayName='An Miên';model.userData.artStatus='FICTIONAL_STATION_REVIEW_CANDIDATE'
 }
 
 /** Use the supplied talking clip; a remote shared IK goal crossed/stretched both arms. */
