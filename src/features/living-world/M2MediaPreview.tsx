@@ -24,9 +24,8 @@ export function ExhibitionPreview({ themeTitle, curatorNote, itemIds }: { themeT
     <h4>{themeTitle}</h4><p>{curatorNote}</p>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(210px,1fr))', gap: 14 }}>
       {itemIds.map(id => { const item = HERITAGE_CANDIDATE_ITEMS.find(x => x.id === id); if (!item) return null
-        const index = HERITAGE_CANDIDATE_ITEMS.indexOf(item)
         return <article key={id} data-exhibit-card={id} style={{ background: '#faf7eb', border: '1px solid #c4b88e', padding: 10 }}>
-          <MemoryIllustration scene={index === 8 ? 4 : index === 6 || index === 7 ? 3 : index === 5 ? 2 : index === 0 ? 0 : 1} title={item.title}/>
+          <MemoryIllustration scene={item.zone === 'S5' ? 4 : item.zone.startsWith('L') ? 3 : item.zone.includes('S4') ? 2 : item.zone === 'S1' ? 0 : 1} title={item.title}/>
           <h5>{item.title}</h5><p className="lw-small">{item.zone} · {item.truth}</p><p>{item.reflection}</p>
         </article>
       })}

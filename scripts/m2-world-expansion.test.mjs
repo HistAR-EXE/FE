@@ -285,10 +285,38 @@ test('M2 catalogs 24 entries but source pending A17 and C06 cannot complete', ()
   }
 })
 
-test('M2 NPC conversation profiles (A22), sound echoes (A16), and owner-isolated personal creations (A18-A21) work cleanly', () => {
+test('M2 NPC conversation profiles (A22), sound echoes (A16), S1 field exhibits, and owner-isolated personal creations (A18-A21) work cleanly', () => {
   const npcIds = Object.keys(ZONE_NPC_PROFILES)
-  assert.equal(npcIds.length, 11)
+  assert.equal(npcIds.length, 12)
   assert.ok(npcIds.includes('NPC_LIAISON'))
+  assert.ok(npcIds.includes('NPC_SENTRY'))
+
+  // S1 & S2 field exhibits connect surface features to underground Q2/Q3/L1-C/L2-C and surface S3/S4 without entering BE allow-list
+  const exhibitIds = Object.keys(contract.S1_FIELD_EXHIBITS)
+  assert.deepEqual(exhibitIds.sort(), ['S1_BAMBOO_DEFENSE', 'S1_BASE_GATE', 'S1_TERMITE_VENT', 'S1_TRENCH_BUNKER'])
+  const s2ExhibitIds = Object.keys(contract.S2_FIELD_EXHIBITS)
+  assert.deepEqual(
+    s2ExhibitIds.sort(),
+    ['S2_FORGE_AND_MILL', 'S2_RICE_DRYING_RACKS', 'S2_TRADITIONAL_HOUSE_OXCART', 'S2_TUNNEL_HOUSE'],
+  )
+  const s3ExhibitIds = Object.keys(contract.S3_FIELD_EXHIBITS)
+  assert.deepEqual(
+    s3ExhibitIds.sort(),
+    ['S3_GUERRILLA_CAMPFIRE_SONG', 'S3_LIBERATION_INFO_PAVILION', 'S3_MOONLIT_PADDY_TORCHES'],
+  )
+  for (const id of [...exhibitIds, ...s2ExhibitIds, ...s3ExhibitIds]) {
+    assert.equal(contract.isFieldExhibit(id), true)
+    assert.equal(contract.SERVER_ACTIVITY_TARGETS.has(id), false, `${id} must stay client-side exhibit`)
+    const ex = contract.getFieldExhibit(id)
+    assert.equal(ex.facets.length, 2)
+    const beforeNote = ex.connectionNote(context())
+    const afterNote = ex.connectionNote({
+      ...context(),
+      facts: ['ENTRANCE_CONFIRMED', 'AIR_MEANING_CONFIRMED', 'STRUCT_MEANING_CONFIRMED', 'WATER_STORAGE_INSPECTED'],
+      livingDone: ['A03_SPREAD', 'A05_WEAVE', 'A06_BASKET', 'A07_WATCH', 'A09_LISTEN', 'A10_CHANT', 'A13_REST'],
+    })
+    assert.notEqual(beforeNote, afterNote, `${id} connectionNote should react to player progress`)
+  }
   const memory = new Map()
   const storage = {
     getItem: k => memory.get(k) ?? null,

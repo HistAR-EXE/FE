@@ -21,10 +21,42 @@ export function createWorkbench({actor,kit,kind,stations}:{actor:WorkActor;kit:K
  const add=(geo:T.BufferGeometry,material:T.Material,parent:T.Object3D)=>{const m=new T.Mesh(kit.track(geo),material);m.castShadow=true;parent.add(m);return m}
  const rod=(parent:T.Object3D,length:number,r=.012)=>{const m=add(new T.CylinderGeometry(r,r,length,8),wood,parent);m.rotation.z=Math.PI/2;return m}
  // Each handle owns its prop; world-space IK goals are read from the same transforms.
- if(kind==='rice'){rod(right,.26);const scoop=add(new T.SphereGeometry(.055,12,8,0,Math.PI*2,0,Math.PI/2),paper,right);scoop.position.x=.14;scoop.rotation.z=Math.PI/2;rod(left,.12)}
- else if(kind==='sandal'){const strap=add(new T.TorusGeometry(.07,.012,6,14,Math.PI),dark,right);strap.rotation.x=Math.PI/2;rod(left,.13)}
- else if(kind==='weave'){rod(right,.31,.007);rod(left,.23,.007)}
- else if(kind==='dig'){const shaft=rod(right,.55,.018);shaft.rotation.z=.35;const blade=add(new T.BoxGeometry(.15,.035,.12),dark,right);blade.position.set(.09,-.26,0)}
+ if(kind==='rice'){
+  // Authentic Cu Chi rice-paper tools: right hand holds coconut-shell batter ladle (gáo dừa cán tre);
+  // left hand holds cloth-wrapped bamboo lifting roller (ống tre vớt bánh tráng — Photo 4)
+  const ladleShaft=rod(right,.28,.009);ladleShaft.position.x=.06
+  const coconutShell=add(new T.SphereGeometry(.052,14,10,0,Math.PI*2,0,Math.PI*.58),dark,right)
+  coconutShell.position.set(.18,-.012,0);coconutShell.rotation.x=Math.PI
+  const batterFill=add(new T.CircleGeometry(.046,14),kit.track(new T.MeshStandardMaterial({color:'#faf7ef',roughness:.35})),right)
+  batterFill.position.set(.18,.002,0);batterFill.rotation.x=-Math.PI/2
+  const rollerTube=add(new T.CylinderGeometry(.016,.016,.38,10),kit.track(new T.MeshStandardMaterial({color:'#efeada',roughness:.85})),left)
+  rollerTube.rotation.z=Math.PI/2;rollerTube.position.x=-.08
+ }
+ else if(kind==='sandal'){
+  // Right hand holds wooden-handled iron strap awl (dùi kẹp quai dép) + black rubber strap; left hand steadies grooved sole
+  const awlHandle=rod(right,.11,.011);awlHandle.position.x=.03
+  const awlBlade=add(new T.CylinderGeometry(.003,.0018,.11,7),kit.track(new T.MeshStandardMaterial({color:'#8a9094',roughness:.38,metalness:.65})),right)
+  awlBlade.rotation.z=Math.PI/2;awlBlade.position.x=.13
+  const strap=add(new T.TorusGeometry(.062,.009,6,14,Math.PI),dark,right);strap.rotation.x=Math.PI/2;strap.position.x=.11
+  const heldSole=add(new T.BoxGeometry(.095,.018,.21),kit.track(new T.MeshStandardMaterial({color:'#232220',roughness:.82})),left)
+  heldSole.position.set(-.04,-.01,.04)
+ }
+ else if(kind==='weave'){
+  // Thin flexible golden bamboo splints (nan tre vót mảnh 3.5mm) held low over the sedge mat (Image 2!)
+  const thinBamboo=kit.track(new T.MeshStandardMaterial({color:'#c8ab6e',roughness:.74}))
+  const rStrip=add(new T.BoxGeometry(.34,.0035,.011),thinBamboo,right);rStrip.position.set(.06,0,.03);rStrip.rotation.set(.12,.28,-.18)
+  const lStrip=add(new T.BoxGeometry(.28,.0035,.011),thinBamboo,left);lStrip.position.set(-.05,0,.02);lStrip.rotation.set(.08,-.24,.14)
+ }
+ else if(kind==='dig'){
+  // Authentic Cu Chi woven bamboo earth-scoop ("chiếc ki đan tre xúc đất đỏ") held with two hands at the shaft rim!
+  const scoopGroup=new T.Group();scoopGroup.position.set(-.05,-.04,.08);right.add(scoopGroup)
+  const kiBody=add(new T.CylinderGeometry(.15,.11,.08,14,1,false,0,Math.PI*1.35),wood,scoopGroup)
+  kiBody.rotation.set(Math.PI/2,0,-Math.PI*.68);kiBody.scale.set(1,1.25,.55)
+  const kiRim=add(new T.TorusGeometry(.14,.01,6,14,Math.PI*1.3),kit.track(new T.MeshStandardMaterial({color:'#dfc13a',roughness:.68})),scoopGroup)
+  kiRim.rotation.set(.35,0,-Math.PI*.15)
+  const kiClay=add(new T.SphereGeometry(.095,10,8),kit.track(new T.MeshStandardMaterial({color:'#7a4c32',roughness:.96})),scoopGroup)
+  kiClay.scale.set(1.1,.45,1.2);kiClay.position.set(0,.01,.02)
+ }
  else if(kind==='rhythm'){rod(left,.23);rod(right,.23)}
  else if(kind==='parcel'){const parcel=add(new T.BoxGeometry(.22,.12,.17),paper,root);parcel.position.set(0,.8,-.12);const tie=add(new T.BoxGeometry(.025,.125,.175),wood,parcel);tie.position.y=0}
  else {const pencil=rod(right,.16,.006);pencil.rotation.z=.7;const sheet=add(new T.BoxGeometry(.27,.008,.18),paper,left);sheet.position.x=-.12}
@@ -37,8 +69,8 @@ export function createWorkbench({actor,kit,kind,stations}:{actor:WorkActor;kit:K
  }
  const clock=createWorkClock(),goal=new T.Vector3(),local=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3()
  let selected=stations[0],initialized=false
- const height=kind==='weave'?.48:kind==='rhythm'?1.06:kind==='parcel'?.8:kind==='writing'?.6:.5
- const idle=kind==='rhythm'||kind==='parcel'?'Idle_Loop':kind==='weave'?'Crouch_Idle_Loop':kind==='writing'?'Sitting_Idle_Loop':'Crouch_Idle_Loop'
+ const height=kind==='weave'?.34:kind==='rhythm'?1.06:kind==='parcel'?.8:kind==='writing'?.6:.54
+ const idle=kind==='rhythm'||kind==='parcel'?'Idle_Loop':kind==='weave'?'Fixing_Kneeling':kind==='writing'?'Sitting_Idle_Loop':'Crouch_Idle_Loop'
  const update=(dt:number,state:WorkState)=>{
   const wanted=stations.find(s=>s.id===state.active)
   if(wanted)selected=wanted
@@ -55,14 +87,19 @@ export function createWorkbench({actor,kit,kind,stations}:{actor:WorkActor;kit:K
   const traveling=actor.g.position.distanceTo(goal)>.02
   const worldCentre=selected.object.getWorldPosition(a),worldActor=actor.g.getWorldPosition(b)
   if(!state.paused)actor.g.rotation.y=Math.atan2(worldCentre.x-worldActor.x,worldCentre.z-worldActor.z)
-  actor.setIdle?.(state.paused?(kind==='writing'?'Sitting_Idle_Loop':'Idle_Loop'):idle);actor.setCrouch?.(false)
+  const stationH=selected.height??height
+  const activeIdle=kind==='rice'?(stationH>=.64?'Idle_Loop':'Sitting_Idle_Loop'):idle
+  actor.setIdle?.(state.paused?(kind==='writing'||(kind==='rice'&&stationH<.64)?'Sitting_Idle_Loop':'Idle_Loop'):activeIdle);actor.setCrouch?.(false)
   const elapsed=clock.advance(dt,{...state,paused:state.paused||traveling}),wave=state.reduced?0:Math.sin(elapsed*2.1),sway=state.reduced?0:Math.cos(elapsed*2.1)
-  const y=height,z=kind==='writing'?-.3:kind==='rhythm'?-.15:-.12
-  left.position.set(-.12,y,z);right.position.set(.12,y+.06,z)
-  if(kind==='rice'){right.position.x+=wave*.075;right.position.z+=sway*.065}
+  const y=height,z=kind==='writing'?-.3:kind==='rhythm'?-.15:kind==='rice'&&stationH<.64?-.22:-.12
+  left.position.set(kind==='rice'?-.14:-.12,y,z);right.position.set(.12,y+(kind==='rice'?.03:.06),z)
+  if(kind==='rice'){
+   if(stationH<.64){right.position.x+=wave*.075;right.position.z+=sway*.065;left.position.y+=Math.max(0,-wave)*.03}
+   else{left.position.z+=sway*.06;right.position.z+=sway*.06;left.position.y+=wave*.025;right.position.y+=wave*.025}
+  }
   if(kind==='sandal'){right.position.y+=wave*.045;right.rotation.z=wave*.18}
-  if(kind==='weave'){right.position.x+=wave*.08;right.position.z+=sway*.035;left.position.y+=wave*.015}
-  if(kind==='dig'){left.position.set(.015,y+.1+wave*.035,z);right.position.set(.1,y+.32+wave*.035,z);right.rotation.z=wave*.16}
+  if(kind==='weave'){right.position.x+=wave*.055;right.position.z+=sway*.03;left.position.y+=wave*.012}
+  if(kind==='dig'){left.position.set(-.11,y+.04+wave*.035,z-.04);right.position.set(.11,y+.06+wave*.035,z-.04);right.rotation.z=wave*.1}
   if(kind==='rhythm'){left.position.y+=wave*.07;right.position.y-=wave*.07;left.rotation.z=wave*.3;right.rotation.z=-wave*.3}
   if(kind==='writing'){right.position.x+=wave*.035;right.position.z+=sway*.025;right.rotation.y=wave*.15}
   carry.visible=!!selected.carry

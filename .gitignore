@@ -105,3 +105,11 @@ public/mascot-2.png
 public/films/*.mp4
 
 public/films/*.mp4
+
+# Local visual QA captures (kept outside source commits; see graphics handoff).
+/docs/chrono-3d-2026-11-27/
+/docs/s1-forest-2026-11-28/
+/docs/s2-microdetail-2026-11-28/
+/docs/s2-village-2026-11-28/
+/docs/s3-night-2026-11-28/
+/docs/s3-night-v2-2026-11-28/

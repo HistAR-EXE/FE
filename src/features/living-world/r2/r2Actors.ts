@@ -6,7 +6,7 @@ import {buildAuthoredCharacter} from './authoredCharacter'
 import {createKhanRanTexture,createCamoParachuteTexture} from './costumeTextures'
 import {elbowPoint} from './armPose'
 import {plantFoot} from './plantedFoot'
-import {finishPoseTransition} from './rigMotion'
+import {finishPoseTransition,createRigMotionClock} from './rigMotion'
 
 // Rigged people for the playable build: Quaternius Universal Base Characters [Standard] + Universal Animation
 // Library [Standard] (CC0). Bodies are the free "Superhero" bases, proportion-adjusted toward an ordinary build
@@ -27,10 +27,16 @@ export type Clothing={
  canteen?:boolean
 }
 export type RigOptions={body:'male'|'female';height:number;skin:string;hair:'Hair_SimpleParted'|'Hair_Buns';brows?:boolean;hairColor:string;clothing:Clothing;crouch?:boolean;idle?:string;sample?:boolean}
-export type RigActor={g:T.Group;contact:T.Mesh;legs:T.Object3D[];left:T.Object3D;right:T.Object3D;reach:(target:T.Vector3|null)=>void;grip:(left:T.Vector3|null,right:T.Vector3|null)=>void;tick:(dt:number,reduced:boolean)=>void;setCrouch:(on:boolean)=>void;setTalking:(on:boolean)=>void;setIdle:(clip:string)=>void;dispose:()=>void}
+export type RigActor={g:T.Group;contact:T.Mesh;legs:T.Object3D[];left:T.Object3D;right:T.Object3D;reach:(target:T.Vector3|null)=>void;grip:(left:T.Vector3|null,right:T.Vector3|null)=>void;salute?:(on:boolean)=>void;tick:(dt:number,reduced:boolean)=>void;setCrouch:(on:boolean)=>void;setTalking:(on:boolean)=>void;setIdle:(clip:string)=>void;dispose:()=>void}
 
 const live=new Set<RigActor>()
-export const tickRigActors=(dt:number,reduced:boolean)=>{for(const a of live)a.tick(dt,reduced)}
+const motionClocks=new WeakMap<RigActor,ReturnType<typeof createRigMotionClock>>()
+export const tickRigActors=(dt:number,reduced:boolean)=>{for(const a of live){
+ const hz=a.g.userData.motionSampleHz
+ if(typeof hz!=='number'||!Number.isFinite(hz)||hz<=0){a.tick(dt,reduced);continue}
+ let clock=motionClocks.get(a);if(!clock){clock=createRigMotionClock();motionClocks.set(a,clock)}
+ const step=clock(dt,hz);if(step!==null)a.tick(step,reduced)
+}}
 export const clearRigActors=()=>{for(const a of live)a.dispose();live.clear()}
 
 let fabricBytes:Uint8Array|null=null
@@ -247,7 +253,8 @@ export function createRigActor(parent:T.Object3D,kit:Kit,o:RigOptions):RigActor{
  // Two-bone arm IK toward a world target, blended on top of the playing clip.
  const arms=(['l','r'] as const).map(s=>({side:s==='l'?1:-1,upper:model.getObjectByName('upperarm_'+s)!,lower:model.getObjectByName('lowerarm_'+s)!,hand:model.getObjectByName('hand_'+s)!}))
  // r16 continuity: `grip` gives each hand its own world target (ladder rails / rungs); `reach` keeps the shared target.
- let reachTarget:T.Vector3|null=null,reachW=0,gripL:T.Vector3|null=null,gripR:T.Vector3|null=null
+ let reachTarget:T.Vector3|null=null,reachW=0,gripL:T.Vector3|null=null,gripR:T.Vector3|null=null,saluting=false,saluteW=0
+ const headBone=model.getObjectByName('Head')
  const last=new T.Vector3().copy(g.position)
  const footBones=['foot_l','foot_r'].map(name=>model.getObjectByName(name))
  const legBones=['l','r'].map(side=>({hip:model.getObjectByName('thigh_'+side),knee:model.getObjectByName('calf_'+side)}))
@@ -284,13 +291,14 @@ export function createRigActor(parent:T.Object3D,kit:Kit,o:RigOptions):RigActor{
  const actor:RigActor={g,contact,legs,left,right,
   reach:t=>{reachTarget=t?t.clone():null},
   grip:(l,r)=>{gripL=l?l.clone():null;gripR=r?r.clone():null},
+  salute:on=>{saluting=on},
   setCrouch:on=>{crouch=on},setTalking:on=>{talking=on},setIdle:c=>{idle=c},
   tick:(dt,reduced)=>{
    const moved=last.distanceTo(g.position);last.copy(g.position);speed=dt>0?T.MathUtils.lerp(speed,moved/dt,.3):speed
    if(speed>.25)moveHold=.2;else moveHold=Math.max(0,moveHold-dt)
-   const walking=moveHold>0,raised=left.rotation.x<-.5||right.rotation.x<-.5
+   const walking=typeof g.userData.walkingIntent==='boolean'?g.userData.walkingIntent:moveHold>0,raised=left.rotation.x<-.5||right.rotation.x<-.5
    play(walking?(crouch?'Crouch_Fwd_Loop':'Walk_Loop'):crouch?'Crouch_Idle_Loop':talking?'Idle_Talking_Loop':idle,reduced?0:.25)
-   const a=actions.get(current);if(a)a.timeScale=walking&&!crouch?T.MathUtils.clamp(speed/1.4,.6,1.6):1
+   const a=actions.get(current);if(a)a.timeScale=walking&&!crouch?T.MathUtils.clamp(speed/1.4,g.userData.walkingIntent===true?.05:.6,1.6):1
    build.reset();mixer.update(reduced&&!walking?0:dt);build.apply();model.updateMatrixWorld(true)
    // Once both feet are planted, IK already preserves their grounded positions.
    // Avoid re-skinning every sandal vertex each frame until motion invalidates the anchors.
@@ -303,6 +311,19 @@ export function createRigActor(parent:T.Object3D,kit:Kit,o:RigOptions):RigActor{
     }
    }
    reachW=T.MathUtils.lerp(reachW,reachTarget||(gripL&&gripR)||raised?1:0,Math.min(1,dt*8));ik(reachW)
+   saluteW=T.MathUtils.lerp(saluteW,saluting&&!walking&&!crouch&&!reachTarget&&!(gripL&&gripR)?1:0,Math.min(1,dt*6.5))
+   if(saluteW>.01&&headBone){
+    // Single-handed right-arm guerrilla salute to the nón tai bèo brim (matching Cu Chi sentry post reference)
+    g.updateMatrixWorld(true)
+    const rightArm=arms[1]
+    const S=rightArm.upper.getWorldPosition(new T.Vector3()),E0=rightArm.lower.getWorldPosition(new T.Vector3()),H0=rightArm.hand.getWorldPosition(new T.Vector3())
+    const l1=S.distanceTo(E0),l2=E0.distanceTo(H0)
+    const brimTarget=headBone.getWorldPosition(new T.Vector3()).add(new T.Vector3(-.145,.115,.085).applyQuaternion(g.quaternion))
+    const d=T.MathUtils.clamp(S.distanceTo(brimTarget),Math.abs(l1-l2)+.005,(l1+l2)*.96),dir=brimTarget.clone().sub(S).normalize()
+    const cosA=(l1*l1+d*d-l2*l2)/(2*l1*d),ang=Math.acos(T.MathUtils.clamp(cosA,-1,1))
+    const pole=new T.Vector3(-1.08,.34,.32).applyQuaternion(g.quaternion)
+    const E=elbowPoint(S,dir,pole,l1,ang);aim(rightArm.upper,rightArm.lower,E,saluteW);aim(rightArm.lower,rightArm.hand,S.clone().add(dir.multiplyScalar(d)),saluteW)
+   }
    const activeContact=!!(reachTarget||(gripL&&gripR))&&!walking
    if(o.sample){
     const positions=footBones.map(b=>b?.getWorldPosition(new T.Vector3())??new T.Vector3())

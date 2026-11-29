@@ -10,10 +10,93 @@ import {
   HERITAGE_CANDIDATE_ITEMS,
   ZONE_NPC_PROFILES,
   getActivityStatus,
+  getFieldExhibit,
   type ActivityCompletionContext,
   type M2OwnerState,
   type PostcardItem,
+  type S1FieldExhibit,
 } from './m2WorldExpansion'
+
+const EXHIBIT_NPC_TITLES: Record<S1FieldExhibit['linkedNpc'], string> = {
+  NPC_LIAISON: 'Chiến sĩ giao liên',
+  NPC_SENTRY: 'Chiến sĩ du kích trực gác',
+  NPC_CRAFTER: 'Người tráng bánh Phú Hòa Đông',
+  NPC_COBBLER: 'Người thợ dép cao su',
+  NPC_WEAVER: 'Nghệ nhân đan tre đêm trăng',
+  NPC_EXCAVATOR: 'Tổ trưởng đào địa đạo',
+}
+
+export function S1FieldExhibitPanel({
+  targetId,
+  ctx,
+  seenFacetIds,
+  onInspectFacet,
+  onApproachNpc,
+  onGoToZone,
+}: {
+  targetId: string
+  ctx: ActivityCompletionContext
+  seenFacetIds: readonly string[]
+  onInspectFacet: (facetId: string) => void
+  onApproachNpc: (npcId: S1FieldExhibit['linkedNpc']) => void
+  onGoToZone: (zone: S1FieldExhibit['linkedZone']) => void
+}) {
+  const exhibit = getFieldExhibit(targetId)
+  const [activeFacetId, setActiveFacetId] = useState<string>(exhibit?.facets[0]?.id ?? '')
+  if (!exhibit) return null
+  const activeFacet = exhibit.facets.find(f => f.id === activeFacetId) ?? exhibit.facets[0]
+  const seenCount = exhibit.facets.filter(f => seenFacetIds.includes(f.id)).length
+  const npcTitle = EXHIBIT_NPC_TITLES[exhibit.linkedNpc]
+
+  return (
+    <div className="lw-workbench" data-s1-exhibit={targetId}>
+      <p className="lw-eyebrow">{exhibit.eyebrow}</p>
+      <p className="lw-small">
+        Đã tìm hiểu: {seenCount}/{exhibit.facets.length} góc nhìn · Nhãn sự thật: <b>{exhibit.truth}</b>
+      </p>
+      <div className="lw-targets" role="tablist" aria-label="Các lớp khảo cứu thực địa bìa rừng">
+        {exhibit.facets.map(facet => {
+          const seen = seenFacetIds.includes(facet.id)
+          return (
+            <button
+              type="button"
+              key={facet.id}
+              aria-pressed={activeFacet.id === facet.id}
+              onClick={() => {
+                setActiveFacetId(facet.id)
+                onInspectFacet(facet.id)
+              }}
+            >
+              {facet.tabLabel} {seen ? '· Đã xem' : ''}
+            </button>
+          )
+        })}
+      </div>
+      <section className="lw-card" aria-live="polite">
+        <h3>{activeFacet.heading}</h3>
+        <p>{activeFacet.body}</p>
+        <p className="lw-small">
+          <b>Ghi chú đối chiếu:</b> {activeFacet.detailNote}
+        </p>
+        <p className="lw-small">
+          <b>Nguồn tham khảo:</b> {exhibit.sourceCitation}
+        </p>
+      </section>
+      <section className="lw-conversation-reply" aria-label="Mạch liên kết trong thế giới">
+        <span className="lw-conversation-speaker">MẠCH LIÊN KẾT TRONG THẾ GIỚI</span>
+        <p>{exhibit.connectionNote(ctx)}</p>
+      </section>
+      <div className="lw-targets">
+        <button type="button" onClick={() => onApproachNpc(exhibit.linkedNpc)}>
+          Hỏi chuyện {npcTitle}
+        </button>
+        <button type="button" onClick={() => onGoToZone(exhibit.linkedZone)}>
+          Mở hướng tới · {exhibit.linkedZoneLabel}
+        </button>
+      </div>
+    </div>
+  )
+}
 
 export function ZoneNpcConversation({
   targetId,

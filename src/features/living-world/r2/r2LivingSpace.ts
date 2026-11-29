@@ -7,6 +7,7 @@ import {pbr,place,roomEnvironment,canvasTexture} from './r2Assets'
 import {createRigActor,type Clothing,type RigActor} from './r2Actors'
 import {createVietnameseOilLamp,type VietnameseOilLamp} from './vietnameseOilLamp'
 import {createCamoParachuteTexture} from './costumeTextures'
+import {createRubberSandal} from './cuChiCrafts'
 import {createWorkbench} from '../m2Workbench'
 
 // FINAL ¶420–436 / 494–510 / 550–584 · G3/G4/G5 world recovery. RECONSTRUCTED + THEMATIC staging; no surveyed location,
@@ -266,7 +267,10 @@ export function buildLivingSpace(scene:T.Scene,kit:Kit,zone:LivingZone,renderer:
   box([1,.04,.5],[-2.1,.42,-.05],plank);for(const x of [-2.55,-1.65])box([.05,.42,.05],[x,.21,-.05])
   place(root,'wooden_bowl_01',[-2.4,.45,-.05],{scale:.8});place(root,'ceramic_pot',[-1.85,.45,-.05],{scale:.38})
   const bag=place(root,'wicker_basket_02',[-1.22,0,-.5],{scale:.55})
-  for(const x of [-1.4,-1.2]){const s=box([.1,.03,.26],[x,.015,.35],dark);s.rotation.y=.4}
+  for(const [idx,x] of [[-1.42],[-1.18]].map((v,i)=>[i,v[0]] as const)){
+   const sandal=createRubberSandal(kit,{withStraps:true,leftFoot:idx===0,scale:.96}).group
+   sandal.position.set(x,.004,.35);sandal.rotation.y=.4+(idx?-.08:.05);root.add(sandal)
+  }
   // Áo choàng vải dù cách mạng treo gọn trên dây cạnh vách nghỉ
   const capeTex=kit.track(createCamoParachuteTexture([1.4,1.6]))
   const hungCape=box([.36,.58,.018],[2.84,1.31,-.3],mat('#ffffff',{map:capeTex,roughness:.76}));hungCape.rotation.y=Math.PI/2

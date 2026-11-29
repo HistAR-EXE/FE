@@ -8,6 +8,13 @@ import {skyDome,terrain,edge,noise2,tree,bamboo,banana,groundCover,hills,puffs,c
 import {isSafeWorldPoint} from './worldModel'
 import {completionReveal} from './m2ScenePresentation'
 import {createWorkbench} from './m2Workbench'
+import {buildS2VillageLife} from './s2VillageLife'
+import {
+ createCutTireLugArch,
+ createHurricaneLantern,
+ createLuggedTruckTire,
+ createRubberSandal,
+} from './r2/cuChiCrafts'
 
 // Original authored review candidate. No downloaded meshes, textures, motions or likenesses.
 type S2Actor={g:T.Object3D;left:T.Object3D;right:T.Object3D;legs:T.Object3D[];reach:(target:T.Vector3|null)=>void;contact:T.Object3D;grip?:(l:T.Vector3|null,r:T.Vector3|null)=>void;setIdle?:(clip:string)=>void;setCrouch?:(on:boolean)=>void;setTalking?:(on:boolean)=>void}
@@ -102,9 +109,26 @@ export function createS2(scene:T.Scene,kit:Kit,r2?:S2R2){
  root.traverse(o=>{if(!(o instanceof T.Mesh)||!staticScenery(o))return;if(Array.isArray(o.material)||(o.material as T.Material&{vertexColors?:boolean}).vertexColors)return;const list=batches.get(o.material)??[];list.push(o);batches.set(o.material,list)})
  for(const [material,list] of batches){if(list.length<2)continue;const copies=list.map(m=>m.geometry.clone().applyMatrix4(m.matrixWorld)),merged=mergeGeometries(copies);copies.forEach(g=>g.dispose());if(!merged)continue;const batch=new T.Mesh(kit.track(merged),material);batch.castShadow=true;batch.receiveShadow=false;root.add(batch);list.forEach(m=>m.removeFromParent())}
  const person=(color:string,scarf:boolean,role:'avatar'|'partner'|'helper'|'crafter'|'cobbler'):S2Actor=>r2?r2.person(color,scarf,role,root):createWorldActor(root,kit,color,scarf)
- const avatar=person('#b4945c',false,'avatar'),npc=person('#596448',true,'partner'),helper=person('#81715a',true,'helper');npc.g.position.set(0,0,-1.5);helper.g.position.set(3.5,0,-2.5);helper.g.rotation.y=2.5
- const tool=(parent:T.Object3D)=>{const group=new T.Group();parent.add(group);rod([0,-.48,.12],[0,.6,.12],.045,'#c5a171',group);ellipsoid([.075,.13,.075],'#95764c',[0,-.5,.12],group);const grip=ellipsoid([.09,.12,.09],'#dbb67d',[0,.15,.12],group);group.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false});mergeRigidChildren(group,kit,[grip]);return{group,grip}}
- const playerTool=tool(root),npcTool=tool(root),helperTool=tool(root);helperTool.group.position.set(.65,1,-.7)
+ const avatar=person('#b4945c',false,'avatar'),npc=person('#596448',true,'partner'),helper=person('#81715a',true,'helper')
+ // Position partner right beside the north-west rim of mortar (0, 0, -0.7) so both hands physically grip the pestle shaft!
+ const npcHomeX=-.34,npcHomeZ=-1.18,npcYaw=Math.atan2(-npcHomeX,-.7-npcHomeZ)
+ npc.g.position.set(npcHomeX,0,npcHomeZ);npc.g.rotation.y=npcYaw
+ const helperWorkPos=new T.Vector3(.36,0,-.24),helperRestPos=new T.Vector3(1.25,0,-1.65)
+ helper.g.position.copy(helperWorkPos);helper.g.rotation.y=Math.atan2(-helperWorkPos.x,-.7-helperWorkPos.z)
+ const tool=(parent:T.Object3D)=>{
+  const group=new T.Group();parent.add(group)
+  // Authentic double-ended wooden pestle (chày gỗ giã gạo Củ Chi): waist grip at (0,0,0), pounding head at y=-0.62
+  rod([0,-.58,0],[0,.56,0],.038,'#c5a171',group)
+  ellipsoid([.072,.12,.072],'#95764c',[0,-.56,0],group)
+  ellipsoid([.064,.10,.064],'#b38e5d',[0,.52,0],group)
+  const grip=ellipsoid([.068,.095,.068],'#dbb67d',[0,.02,0],group)
+  const lowerHandle=new T.Object3D();lowerHandle.position.set(-.016,-.055,0);group.add(lowerHandle)
+  const upperHandle=new T.Object3D();upperHandle.position.set(.016,.105,0);group.add(upperHandle)
+  group.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=true})
+  mergeRigidChildren(group,kit,[grip,lowerHandle,upperHandle])
+  return{group,grip,lowerHandle,upperHandle}
+ }
+ const playerTool=tool(root),npcTool=tool(root),helperTool=tool(root)
  // Small ambient birds, no quest/evidence and no pursuit of the player.
  const birds=r2?[]:[0,1,2].map(i=>{const g=new T.Group();root.add(g);ellipsoid([.17,.19,.24],i%2?'#8d6d45':'#c2ad83',[0,.22,0],g);ellipsoid([.09,.1,.1],'#c1aa7a',[0,.44,.12],g);const beak=mesh(kit.geo('s2-beak',()=>new T.ConeGeometry(.04,.1,5)),'#ae823a',[0,.43,.23],g);beak.rotation.x=Math.PI/2;for(const x of [-.05,.05])rod([x,0,0],[x,.13,0],.012,'#8b6e44',g);mergeRigidChildren(g,kit);return g})
  // ---- G3 ambient life and A04 feedback (dynamic; never merged, never quest objects, never progress) ----
@@ -123,65 +147,177 @@ export function createS2(scene:T.Scene,kit:Kit,r2?:S2R2){
  const trayHome=new T.Vector3(-3.42,.62,4.15)
  // Butterflies drifting over the clearing.
  const butterflies=[0,1].map(i=>{const g=new T.Group();live.add(g);const wings=[-1,1].map(side=>{const w=new T.Mesh(kit.geo('s2-wing',()=>{const c=new T.CircleGeometry(.07,8);c.translate(.07,0,0);return c}),kit.track(new T.MeshBasicMaterial({color:i?'#f3d36b':'#f0efe6',side:T.DoubleSide})));w.scale.x=side;g.add(w);return w});return{g,wings}})
- // ---- G5 / M2 S2 FULL stations: A03 (Tráng bánh tráng Củ Chi) & A12 (Nghề dép cao su) + NPCs ----
+ // ---- G5 / M2 S2 FULL stations: A03 (Tráng bánh tráng Củ Chi), A12 (Nghề dép cao su), Village Life & NPCs ----
  const s2Targets:Record<string,T.Object3D>={}
  const makeStation=(id:string,x:number,z:number)=>{const g=new T.Group();g.position.set(x,0,z);live.add(g);const proxy=new T.Mesh(kit.geo('s2-proxy-'+id,()=>new T.BoxGeometry(.85,.9,.85)),kit.track(new T.MeshBasicMaterial({visible:false})));proxy.position.y=.45;g.add(proxy);g.userData.interactionAnchor=new T.Vector3(0,.65,0);s2Targets[id]=g;return g}
  const a03Batter=makeStation('A03_BATTER',-2.5,-1.0)
- mesh(kit.geo('s2-a03-pot',()=>new T.CylinderGeometry(.34,.38,.45,20)),'#6e503b',[0,.22,0],a03Batter)
- mesh(kit.geo('s2-a03-cloth',()=>new T.CylinderGeometry(.33,.33,.02,20)),'#f3eedf',[0,.46,0],a03Batter)
- const batterSheet=mesh(kit.geo('s2-a03-sheet',()=>new T.CylinderGeometry(.25,.25,.01,20)),'#fffdf6',[0,.475,0],a03Batter)
  const a03Spread=makeStation('A03_SPREAD',-3.5,.5)
- const rack=mesh(kit.geo('s2-a03-rack',()=>new T.BoxGeometry(1.15,.03,.68)),'#b6975c',[0,.48,0],a03Spread);rack.rotation.x=.22
- for(const x of [-.5,.5])for(const z of [-.28,.28])rod([x,0,z],[x,.46,z],.03,'#73573a',a03Spread)
- const paperSheets:T.Object3D[]=[]
- for(const x of [-.32,0,.32]){const p=mesh(kit.geo('s2-a03-paper',()=>new T.CylinderGeometry(.16,.16,.008,18)),'#f7f3e6',[x,.51,0],a03Spread);p.rotation.x=.22;paperSheets.push(p)}
- const showPaper=completionReveal('A03_SPREAD',paperSheets),showBatter=completionReveal('A03_BATTER',[batterSheet])
- const crafter=person('#5c6348',true,'crafter');crafter.g.position.set(-3.0,0,-.5);crafter.g.rotation.y=.6;s2Targets.NPC_CRAFTER=crafter.g
- const a12Sole=makeStation('A12_SOLE',2.5,-1.0)
- mesh(kit.geo('s2-a12-bench',()=>new T.BoxGeometry(.95,.05,.55)),'#7e5f3f',[0,.42,0],a12Sole)
- for(const x of [-.4,.4])for(const z of [-.22,.22])rod([x,0,z],[x,.42,z],.03,'#5f462d',a12Sole)
- for(const x of [-.18,.18])mesh(kit.geo('s2-a12-sole',()=>new T.BoxGeometry(.14,.025,.28)),'#2b2a29',[x,.46,0],a12Sole)
- // Chồng vỏ lốp xe cao su cũ và dải lốp cắt bên góc thợ dép (tham chiếu tư liệu xóm nghề làm dép râu Củ Chi)
- for(const [tx,ty,tz,rx,rz,rad] of [[.88,.11,-.55,Math.PI/2,.12,.3],[.9,.27,-.52,Math.PI/2,-.08,.29],[.56,.28,-.72,.55,.3,.28]] as const){
-  const tire=mesh(kit.geo('s2-tire-'+rad,()=>new T.TorusGeometry(rad,.085,10,22)),'#222120',[tx,ty,tz],a12Sole);tire.rotation.set(rx,0,rz)
+ const villageGround=(x:number,z:number)=>{
+  if(Math.abs(x)<7.2&&Math.abs(z)<6.2)return 0
+  const e=edge(x,z,7.1,6.1,9)
+  return r2?0:e*(1.8+relief(x*.18,z*.18)*1.1)-.035
  }
- const cutTread=mesh(kit.geo('s2-tire-strip',()=>new T.TorusGeometry(.28,.045,8,14,Math.PI*.85)),'#2b2927',[.74,.06,.22],a12Sole);cutTread.rotation.set(.25,.6,.15)
+ const villageLife=buildS2VillageLife({
+  root,
+  live,
+  kit,
+  person:(col,sc,rl,par)=>r2?r2.person(col,sc,rl,par):createWorldActor(par,kit,col,sc),
+  a03Batter,
+  a03Spread,
+  targets:s2Targets,
+  groundAt:villageGround,
+ })
+ const {batterSheet,paperSheets}=villageLife
+ const showPaper=completionReveal('A03_SPREAD',paperSheets),showBatter=completionReveal('A03_BATTER',[batterSheet])
+ const crafter=person('#5c6348',true,'crafter');crafter.g.position.set(-2.5,0,-1.56);crafter.g.rotation.y=0;s2Targets.NPC_CRAFTER=crafter.g
+ const a12Sole=makeStation('A12_SOLE',2.5,-1.0)
+ // Thùng bàn gỗ ghép ván ngang màu nâu xám mộc của thợ làm dép râu Củ Chi (đối chiếu thực địa Ảnh 1)
+ mesh(kit.geo('s2-a12-crate-body',()=>new T.BoxGeometry(.98,.46,.62)),'#6a4f3b',[0,.23,0],a12Sole)
+ for(let row=0;row<4;row++){
+  const y=.08+row*.105
+  mesh(kit.geo('s2-a12-siding-f-'+row,()=>new T.BoxGeometry(1.0,.018,.635)),row%2?'#5b4130':'#785943',[0,y,0],a12Sole)
+ }
+ // Mặt bàn ghép 4 tấm ván gỗ xám mộc có thanh nẹp viền sáng màu
+ for(let p=0;p<4;p++){
+  mesh(kit.geo('s2-a12-plank-'+p,()=>new T.BoxGeometry(.228,.028,.59)),p%2?'#757470':'#686763',[-.355+p*.237,.474,0],a12Sole)
+ }
+ for(const [bx,bz,bw,bd] of [[0,-.305,1.02,.024],[0,.305,1.02,.024],[-.498,0,.024,.63],[.498,0,.024,.63]] as const){
+  mesh(kit.geo(`s2-a12-trim-${bw}-${bd}`,()=>new T.BoxGeometry(bw,.036,bd)),'#a68963',[bx,.476,bz],a12Sole)
+ }
+ // 1) Đèn bão khung sắt sơn xanh ngọc cổ điển ở góc trái trước mặt bàn (Ảnh 1)
+ createHurricaneLantern(a12Sole,kit,[-.33,.488,.11],{scale:.92,lit:true,intensity:.75,distance:2.5})
+ // 2) Thau nhôm tròn đựng nước ngâm các sợi quai cao su đen (nhúng ướt để rút dùi trơn khít khe đế — Ảnh 1)
+ const basinGroup=new T.Group();basinGroup.position.set(.02,.488,-.02);a12Sole.add(basinGroup)
+ const alumMat=kit.track(new T.MeshStandardMaterial({color:'#aeb6bb',roughness:.36,metalness:.58,side:T.DoubleSide}))
+ const basinWall=new T.Mesh(kit.geo('s2-a12-basin-wall',()=>new T.CylinderGeometry(.215,.195,.058,28,1,true)),alumMat);basinWall.position.y=.029;basinWall.castShadow=true;basinGroup.add(basinWall)
+ const basinBottom=new T.Mesh(kit.geo('s2-a12-basin-bot',()=>new T.CircleGeometry(.195,26).rotateX(-Math.PI/2)),alumMat);basinBottom.position.y=.003;basinGroup.add(basinBottom)
+ const basinRim=new T.Mesh(kit.geo('s2-a12-basin-rim',()=>new T.TorusGeometry(.215,.0065,6,28).rotateX(Math.PI/2)),alumMat);basinRim.position.y=.058;basinGroup.add(basinRim)
+ const soakWater=new T.Mesh(kit.geo('s2-a12-soak-water',()=>new T.CircleGeometry(.204,26).rotateX(-Math.PI/2)),kit.track(new T.MeshStandardMaterial({color:'#6b563a',roughness:.12,metalness:.14})));soakWater.position.y=.042;basinGroup.add(soakWater)
+ const strapStripGeo=kit.geo('s2-a12-soak-strip',()=>new T.BoxGeometry(.105,.004,.013))
+ const strapStripMat=kit.track(new T.MeshStandardMaterial({color:'#1d1e1c',roughness:.55}))
+ for(let sIdx=0;sIdx<16;sIdx++){
+  const ang=sIdx*1.95,rad=.03+(sIdx%5)*.026
+  const strip=new T.Mesh(strapStripGeo,strapStripMat)
+  strip.position.set(Math.cos(ang)*rad,.044+(sIdx%2)*.002,Math.sin(ang)*rad)
+  strip.rotation.y=ang*.7
+  basinGroup.add(strip)
+ }
+ // 3) Cặp phôi đế dép cao su dày khía rãnh ngang lộ lớp bố vải gác nghiêng ở mép trước bàn (Ảnh 1)
+ const soleLeft=createRubberSandal(kit,{withStraps:false,leftFoot:true,scale:.95}).group
+ soleLeft.position.set(-.03,.508,.24);soleLeft.rotation.set(.38,.28,-.12);a12Sole.add(soleLeft)
+ const soleRight=createRubberSandal(kit,{withStraps:false,leftFoot:false,scale:.95}).group
+ soleRight.position.set(.16,.502,.20);soleRight.rotation.set(.18,-.32,.06);a12Sole.add(soleRight)
+ // 4) Thanh gỗ kê đục, dùi sắt kẹp quai & mảnh gai lốp xe cắt cong phía sau thau nước (Ảnh 1)
+ const blockA=mesh(kit.geo('s2-a12-woodblock-a',()=>new T.BoxGeometry(.072,.034,.22)),'#cbb28b',[.35,.505,-.06],a12Sole);blockA.rotation.y=-.24
+ const blockB=mesh(kit.geo('s2-a12-woodblock-b',()=>new T.BoxGeometry(.068,.032,.19)),'#bfa37a',[.26,.504,.08],a12Sole);blockB.rotation.y=.18
+ rod([.23,.502,-.15],[.33,.505,-.02],.009,'#6e4d2f',a12Sole)
+ rod([.33,.505,-.02],[.40,.505,.06],.0035,'#7f8588',a12Sole)
+ const lugArch=createCutTireLugArch(kit);lugArch.position.set(.12,.515,-.23);lugArch.rotation.set(-1.18,.15,.12);a12Sole.add(lugArch)
+ // 5) Chồng vỏ lốp xe tải gai răng cưa lớn & sọt đỏ sẫm đựng cao su vụn phía sau bàn thợ (Ảnh 1)
+ for(const [tx,ty,tz,rx,ry,rz,rad] of [[.76,.11,-.56,Math.PI/2,0,.12,.31],[.78,.28,-.53,Math.PI/2,0,-.08,.30],[-.54,.31,-.78,.35,.32,.1,.30]] as const){
+  const tire=createLuggedTruckTire(kit,rad,.085);tire.position.set(tx,ty,tz);tire.rotation.set(rx,ry,rz);a12Sole.add(tire)
+ }
+ const scrapBasket=new T.Group();scrapBasket.position.set(.16,0,-.66);a12Sole.add(scrapBasket)
+ mesh(kit.geo('s2-a12-scrap-bin',()=>new T.CylinderGeometry(.17,.135,.28,18)),'#b8372b',[0,.14,0],scrapBasket)
+ const binRim=mesh(kit.geo('s2-a12-scrap-rim',()=>new T.TorusGeometry(.17,.012,6,20)),'#c94133',[0,.28,0],scrapBasket);binRim.rotation.x=Math.PI/2
+ mesh(kit.geo('s2-a12-scrap-fill',()=>new T.CylinderGeometry(.15,.14,.05,14)),'#232220',[0,.24,0],scrapBasket)
+ // Ghế đẩu gỗ thấp bên hông bàn thợ
+ mesh(kit.geo('s2-a12-stool-top',()=>new T.BoxGeometry(.32,.03,.24)),'#6e5338',[.64,.26,.06],a12Sole)
+ for(const sx of [.51,.77])for(const sz of [-.03,.15])rod([sx,0,sz],[sx,.26,sz],.018,'#4f3a25',a12Sole)
+
  const a12Strap=makeStation('A12_STRAP',3.5,.5)
- mesh(kit.geo('s2-a12-table',()=>new T.BoxGeometry(.85,.05,.52)),'#856544',[0,.42,0],a12Strap)
- for(const x of [-.36,.36])for(const z of [-.2,.2])rod([x,0,z],[x,.42,z],.03,'#5f462d',a12Strap)
+ // Bàn gỗ hoàn thiện quai dép râu cao su (Ảnh 2: đôi dép râu 4 quai chéo + quai hậu hoàn chỉnh)
+ mesh(kit.geo('s2-a12-table',()=>new T.BoxGeometry(.92,.44,.56)),'#6b442b',[0,.22,0],a12Strap)
+ mesh(kit.geo('s2-a12-table-top',()=>new T.BoxGeometry(.96,.035,.58)),'#7d5033',[0,.455,0],a12Strap)
+ rod([.42,.47,.22],[.42,.74,.22],.028,'#4e3522',a12Strap)
+ // Một đôi dép râu mẫu đã hoàn thiện xếp phía sau bàn (như hậu cảnh Ảnh 2)
+ const samplePairL=createRubberSandal(kit,{withStraps:true,leftFoot:true,scale:.9}).group
+ samplePairL.position.set(-.18,.472,-.13);samplePairL.rotation.y=.18;a12Strap.add(samplePairL)
+ const samplePairR=createRubberSandal(kit,{withStraps:true,leftFoot:false,scale:.9}).group
+ samplePairR.position.set(.05,.472,-.15);samplePairR.rotation.y=-.12;a12Strap.add(samplePairR)
+ // Đôi dép râu chính diện cho hoạt động A12_STRAP: đế khía rãnh + 4 quai chéo & quai hậu hiện rõ khi hoàn tất
  const sandalStraps:T.Object3D[]=[]
- for(const x of [-.15,.15]){mesh(kit.geo('s2-a12-fin',()=>new T.BoxGeometry(.14,.025,.28)),'#282726',[x,.46,0],a12Strap);sandalStraps.push(mesh(kit.geo('s2-a12-strap',()=>new T.TorusGeometry(.065,.012,6,14,Math.PI)),'#504b43',[x,.48,.02],a12Strap))}
+ const fgLeft=createRubberSandal(kit,{withStraps:true,leftFoot:true,scale:1.02})
+ fgLeft.group.position.set(-.14,.472,.09);fgLeft.group.rotation.y=.32;a12Strap.add(fgLeft.group);sandalStraps.push(fgLeft.straps)
+ const fgRight=createRubberSandal(kit,{withStraps:true,leftFoot:false,scale:1.02})
+ fgRight.group.position.set(.16,.472,.06);fgRight.group.rotation.y=-.16;a12Strap.add(fgRight.group);sandalStraps.push(fgRight.straps)
  const showSandal=completionReveal('A12_STRAP',sandalStraps)
  const cobbler=person('#5a5243',false,'cobbler');cobbler.g.position.set(3.0,0,-.5);cobbler.g.rotation.y=-.6;s2Targets.NPC_COBBLER=cobbler.g
- const riceWork=createWorkbench({actor:crafter,kit,kind:'rice',stations:[{id:'A03_BATTER',object:a03Batter},{id:'A03_SPREAD',object:a03Spread}]})
+ const riceWork=createWorkbench({
+  actor:crafter,
+  kit,
+  kind:'rice',
+  stations:[
+   {id:'A03_BATTER',object:a03Batter,offset:[0,0,-.56],height:.56},
+   {id:'A03_SPREAD',object:a03Spread,offset:[0,0,-.54],height:.68},
+  ],
+ })
  const sandalWork=createWorkbench({actor:cobbler,kit,kind:'sandal',stations:[{id:'A12_SOLE',object:a12Sole},{id:'A12_STRAP',object:a12Strap}]})
  // Turn cue on the ground around the mortar: amber = your stroke, soft green pulse = partner's stroke.
  const cueMat=kit.track(new T.MeshBasicMaterial({color:'#f2c46b',transparent:true,opacity:0,depthWrite:false})),cue=new T.Mesh(kit.geo('s2-cue',()=>new T.RingGeometry(.72,.8,40)),cueMat);cue.rotation.x=-Math.PI/2;cue.position.set(0,.03,-.7);live.add(cue)
- let previousTime=0,lastProcessed=-1,lastNpcY=0,npcFalling=false,smokeClock=0,chaffClock=0,npcPulse=0,impactAt=-1,seenProcessed=-1
+ const gripL=new T.Vector3(),gripR=new T.Vector3(),qYaw=new T.Quaternion(),qPitch=new T.Quaternion(),axisY=new T.Vector3(0,1,0),axisX=new T.Vector3(1,0,0)
+ const bindPestle=(actor:S2Actor,pst:ReturnType<typeof tool>,engaged:boolean)=>{
+  if(!engaged){actor.grip?.(null,null);actor.reach(null);actor.left.rotation.x=actor.right.rotation.x=0;return}
+  pst.group.updateWorldMatrix(true,true)
+  pst.lowerHandle.getWorldPosition(gripL);pst.upperHandle.getWorldPosition(gripR)
+  if(actor.grip){actor.reach(null);actor.left.rotation.x=actor.right.rotation.x=0;actor.grip(gripL,gripR)}
+  else{actor.left.rotation.x=actor.right.rotation.x=-.95;actor.reach(gripL.clone().lerp(gripR,.5))}
+ }
+ let previousTime=0,lastProcessed=-1,lastNpcY=0,npcFalling=false,smokeClock=0,steamerSteamClock=0,chaffClock=0,npcPulse=0,impactAt=-1,seenProcessed=-1
  const update=(t:number,position:[number,number],heading:number,moving:boolean,phase:A04Phase,processed:number,working:boolean,reduced:boolean,onImpact=()=>{},onPartnerImpact=()=>{},completed:readonly string[]=[],selected:string|null=null,paused=false,hidden=false)=>{
   showBatter(completed);showPaper(completed);showSandal(completed)
   // The sheet moves from the steaming cloth to the drying rack after the accepted step.
   if(completed.includes('A03_SPREAD'))batterSheet.visible=false
   const dt=Math.min(.1,t-previousTime);previousTime=t
-  avatar.g.position.set(position[0],0,position[1]);avatar.g.rotation.y=heading
+  const near=Math.hypot(...position)<.35,active=near&&(phase==='HELD'||phase==='RAISED'||working||impactAt>t)
+  avatar.g.position.set(position[0],0,position[1])
+  const playerYaw=!moving&&near&&phase!=='IDLE'?Math.atan2(-position[0],-.7-position[1]):heading
+  avatar.g.rotation.y=playerYaw
   avatar.legs.forEach((l,i)=>l.rotation.x=moving&&!reduced?Math.sin(t*9+i*Math.PI)*.32:0)
-  avatar.left.rotation.x=avatar.right.rotation.x=phase==='HELD'||phase==='RAISED'?-1.25:0
-  npc.g.rotation.x=working?-.1:0;npc.left.rotation.x=-.8;npc.right.rotation.x=-.8
-  const near=Math.hypot(...position)<.35,active=near&&(phase==='HELD'||phase==='RAISED'||working)
   if(seenProcessed<0)seenProcessed=processed
   if(processed>seenProcessed){impactAt=t+.16;seenProcessed=processed}
-  playerTool.group.visible=near&&phase!=='IDLE';playerTool.group.position.x=.18;playerTool.group.position.z=-.6
-  // The wooden end reaches the grain at y=.44. Both hands follow the same moving grip via arm IK.
-  playerTool.group.position.y=impactAt>t?.92+(impactAt-t)/.16*.73:phase==='RAISED'?1.65:.92
-  npcTool.group.position.set(-.18,processed>=6?.92:.92+(reduced?0:(1+Math.sin(t*3))*.365),-.78)
-  const destination=new T.Vector3(near?3.5:.8,0,near?-2.5:0),walking=helper.g.position.distanceTo(destination)>.08
-  helper.g.position.lerp(destination,Math.min(1,dt*1.4));helper.g.rotation.y=near?2.5:-2.3;helper.left.rotation.x=-.8+(reduced?0:Math.sin(t*1.3)*.1);helper.legs.forEach((l,i)=>l.rotation.x=walking&&!reduced?Math.sin(t*8+i*Math.PI)*.25:0)
+
+  // 1) Player pestle: tilted naturally from inside mortar (0, -0.7) toward player at (0, 0) so both hands grip the wooden waist!
+  playerTool.group.visible=near&&phase!=='IDLE'
+  const pLift=impactAt>t?(impactAt-t)/.16*.34:phase==='RAISED'?.34:0
+  playerTool.group.position.set(position[0]*.4+.01,1.08+pLift,-.30)
+  qYaw.setFromAxisAngle(axisY,playerYaw);qPitch.setFromAxisAngle(axisX,-.36+pLift*.08)
+  playerTool.group.quaternion.copy(qYaw).multiply(qPitch)
+  bindPestle(avatar,playerTool,active)
+
+  // 2) Partner pestle (npc): standing right at mortar NW rim (-0.34, -1.18) with both palms locked onto the moving pestle shaft!
+  const npcLift=processed>=6?0:reduced?.14:(.5+.5*Math.sin(t*3.1))*.34
+  npc.g.rotation.y=npcYaw;npc.g.rotation.x=working?-.06:(reduced?0:(1-npcLift/.34)*.04)
+  npcTool.group.position.set(-.15,1.06+npcLift,-.91)
+  qYaw.setFromAxisAngle(axisY,npcYaw);qPitch.setFromAxisAngle(axisX,-.22+npcLift*.08)
+  npcTool.group.quaternion.copy(qYaw).multiply(qPitch)
+  bindPestle(npc,npcTool,true)
+
+  // 3) Helper villager: pounds in alternating anti-phase opposite partner when player is observing (!near),
+  //    or steps smoothly aside with relaxed arms when player takes the second pestle (near)!
+  const destination=near?helperRestPos:helperWorkPos,walking=helper.g.position.distanceTo(destination)>.08
+  helper.g.position.lerp(destination,Math.min(1,dt*1.6))
+  const helperYaw=Math.atan2(-helper.g.position.x,-.7-helper.g.position.z)
+  helper.g.rotation.y=helperYaw
+  helper.legs.forEach((l,i)=>l.rotation.x=walking&&!reduced?Math.sin(t*8+i*Math.PI)*.25:0)
+  const helperPounding=!near&&!walking&&processed<6
+  helperTool.group.visible=!near&&!walking
+  const hLift=processed>=6?0:reduced?.14:(.5+.5*Math.sin(t*3.1+Math.PI))*.32
+  helperTool.group.position.set(.16,1.04+hLift,-.48)
+  qYaw.setFromAxisAngle(axisY,helperYaw);qPitch.setFromAxisAngle(axisX,-.22+hLift*.08)
+  helperTool.group.quaternion.copy(qYaw).multiply(qPitch)
+  bindPestle(helper,helperTool,helperPounding)
+
   for(const actor of [avatar,npc,helper,crafter,cobbler])actor.contact.position.set(actor.g.position.x,.005,actor.g.position.z)
   riceWork.update(dt,{active:selected,completed,reduced,paused:paused||selected==='NPC_CRAFTER',hidden})
   sandalWork.update(dt,{active:selected,completed,reduced,paused:paused||selected==='NPC_COBBLER',hidden})
-  helperTool.group.visible=!near&&!processed;helperTool.group.position.y=1.05+(reduced?0:Math.sin(t*2+Math.PI)*.25)
-  avatar.reach(active?new T.Vector3(.18,playerTool.group.position.y+.15,-.48):null)
-  npc.reach(new T.Vector3(-.18,npcTool.group.position.y+.15,-.66));helper.reach(!near?new T.Vector3(.65,helperTool.group.position.y+.15,-.58):new T.Vector3(3.2,1,-3))
+  villageLife.update(t,reduced)
+  // Gentle rising white steam above the A03 rice-paper cloth steamer!
+  steamerSteamClock+=dt
+  if(!reduced&&steamerSteamClock>.36){
+   steamerSteamClock=0
+   smoke.spawn(new T.Vector3(-2.5+(Math.random()-.5)*.18,.62,-1.0+(Math.random()-.5)*.18),new T.Vector3((Math.random()-.5)*.06,.26+Math.random()*.12,(Math.random()-.5)*.06),.11,2.2)
+  }
   grain.material=material(processed>=6?'#e7dab1':'#b49859');riceBits.material=material(processed>=6?'#eee2bf':'#d6bd80')
   grain.position.y=.4+processed*.008
   birds.forEach((bird,i)=>{bird.position.set(3.7+Math.sin(t*.25+i)*.8,0,3.9+Math.cos(t*.25+i)*.7);bird.rotation.y=-t*.25-i;bird.rotation.x=reduced?0:Math.sin(t*2+i)*.05})

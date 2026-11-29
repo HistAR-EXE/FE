@@ -18,9 +18,10 @@ import {kitchenPixelRatio} from './kitchenQuality'
 import type {AtmospherePhase} from './worldAtmosphere'
 import type {ModelView} from './worldModelMedia'
 import {createModelViewerCamera} from './modelViewerCamera'
+import {createChronoMascot,type ChronoCompanionInput} from './r2/chronoMascot'
 
 const gripOf=(a:unknown)=>(a as {grip?:(l:THREE.Vector3|null,r:THREE.Vector3|null)=>void}).grip
-type Props={modelView?:ModelView;atmosphere?:AtmospherePhase;selectedTarget?:string;passageMotion?:{id:string;phase:string;token:number};onPassageComplete?:()=>void;completed?:string[];onImpact?:()=>void;onPartnerImpact?:()=>void;proof?:boolean;departing?:boolean;controlsActive?:boolean;view?:'walk'|'xray';onReady?:(zone:Shell['zone'])=>void;shell:Shell;rice:number;a04Phase?:A04Phase;working:boolean;airConfirmed:boolean;structureConfirmed:boolean;linkMode:boolean;path:string[];pairs:string[][];talk?:string|null;hatch?:string;firstPerson?:boolean;p2?:string;p2Era?:string|null;onBusy:(busy:boolean)=>void;onMove:(p:Point)=>void;onWalk?:(p:Point)=>void;onPick:(id:string)=>void;onFailure:()=>void}
+type Props={chronoCue?:boolean;modelView?:ModelView;atmosphere?:AtmospherePhase;selectedTarget?:string;passageMotion?:{id:string;phase:string;token:number};onPassageComplete?:()=>void;completed?:string[];onImpact?:()=>void;onPartnerImpact?:()=>void;proof?:boolean;departing?:boolean;controlsActive?:boolean;view?:'walk'|'xray';onReady?:(zone:Shell['zone'])=>void;shell:Shell;rice:number;a04Phase?:A04Phase;working:boolean;airConfirmed:boolean;structureConfirmed:boolean;linkMode:boolean;path:string[];pairs:string[][];talk?:string|null;hatch?:string;firstPerson?:boolean;p2?:string;p2Era?:string|null;onBusy:(busy:boolean)=>void;onMove:(p:Point)=>void;onWalk?:(p:Point)=>void;onPick:(id:string)=>void;onFailure:()=>void}
 type Label={id:string;object:THREE.Object3D;element:HTMLSpanElement;actor?:boolean}
 export default function WorldScene(props:Props){
  const host=useRef<HTMLDivElement>(null),live=useRef(props)
@@ -72,7 +73,7 @@ export default function WorldScene(props:Props){
   const kit=new Kit(),scene=new THREE.Scene(),labels:Label[]=[]
   // Dynamic resolution: start at the device ratio (≤1.5) and step down/up within [0.6, max] from measured frame time,
   // so weak GPUs keep interaction responsive instead of dropping frames (sharpness trades first, never gameplay).
-  const maxRatio=Math.min(window.devicePixelRatio,1.5);let ratio=maxRatio,frameSum=0,frameCount=0,lastAdjust=0;const kitchenFrames:number[]=[];renderer.setPixelRatio(ratio);renderer.domElement.tabIndex=0
+  const maxRatio=Math.min(zone==='S4'?Math.max(window.devicePixelRatio,1.25):window.devicePixelRatio,1.5);let ratio=maxRatio,frameSum=0,frameCount=0,lastAdjust=0;const kitchenFrames:number[]=[];renderer.setPixelRatio(ratio);renderer.domElement.tabIndex=0
   renderer.domElement.setAttribute('aria-label','Mô hình 3D. Chạm đối tượng để tới gần, chạm lại để quan sát. WASD để đi. Có điều khiển tương đương bằng bàn phím bên cạnh.')
   element.append(renderer.domElement)
   cleanup=()=>{kit.dispose();renderer.domElement.remove()}
@@ -101,7 +102,7 @@ export default function WorldScene(props:Props){
    if(R&&zone==='S5'){env=R.buildMemorial(scene,kit);camClamp=(_t,c)=>{c.y=Math.max(.35,c.y);c.z=Math.max(-3.2,c.z)}}
    else if(R&&zone==='S1'){env=R.buildForest(scene,kit,renderer);const H=R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
    else if(R&&zone==='S3'){env=R.buildField(scene,kit,renderer);const H=R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
-   else if(R&&zone==='S4'){env=R.buildCommunity(scene,kit,renderer);const H=R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
+   else if(R&&zone==='S4'){env=R.buildCommunity(scene,kit,renderer);const H=env.heightAt??R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
    else if(R&&zone==='S0'){const st=R.buildStation(scene,kit,renderer);env=st;rigNpc=st.kha;camClamp=(_t,c)=>{c.x=THREE.MathUtils.clamp(c.x,-10.4,10.4);c.z=THREE.MathUtils.clamp(c.z,-9.5,7.5);c.y=THREE.MathUtils.clamp(c.y,.4,6.8)}}
    else if(R&&isLivingZone(zone)){const room=R.buildLivingSpace(scene,kit,zone,renderer);env=room;insideVolume=room.inside;camClamp=(t,c)=>{const sh=live.current.shell;clampTunnelCamera(t,c,new THREE.Vector3(sh.position[0],.85+THREE.MathUtils.smoothstep(1.3-sh.position[1],0,.6)*.7,sh.position[1]),room.inside)}}
    else if(tunnelWalk&&R){env=R.buildTunnel(scene,kit,zone,renderer);const inside=R.tunnelInside;insideVolume=inside;camClamp=(t,c)=>{const s=live.current.shell;clampTunnelCamera(t,c,new THREE.Vector3(s.position[0],live.current.firstPerson?.92:.85,s.position[1]),inside)}}
@@ -131,11 +132,13 @@ export default function WorldScene(props:Props){
    element.append(el);labels.push({id,object,element:el,actor})
   }
   const floor=(s2?.floor??env!.floor) as THREE.Object3D;floor.userData.floor=true;pickables.push(floor)
-  const avatar=s2?.avatar??(R?R.createRigActor(scene,kit,{body:'male',height:1.68,skin:'#d0a283',hair:'Hair_SimpleParted',brows:true,hairColor:'#1a1410',clothing:{top:'#5d6650',bottom:'#8a7d63',style:'modern'},crouch:zone.startsWith('L'),sample:zone==='L1-C'}):createWorldActor(scene,kit,'#b4945c'))
+  const avatar=s2?.avatar??(R?R.createRigActor(scene,kit,{body:'male',height:1.68,skin:'#d0a283',hair:'Hair_SimpleParted',brows:true,hairColor:'#1a1410',clothing:{top:'#5d6650',bottom:'#8a7d63',style:'modern'},crouch:zone.startsWith('L'),sample:zone==='L1-C'||zone==='S4'}):createWorldActor(scene,kit,'#b4945c'))
   const npc=s2?.npc??rigNpc??(zone==='S0'?createWorldActor(scene,kit,'#3f5f73',true):null)
   if(npc&&!s2){npc.g.position.set(-2,0,-1);npc.contact.position.set(-2,.005,-1)}
-  const chrono=new THREE.Mesh(kit.geo('chrono',()=>new THREE.IcosahedronGeometry(R?.08:.16,R?3:1)),kit.track(R?new THREE.MeshStandardMaterial({color:'#0a1a16',emissive:'#9fe8d0',emissiveIntensity:tunnelWalk?.7:zone==='S1'?.9:2.2 /* S1: never a beacon next to a Q1 clue */,roughness:.3}):new THREE.MeshBasicMaterial({color:'#c6f2da'})));scene.add(chrono)
-  chrono.visible=!s2&&zone!=='S1'&&zone!=='S3'&&zone!=='S4' // Surface R2 zones with rigged actors keep Chrono in the guide panel rather than a floating sphere.
+  const chrono=R?R.createChronoMascot(kit):createChronoMascot(kit);scene.add(chrono)
+  const updateChrono=chrono.userData.updateCompanion as ((input:ChronoCompanionInput)=>void)|undefined
+  const chronoTerrain=R&&(zone==='S1'||zone==='S2'||zone==='S3'||zone==='S4')?R.villageHeight:env?.heightAt
+  let chronoMeshes=0,chronoTris=0;chrono.traverse(o=>{if(o instanceof THREE.Mesh){chronoMeshes++;chronoTris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3}})
   if(npc)label(npc.g,zone==='S0'?'KHA':'NPC_A04',zone==='S0'?'Kha':'Người cùng làm')
   if(env?.targets.MACHINE)label(env.targets.MACHINE,'MACHINE','Máy thời gian')
   if(s2){
@@ -144,7 +147,10 @@ export default function WorldScene(props:Props){
   }
   const endpoints=env?.endpoints??new Map<string,THREE.Vector3>(),pipes=env?.pipes??[],links=env?.links??[]
   // Q1 ground clues + decoys are all real pickable objects (pointer/tap or E); optional scene labels never name what they are.
-  if(zone==='S1'&&env){for(const id of ['Q1_TRAIL','Q1_LEAVES','Q1_HATCH','S1_DECOY_1','S1_DECOY_2'])if(env.targets[id])label(env.targets[id],id,'Mặt đất');if(env.targets.NPC_LIAISON)label(env.targets.NPC_LIAISON,'NPC_LIAISON','Chiến sĩ giao liên')}
+  if(zone==='S1'&&env){
+   for(const id of ['Q1_TRAIL','Q1_LEAVES','Q1_HATCH','S1_DECOY_1','S1_DECOY_2'])if(env.targets[id])label(env.targets[id],id,'Mặt đất')
+   for(const target of zones.S1.targets)if(!['Q1_TRAIL','Q1_LEAVES','Q1_HATCH','S1_DECOY_1','S1_DECOY_2'].includes(target.id)&&env.targets[target.id])label(env.targets[target.id],target.id,target.label)
+  }
   if(isLivingZone(zone)&&env){for(const target of zones[zone].targets)if(env.targets[target.id])label(env.targets[target.id],target.id,target.label)}
   if(env&&(zone==='L2-D'||zone==='L3-D'||zone==='S3'||zone==='S4'||zone==='S5'))for(const target of zones[zone].targets)if(env.targets[target.id])label(env.targets[target.id],target.id,target.label)
   if(zone==='L1-B'&&env){for(const [id,text] of [['AIR_SURFACE_OPENING','Lỗ mở'],['AIR_PASSAGE','Đoạn dẫn'],['AIR_INTERIOR','Không gian trong'],['LINK_AIR_LIFE','Liên hệ đời sống']] as const)label(env.targets[id],id,text)}
@@ -203,13 +209,14 @@ export default function WorldScene(props:Props){
   const lastContact=new THREE.Vector3()
   const animate=()=>{
    frame=requestAnimationFrame(animate);const p=live.current,s=p.shell,t=(performance.now()-started)/1000,dt=Math.min(.1,t-previous)
+   if(zone==='S4'&&document.hidden){previous=t;return}
    const viewing=zone==='L2-D'&&!!p.modelView,closing=wasModelViewer&&!viewing,cameraFree=!viewing&&!closing
    const viewHeight=viewing&&element.clientWidth<640?element.clientHeight*.58:element.clientHeight,viewAspect=element.clientWidth/Math.max(1,viewHeight)
    if(camera.aspect!==viewAspect){camera.aspect=viewAspect;camera.updateProjectionMatrix()}
    viewerCamera.update(viewing?p.modelView!:null,camera.aspect);if(closing)focusedIntent=s.intent
    const rise=isLivingZone(zone)?THREE.MathUtils.smoothstep(1.3-s.position[1],0,.6)*.63:0,eyeHeight=.92+rise,aimHeight=.62+rise
    if(previous>0){frameSum+=t-previous;frameCount++;if(zone==='L1-C')kitchenFrames.push(t-previous)}previous=t
-   if(t-lastAdjust>1.5&&frameCount>=8){const avg=frameSum/frameCount,next=zone==='L1-C'?kitchenPixelRatio(ratio,maxRatio,kitchenFrames):avg>.045?Math.max(.6,ratio-.15):avg<.022?Math.min(maxRatio,ratio+.1):ratio;frameSum=0;frameCount=0;kitchenFrames.length=0;lastAdjust=t;if(Math.abs(next-ratio)>.01){ratio=next;renderer.setPixelRatio(ratio);renderer.setSize(element.clientWidth,element.clientHeight);renderer.domElement.dataset.pixelRatio=ratio.toFixed(2)}}
+   if(t-lastAdjust>1.5&&frameCount>=8){const avg=frameSum/frameCount,next=zone==='L1-C'?kitchenPixelRatio(ratio,maxRatio,kitchenFrames):avg>.045?Math.max(zone==='S4'?.85:.6,ratio-.15):avg<.022?Math.min(maxRatio,ratio+.1):ratio;frameSum=0;frameCount=0;kitchenFrames.length=0;lastAdjust=t;if(Math.abs(next-ratio)>.01){ratio=next;renderer.setPixelRatio(ratio);renderer.setSize(element.clientWidth,element.clientHeight);renderer.domElement.dataset.pixelRatio=ratio.toFixed(2)}}
    if(s2)s2.update(t,s.position,s.heading,!!s.path.length,p.a04Phase??'IDLE',p.rice,p.working,reduced,()=>live.current.onImpact?.(),()=>live.current.onPartnerImpact?.(),p.completed,p.talk??p.selectedTarget,p.atmosphere==='ALERT',document.hidden)
    else{
     const moving=!!s.path.length;avatar.g.position.set(s.position[0],0,s.position[1]);avatar.g.rotation.y=s.heading;avatar.contact.position.set(s.position[0],.005,s.position[1])
@@ -230,8 +237,7 @@ export default function WorldScene(props:Props){
      else{descT=0;if(!(h==='OPEN'&&atHatch))rig.setCrouch?.(false);avatar.contact.visible=true}}
    }
    for(const m of markers)m.update(t,reduced)
-   if(tunnelWalk){chrono.visible=false /* R2 retest: in a 0.7 m passage the orb always landed on the Avatar's head or in the sight line; Chrono speaks through short barks underground */;chrono.position.set(s.position[0]+Math.sin(s.heading)*.9+Math.cos(s.heading)*.25,1+(reduced?0:Math.sin(t*2)*.03),s.position[1]+Math.cos(s.heading)*.9-Math.sin(s.heading)*.25)} // ahead-left of the Avatar, out of the sight line; hidden in first person
-   else chrono.position.set(s.position[0]-.7,1.8+(reduced?0:Math.sin(t*2)*.1),s.position[1]+.2)
+   updateChrono?.({time:t,dt:Math.max(.001,dt),zone,playerPosition:s.position,playerHeading:s.heading,moving:s.path.length>0,cameraPosition:camera.position,reducedMotion:reduced,talking:Boolean(p.talk&&p.talk!=='MACHINE'),cue:Boolean(p.chronoCue),departing:Boolean(p.departing&&departT>.8),hatch:p.hatch,firstPerson:Boolean(tunnelWalk&&p.firstPerson),viewingModel:viewing,passageActive:Boolean(p.passageMotion&&(p.passageMotion.phase==='DEPARTING'||p.passageMotion.phase==='ARRIVING')),terrainHeight:chronoTerrain,insideVolume:tunnelWalk?insideVolume:null})
    for(const mesh of pipes)(mesh.material as THREE.MeshLambertMaterial).color.set(p.airConfirmed?'#8fc5a4':'#2b2016')
    for(const mesh of links)(mesh.material as THREE.MeshLambertMaterial).color.set(p.structureConfirmed?'#8fc5a4':'#7fb6ff') // KNOWLEDGE_LINK colour (not a walkable passage)
    if(p.path!==lastPath||p.pairs!==lastPairs){lastPath=p.path;lastPairs=p.pairs;const segments:THREE.Vector3[]=[];if(s.zone==='L1-B')for(let i=1;i<p.path.length;i++){const a=endpoints.get(p.path[i-1]),b=endpoints.get(p.path[i]);if(a&&b)segments.push(a,b)}else for(const pair of p.pairs){const a=endpoints.get(pair[0]),b=endpoints.get(pair[1]);if(a&&b)segments.push(a,b)}linePositions.fill(0);segments.forEach((v,i)=>v.toArray(linePositions,i*3));lineGeo.attributes.position.needsUpdate=true;lineGeo.setDrawRange(0,segments.length)}
@@ -416,10 +422,12 @@ export default function WorldScene(props:Props){
    }
    if(Math.floor(t)!==lastStat){lastStat=Math.floor(t);renderer.domElement.dataset[s2?'s2Render':'zoneRender']=JSON.stringify({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures})
     if(zone==='S0'&&rigNpc)renderer.domElement.dataset.guardian=JSON.stringify({identity:rigNpc.g.children[0]?.userData.identity,activeContact:!!rigNpc.g.userData.activeContact,y:rigNpc.g.position.y})
+    renderer.domElement.dataset.chrono=JSON.stringify({identity:chrono.userData.identity,visible:chrono.visible,meshes:chronoMeshes,triangles:Math.round(chronoTris),position:chrono.position.toArray().map(v=>+v.toFixed(2)),yaw:+chrono.rotation.y.toFixed(2)})
     if(['L1-C','S2','S3','S4','L2-B'].includes(zone)){const actors:unknown[]=[];let legacyMeshes=0;scene.traverse(o=>{if(o.userData.characterArt)actors.push({art:o.userData.characterArt,ambientReaction:o.userData.ambientReaction,position:o.position.toArray(),activeContact:o.userData.activeContact,contactFrame:o.userData.contactFrame,footFrame:o.userData.footFrame,workbench:o.userData.workbench?{...o.userData.workbench,screenHands:(o.userData.workbench.handles as number[][]).map(v=>new THREE.Vector3().fromArray(v).project(camera).toArray())}:undefined});if(o instanceof THREE.Mesh&&/superhero/i.test(o.name))legacyMeshes++});renderer.domElement.dataset.characterQc=JSON.stringify({actors,legacyMeshes})}
    }
   };
   cleanup=()=>{motionPreference.removeEventListener('change',motionChanged);releaseCapture();if(tunnelWalk)walkCamera.current={zone,position:camera.position.clone(),target:controls.target.clone(),firstPerson:fpLast};cancelAnimationFrame(frame);R?.clearRigActors();resize.disconnect();window.removeEventListener('keydown',keyDown);window.removeEventListener('keyup',keyUp);window.removeEventListener('blur',blurKeys);controls.removeEventListener('start',begin);controls.removeEventListener('end',end);controls.dispose();live.current.onBusy(false);renderer.domElement.removeEventListener('pointerdown',pointerDown);renderer.domElement.removeEventListener('pointermove',pointerMove);renderer.domElement.removeEventListener('pointerup',pointerUp);renderer.domElement.removeEventListener('webglcontextlost',lost);labels.forEach(l=>l.element.remove());scene.traverse(o=>{if(o instanceof THREE.InstancedMesh)o.dispose()});disposeWorldScene(scene);kit.dispose();renderer.renderLists.dispose();renderer.domElement.remove()}
+  updateChrono?.({time:0,dt:.016,zone,playerPosition:live.current.shell.position,playerHeading:live.current.shell.heading,moving:false,cameraPosition:camera.position,reducedMotion:reduced,talking:false,cue:Boolean(live.current.chronoCue),terrainHeight:chronoTerrain,insideVolume:tunnelWalk?insideVolume:null})
   performance.mark('lw-'+zone+'-compile-start');await warmWorldShaders(renderer,scene,camera,()=>cancelled);performance.mark('lw-'+zone+'-compile-end');
   if(!cancelled)animate()
   }).catch((error:unknown)=>{console.error('[living-world] scene build failed',error);cleanup();if(!cancelled)live.current.onFailure()})

@@ -32,12 +32,12 @@ export const m2SurfaceTargets: Record<string, M2InteractiveTarget> = {
     id: 'A03_BATTER',
     activity: 'A03',
     zone: 'S2',
-    label: 'Bếp tráng bánh · Khuôn vải và bột gạo',
-    action: 'Múc bột gạo lên khuôn vải',
-    description: 'Từ hạt gạo sau cối giã (A04), bột gạo pha nước lắng trong thau đất bên bếp hơi nước nóng để tráng thành bánh tráng phơi nắng.',
-    why: 'Bánh tráng phơi khô vừa là nghề truyền thống của Củ Chi vừa là nguồn lương thực để dành gọn nhẹ cho đời sống cộng đồng.',
-    payoff: 'Muôi bột gạo đã dàn trên mặt vải căng hơi nước. Bước tiếp theo là tráng mỏng và nhấc bánh lên phen tre phơi nắng.',
-    oneTapHint: 'Có thể dùng nút một chạm “Múc bột gạo lên khuôn vải” trong bảng điều khiển thay cho thao tác kéo tay.',
+    label: 'Dàn lò tráng bánh · Thau bột gạo và khuôn vải hơi',
+    action: 'Múc bột gạo từ thau sành lên khuôn vải căng hơi nước',
+    description: 'Bên dàn lò đất đun củi và vỏ dừa khô đỏ lửa, người thợ ngồi ghế thấp múc bột gạo trắng sánh từ thau sành da lươn, xoay đều gáo dừa trên mặt vải căng hơi nước nóng.',
+    why: 'Góc tráng bánh gợi nghề bánh tráng Phú Hòa Đông – Củ Chi và vai trò của lao động chế biến lương thực trong đời sống xóm làng.',
+    payoff: 'Lớp bột gạo mỏng tròn đã chín dẻo trên mặt vải hơi nước. Hãy dùng ống tre nhấc bánh sang giàn xào phên tre phơi nắng.',
+    oneTapHint: 'Có thể dùng nút một chạm “Múc bột gạo từ thau sành lên khuôn vải căng hơi nước” thay cho thao tác kéo tay.',
     truth: 'RECONSTRUCTED',
     at: [-2.5, -1.0],
     approach: [-2.0, -1.0],
@@ -47,13 +47,13 @@ export const m2SurfaceTargets: Record<string, M2InteractiveTarget> = {
     id: 'A03_SPREAD',
     activity: 'A03',
     zone: 'S2',
-    label: 'Phen tre phơi bánh tráng',
-    action: 'Tráng đều và đặt bánh lên phen tre',
+    label: 'Giàn xào phên tre phơi bánh tráng Củ Chi',
+    action: 'Lăn ống tre trải bánh lên giàn phên mắt cáo',
     requires: 'A03_BATTER',
-    description: 'Chiếc bánh mỏng chín bằng hơi nước được nhấc khéo bằng ống tre và trải lên phen đan dưới nắng xóm nghề.',
-    why: 'Hoàn tất mẻ bánh tráng nối liền mạch lương thực từ sân giã gạo (S2) xuống bếp Hoàng Cầm (L1-C) và nguồn nước (L3-C).',
-    payoff: 'Bánh tráng trắng mỏng đã nằm ngay ngắn trên phen tre đón nắng. Tuyến lương thực (C01) tiến thêm một mắt xích.',
-    oneTapHint: 'Nút một chạm “Tráng đều và đặt bánh lên phen tre” thực hiện trọn thao tác nhấc bánh không giới hạn thời gian.',
+    description: 'Chiếc bánh mỏng chín bằng hơi nước được nhấc khéo bằng ống tre bọc vải và trải ngay ngắn lên các tấm phên tre đan mắt cáo trên giàn xào đón nắng vàng.',
+    why: 'Hoàn tất mẻ bánh tráng Phú Hòa Đông nối liền mạch lương thực từ cối giã gạo đôi (S2) xuống bếp Hoàng Cầm (L1-C) và nguồn nước (L3-C).',
+    payoff: 'Những chiếc bánh tráng trắng ngần in vân mắt cáo tre đã xếp đều trên giàn xào phơi nắng. Tuyến lương thực (C01) tiến thêm một mắt xích.',
+    oneTapHint: 'Nút một chạm “Lăn ống tre trải bánh lên giàn phên mắt cáo” thực hiện trọn thao tác nhấc bánh không giới hạn thời gian.',
     truth: 'RECONSTRUCTED',
     at: [-3.5, 0.5],
     approach: [-3.0, 0.5],
@@ -63,11 +63,11 @@ export const m2SurfaceTargets: Record<string, M2InteractiveTarget> = {
     id: 'A12_SOLE',
     activity: 'A12',
     zone: 'S2',
-    label: 'Bàn thợ dép · Đế cao su tái chế',
-    action: 'Quan sát và đục rãnh đế dép',
-    description: 'Những mảnh vỏ lốp cao su cũ được cắt theo khuôn bàn chân và mở rãnh nhỏ để luồn quai.',
-    why: 'Tận dụng vật liệu sẵn có để làm đôi dép bền bỉ đi rừng, lội ruộng phản ánh sự tháo vát trong đời sống thường ngày.',
-    payoff: 'Đế dép cao su đã được mở rãnh cân đối. Hãy luồn quai dép ở điểm kế bên để hoàn thiện đôi dép.',
+    label: 'Bàn thợ dép · Đèn bão, thau ngâm quai & đế lốp khía rãnh',
+    action: 'Quan sát thau nước ngâm quai và đục rãnh đế dép',
+    description: 'Trên mặt bàn ván gỗ đặt cây đèn bão xanh ngọc và thau nhôm đựng nước ngâm các sợi quai cao su, cặp đế lốp xe cũ dày lộ lớp bố vải được vát gót và khía rãnh ngang chống trượt.',
+    why: 'Ngâm ướt sợi quai cao su giúp dùi sắt kẹp luồn qua khe đế trơn tru, khi khô cao su nở khít chặt vào lớp bố vải mà không cần đinh hay keo dán.',
+    payoff: 'Đế dép cao su khía rãnh đã được mở khe cân đối bên thau nước ngâm quai. Hãy luồn bốn quai chéo và quai hậu ở bàn kế bên.',
     oneTapHint: 'Thao tác minh họa an toàn bằng một chạm, không mô phỏng dao cắt sắc nhọn.',
     truth: 'RECONSTRUCTED',
     at: [2.5, -1.0],
@@ -78,13 +78,13 @@ export const m2SurfaceTargets: Record<string, M2InteractiveTarget> = {
     id: 'A12_STRAP',
     activity: 'A12',
     zone: 'S2',
-    label: 'Khung luồn quai dép cao su',
-    action: 'Luồn quai dép bằng dùi kẹp',
+    label: 'Bàn hoàn thiện · Đôi dép râu bốn quai chéo & quai hậu',
+    action: 'Luồn quai dép chéo và quai hậu bằng dùi kẹp',
     requires: 'A12_SOLE',
-    description: 'Chiếc dùi gỗ kẹp đầu quai cao su luồn qua khe đế, giữ chặt mà không cần đinh hay keo dán.',
-    why: 'Đôi dép hoàn chỉnh sẽ theo bước chân người dân từ mặt đất xuống góc nghỉ ngơi dưới hầm (L2-C).',
-    payoff: 'Quai dép đã khớp chắc vào đế cao su. Bạn có thể gặp lại đôi dép giản dị này ở góc nghỉ ngơi tầng 2 (L2-C).',
-    oneTapHint: 'Nút một chạm “Luồn quai dép bằng dùi kẹp” hoàn tất thao tác thủ công chính xác.',
+    description: 'Chiếc dùi sắt cán gỗ kẹp từng đầu quai cao su dẹt vừa vớt khỏi thau nước, rút khít qua khe đế tạo thành hai quai bắt chéo ở mũi và vòng quai hậu ôm chắc cổ chân.',
+    why: 'Đôi dép râu bốn quai bền bỉ theo bước chân người dân đi làm đồng, xách ki tre đào hầm (S3) rồi xếp gọn bên góc chiếu nghỉ dưới tầng 2 (L2-C).',
+    payoff: 'Đôi dép râu bốn quai chéo và quai hậu đã hoàn thiện chắc chắn. Bạn sẽ gặp lại chính đôi dép này bên kệ nghỉ ngơi tầng 2 (L2-C).',
+    oneTapHint: 'Nút một chạm “Luồn quai dép chéo và quai hậu bằng dùi kẹp” hoàn tất thao tác thủ công chính xác.',
     truth: 'RECONSTRUCTED',
     at: [3.5, 0.5],
     approach: [3.0, 0.5],
@@ -96,12 +96,12 @@ export const m2SurfaceTargets: Record<string, M2InteractiveTarget> = {
     id: 'A05_STRIPS',
     activity: 'A05',
     zone: 'S3',
-    label: 'Chiếu đan tre · Bó nan dưới ánh trăng',
-    action: 'Chọn và xếp nan tre đều tay',
-    description: 'Dưới ánh trăng dịu nơi bờ ruộng, những thanh nan tre chẻ mỏng được xếp vuông góc làm khung đáy nong, rổ.',
-    why: 'Buổi tối yên ả là lúc người dân tranh thủ đan nong phơi lúa, thúng đựng đất và rổ rá cho gia đình.',
-    payoff: 'Khung nan dọc và nan ngang đã vào nếp. Hãy đan cài lớp nan viền để hoàn thành chiếc rổ tre.',
-    oneTapHint: 'Nút một chạm “Chọn và xếp nan tre đều tay” hỗ trợ xếp nan không cần kéo thả phức tạp.',
+    label: 'Chiếu cói đan tre · Bó nan bên đèn dầu & nến sáp',
+    action: 'Chọn và xếp nan tre đều tay trên chiếu cói',
+    description: 'Trên đôi chiếu cói dệt viền đỏ trải phẳng bên ngọn đèn dầu chân thủy tinh xanh và cây nến sáp trắng cháy ấm, những thanh nan tre chẻ mỏng được xếp vuông góc làm khung đáy nong, rổ bên đôi dép râu tháo gọn mép chiếu.',
+    why: 'Khi mặt trời lặn để tránh máy bay trinh sát ban ngày, ánh trăng chiến khu và ngọn đèn nhỏ là lúc bà con Củ Chi quây quần đan nong phơi lúa, thúng cạp vành vàng và chiếc ki xúc đất.',
+    payoff: 'Khung nan dọc và nan ngang trên chiếu cói đã vào nếp. Hãy đan cài vành rổ ở điểm kế bên để hoàn thành chiếc thúng tre.',
+    oneTapHint: 'Nút một chạm “Chọn và xếp nan tre đều tay trên chiếu cói” hỗ trợ xếp nan không cần kéo thả phức tạp.',
     truth: 'RECONSTRUCTED',
     at: [-2.5, -1.5],
     approach: [-2.0, -1.0],
@@ -111,12 +111,12 @@ export const m2SurfaceTargets: Record<string, M2InteractiveTarget> = {
     id: 'A05_WEAVE',
     activity: 'A05',
     zone: 'S3',
-    label: 'Khung đan nong và thúng tre',
+    label: 'Vành nong & chồng thúng tre cạp vành vàng',
     action: 'Đan cài nan tre theo nhịp một đè một',
     requires: 'A05_STRIPS',
-    description: 'Từng nan tre đan cài khít nhau tạo nên chiếc thúng, chiếc nong bền chắc vừa dùng cho mùa gặt vừa phục vụ việc đào đất.',
-    why: 'Nghề đan lát gắn bó trực tiếp với cả sản xuất nông nghiệp trên đồng lẫn lao động kiến tạo không gian ngầm.',
-    payoff: 'Chiếc thúng tre đã đan xong vành miệng. Tiếng trò chuyện đêm trăng làm dịu đi những vất vả ban ngày.',
+    description: 'Từng nan tre dẻo dai đan khít quanh vành mây tròn bên chồng thúng rổ cạp vành vàng, tạo nên vật dụng vừa đựng thóc mùa gặt vừa chuyền đất sét đào hầm trong đêm.',
+    why: 'Nghề đan lát dưới trăng nối liền sản xuất lúa gạo trên cánh đồng với công cuộc kiến tạo mạng lưới địa đạo ngầm.',
+    payoff: 'Chiếc thúng tre đã cạp xong vành miệng chắc chắn. Tiếng trò chuyện trên chiếu cói hòa cùng tiếng côn trùng đêm trăng ấm áp.',
     oneTapHint: 'Nút một chạm hoàn tất nhịp đan truyền thống.',
     truth: 'RECONSTRUCTED',
     at: [-3.5, -0.5],
@@ -158,11 +158,11 @@ export const m2SurfaceTargets: Record<string, M2InteractiveTarget> = {
     id: 'A10_LISTEN',
     activity: 'A10',
     zone: 'S3',
-    label: 'Bờ ruộng lúa · Nhịp hò lao động',
-    action: 'Lắng nghe câu hò mở đầu từ bờ ruộng',
-    description: 'Giữa đồng lúa chiều tối, tiếng hò lao động cất lên vừa giữ nhịp tay làm việc vừa gửi gắm tình làng nghĩa xóm.',
-    why: 'Âm nhạc dân gian và câu hò đối đáp là sợi dây tinh thần giữ sự lạc quan của cộng đồng nông thôn Củ Chi.',
-    payoff: 'Đã nghe trọn câu hò xướng từ phía bờ ruộng: “Trăng lên soi bóng bờ tre / Ai đan chiếc thúng nhớ nghe câu hò…”.',
+    label: 'Bờ mẫu đuốc tre · Nhịp hò cấy lúa đêm trăng',
+    action: 'Lắng nghe câu hò mở đầu từ ruộng mạ đêm trăng',
+    description: 'Bên hàng đuốc ống tre bập bùng soi bóng xuống ruộng nước, bà con và du kích đội nón tai bèo tay cầm bó mạ non vừa cấy lúa đêm vừa cất cao câu hò lao động đối đáp.',
+    why: 'Trong vùng đất thép Củ Chi, đêm trăng là thời khắc vàng để bà con xuống đồng cấy lúa, gặt mùa và dùng tiếng hò giữ nhịp lạc quan.',
+    payoff: 'Đã nghe trọn câu hò xướng vang lên bên ánh đuốc tre: “Trăng lên soi bóng bờ tre / Ai đan chiếc thúng, ai nghe câu hò…”.',
     oneTapHint: 'Hiển thị đầy đủ lời câu hò bằng văn bản rõ ràng cho cả chế độ tắt âm thanh.',
     truth: 'FICTIONAL_EDUCATIONAL',
     at: [-0.5, -2.2],
@@ -173,12 +173,12 @@ export const m2SurfaceTargets: Record<string, M2InteractiveTarget> = {
     id: 'A10_CHANT',
     activity: 'A10',
     zone: 'S3',
-    label: 'Nhịp đáp lời hò trên đồng',
-    action: 'Hòa giọng đáp lại câu hò lao động',
+    label: 'Nhịp đáp lời hò bên ruộng lúa trăng chiến khu',
+    action: 'Hòa giọng đáp lại câu hò cùng tổ cấy mạ',
     requires: 'A10_LISTEN',
-    description: 'Chọn lời đáp mộc mạc để nối nhịp câu hò cùng những người đang làm việc trên cánh đồng.',
-    why: 'Từ tiếng hò trên đồng ruộng (A10), mạch văn hóa cộng đồng sẽ nối tiếp sang đêm văn nghệ (A07) ở sân sinh hoạt (S4).',
-    payoff: 'Câu hò đáp vang lên ấm áp: “Thúng đan giữ hạt lúa vàng / Giữ tình xóm nhỏ, giữ làng bình yên.” (Biên tập phục dựng văn hóa).',
+    description: 'Chọn lời đáp mộc mạc bên bờ ruộng rực ánh đuốc tre để nối nhịp câu hò cùng những người dân và chiến sĩ đang cấy lúa dưới trăng.',
+    why: 'Từ tiếng hò cấy mạ dưới trăng chiến khu (A10), mạch văn hóa cộng đồng sẽ nối tiếp sang sân khấu Đoàn văn công (A07) ở khu sinh hoạt (S4).',
+    payoff: 'Câu hò đáp vang lên ấm áp giữa đồng lúa đêm trăng: “Thúng đan giữ hạt lúa vàng / Giữ tình xóm nhỏ, giữ làng bình yên.” (Biên tập phục dựng văn hóa).',
     oneTapHint: 'Chọn lời đáp bằng một nút bấm, không yêu cầu thu âm giọng nói hay chấm điểm nhịp.',
     truth: 'FICTIONAL_EDUCATIONAL',
     at: [0.8, -2.2],
@@ -191,11 +191,11 @@ export const m2SurfaceTargets: Record<string, M2InteractiveTarget> = {
     id: 'A07_WATCH',
     activity: 'A07',
     zone: 'S4',
-    label: 'Sân khấu tre · Đêm sinh hoạt văn nghệ',
-    action: 'Dừng lại xem tiết mục ca kịch dưới ánh đèn dầu',
-    description: 'Dưới mái lá và ánh đèn dầu ấm, đội văn nghệ quần chúng biểu diễn khúc hát quê hương cho bà con và thanh niên cùng nghe.',
-    why: 'Đời sống ở Củ Chi không chỉ có hầm đất và thử thách mà còn có nghệ thuật, tiếng cười và đời sống tinh thần phong phú.',
-    payoff: 'Khúc hát mộc mạc kết nối mọi người quanh sân. Hãy hòa nhịp vỗ tay cổ vũ ở điểm kế bên.',
+    label: 'Sân khấu phông màn xanh · Đêm văn nghệ Đoàn văn công',
+    action: 'Dừng lại xem tiết mục song ca chiến khu dưới ánh đèn sân khấu',
+    description: 'Giữa tán rừng tre đêm trăng, sân khấu căng phông màn vải xanh lá xếp nếp và cờ Mặt trận rực sáng ánh đèn; đôi nam nữ diễn viên văn công cùng tiếng đàn guitar mộc mạc hát vang phục vụ bộ đội và bà con ngồi kín chiếu cói.',
+    why: 'Đời sống chiến khu Củ Chi về đêm luôn rực cháy niềm tin nhờ những buổi biểu diễn văn công sưởi ấm tinh thần quân dân.',
+    payoff: 'Khúc hát chiến khu mộc mạc kết nối mọi người quanh sân. Hãy hòa nhịp vỗ tay cổ vũ cùng bà con trên chiếu cói ở điểm kế bên.',
     oneTapHint: 'Có lời mô tả tiết mục bằng văn bản; bạn có thể đọc và thực hiện bằng một chạm, không bắt buộc bật âm thanh.',
     truth: 'FICTIONAL_EDUCATIONAL',
     at: [-2.5, -1.8],
@@ -920,8 +920,8 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
     targetId: 'NPC_LIAISON',
     zone: 'S1',
     speakerLabel: 'CHIẾN SĨ GIAO LIÊN · NHÂN VẬT HƯ CẤU GIÁO DỤC',
-    roleTitle: 'Người dẫn đường thầm lặng nơi chòi lá bìa rừng',
-    sceneIntro: 'Dưới mái chòi lá khuất dưới tán cây, nữ chiến sĩ giao liên chỉnh lại vành nón tai bèo xanh lá, tấm áo choàng vải dù ngụy trang và chiếc khăn rằn Nam Bộ quàng cổ.',
+    roleTitle: 'Người dẫn đường thầm lặng nơi chốt gác chòi lá bìa rừng',
+    sceneIntro: 'Dưới mái chòi lợp lá dừa nước bên hàng rào gỗ chắn miệng hầm trú ẩn, nữ chiến sĩ giao liên áo bà ba đen quàng khăn rằn Nam Bộ, khoác áo choàng vải dù ngụy trang khẽ đưa tay phải lên vành nón tai bèo chào bạn.',
     echoId: 'ECHO_S1_CANOPY',
     echoPrompt: 'Tiếng lá khô xào xạc rất khẽ và tiếng quai dép cao su dừng lại dưới mái chòi phía tây.',
     echoDescription: 'Âm thanh rừng cây và tiếng trò chuyện nhỏ của người giao liên tại bìa rừng S1. Âm thanh tổng hợp minh họa.',
@@ -931,7 +931,7 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
         question: 'Vì sao các anh chị thường đội nón tai bèo, quàng khăn rằn và khoác áo vải dù?',
         title: 'Trang phục hòa vào tán lá rừng Củ Chi',
         reply: () =>
-          'Ở vùng rừng chồi Củ Chi, chiếc nón tai bèo mềm che nắng mưa mà không vướng cành thấp; tấm vải dù pháo sáng hoặc dù hàng thu được may lại thành áo choàng ngụy trang tiệp màu lá mục; còn chiếc khăn rằn Nam Bộ và đôi dép cao su thì gắn bó với từng bước chân giao liên.',
+          'Ở vùng rừng chồi và rặng tầm vông Củ Chi, chiếc nón tai bèo mềm che nắng mưa mà không vướng cành thấp; tấm vải dù pháo sáng hoặc dù hàng thu được may lại thành áo choàng ngụy trang tiệp màu lá mục; còn chiếc khăn rằn Nam Bộ và đôi dép cao su thì gắn bó với từng bước chân giao liên.',
       },
       {
         id: 'S1_LIAISON_OBSERVE',
@@ -939,8 +939,56 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
         title: 'Quan sát bằng đôi mắt chậm rãi và tôn trọng',
         reply: ctx =>
           ctx.facts.includes('ENTRANCE_CONFIRMED')
-            ? 'Bạn đã tự mình nhận ra quy luật ngụy trang của mặt đất rừng Củ Chi rồi đó. Từng chiếc lá phủ lại đều là sự cẩn trọng để bảo vệ cả một cộng đồng đang sinh sống bên dưới.'
+            ? 'Bạn đã tự mình nhận ra quy luật ngụy trang trên mặt đất rừng Củ Chi rồi đó. Từng chiếc lá phủ lại đều là sự cẩn trọng để bảo vệ cả một cộng đồng đang sinh sống bên dưới.'
             : 'Rừng Củ Chi nhìn thoáng qua chỉ thấy cây bụi và lá rụng, nhưng nếu quan sát kỹ chỗ lối mòn dừng lại hay sắc lá thay đổi trên mặt đất, bạn sẽ dần đọc được câu chuyện ẩn dưới tán rừng.',
+      },
+      {
+        id: 'S1_LIAISON_PERIMETER',
+        question: 'Cổng tre căn cứ, ụ mối và giao thông hào quanh đây liên kết với nhau thế nào?',
+        title: 'Lớp vỏ xanh che chở cả một xóm ngầm',
+        reply: ctx =>
+          ctx.facts.includes('AIR_MEANING_CONFIRMED') && ctx.facts.includes('STRUCT_MEANING_CONFIRMED')
+            ? 'Bạn đã đi qua cả tuyến thông khí (L1-B) lẫn ba tầng hầm nên thấy trọn bức tranh rồi: cổng tre mở vào vùng căn cứ, giao thông hào chữ Z và hầm chữ A đỡ áp lực trên mặt đất, còn những ụ mối đất sét âm thầm đưa dưỡng khí xuống nuôi sự sống bên dưới.'
+            : 'Bìa rừng không chỉ là khoảng cây trống: phía bắc có cổng tre khu căn cứ dưới vòm tầm vông, bên đông là giao thông hào chữ Z phủ rêu dẫn sang hầm chữ A, còn các ụ mối đất sét lại giấu ống thông hơi cho lòng đất.',
+      },
+    ],
+  },
+  NPC_SENTRY: {
+    targetId: 'NPC_SENTRY',
+    zone: 'S1',
+    speakerLabel: 'CHIẾN SĨ DU KÍCH TRỰC GÁC · NHÂN VẬT HƯ CẤU GIÁO DỤC',
+    roleTitle: 'Người canh giữ chốt gác chòi lá và tuyến giao thông hào bìa rừng',
+    sceneIntro: 'Đứng cạnh hàng rào gỗ tròn và ngọn đèn dầu ấm dưới mái chòi lá dừa nước, người chiến sĩ du kích trong bộ quân phục xanh lá, nón tai bèo gắn sao Giải phóng, khăn rằn và áo choàng vải dù giơ tay phải chào điều lệnh ngay ngắn.',
+    echoId: 'ECHO_S1_SENTRY',
+    echoPrompt: 'Tiếng lá tầm vông rì rào trên cao và nhịp bước tuần tra rất êm dọc mép giao thông hào phủ rêu.',
+    echoDescription: 'Âm thanh gió rừng Củ Chi và tiếng động nhẹ tại chốt trực gác bìa rừng S1. Âm thanh tổng hợp minh họa.',
+    topics: [
+      {
+        id: 'S1_SENTRY_DUTY',
+        question: 'Chốt trực gác dưới mái chòi lá này đảm nhiệm công việc gì hằng ngày?',
+        title: 'Đôi mắt canh giữ bình yên cho xóm làng và căn cứ',
+        reply: ctx =>
+          ctx.atmosphereSeen
+            ? 'Bạn vừa trải qua khoảnh khắc bầu trời đổi sắc (A08) nên hiểu vì sao chốt gác luôn phải có người trực: chỉ cần nghe tiếng động từ xa, anh em lập tức báo hiệu cho bà con trên đồng (S3), sân xóm (S4) rồi rút gọn xuống miệng hầm ngay sau hàng rào gỗ này.'
+            : 'Chốt gác chòi lá là trạm đón đầu ở vành đai bìa rừng: vừa đón dẫn cán bộ, bà con qua cổng căn cứ an toàn, vừa quan sát bầu trời để kịp báo tin cho xóm nghề và các khoang sinh hoạt ngầm bên dưới.',
+      },
+      {
+        id: 'S1_SENTRY_TRENCH_BUNKER',
+        question: 'Vì sao giao thông hào bên đông lại đào gấp khúc chữ Z và nối với hầm chữ A?',
+        title: 'Giao thông hào phủ rêu xanh và kết cấu hầm chữ A chịu lực',
+        reply: ctx =>
+          ctx.facts.includes('STRUCT_MEANING_CONFIRMED')
+            ? 'Khi đối chiếu với hệ thống ba tầng dưới đất mà bạn đã khám phá, giao thông hào chữ Z và hầm chữ A chính là lớp đệm đầu tiên trên mặt đất: đường hào gấp khúc triệt sóng chấn động, còn khung gỗ chữ A chịu sức ép lớn trước khi mọi người chuyển xuống tầng hầm sâu.'
+            : 'Đào hào theo đường gấp khúc chữ Z giúp che khuất tầm nhìn dọc và giảm chấn động. Đất sét pha sỏi ở Củ Chi giữ vách hào rất bền, lâu ngày rêu xanh phủ kín hai bờ tự nhiên như thảm rừng, dẫn thẳng sang căn hầm kèo gỗ chữ A lợp mái lá.',
+      },
+      {
+        id: 'S1_SENTRY_BAMBOO_VENT',
+        question: 'Cây tầm vông và những ụ mối đất sét có ý nghĩa đặc biệt ra sao ở Củ Chi?',
+        title: 'Tầm vông che nắng gió, ụ mối giữ hơi thở lòng đất',
+        reply: ctx =>
+          ctx.facts.includes('AIR_MEANING_CONFIRMED')
+            ? 'Đúng như điều bạn đã tìm ra ở khu Hơi thở lòng đất (L1-B): khe nhỏ trên sườn ụ mối đất sét kia chính là đầu trên của ống thông hơi ngụy trang, đưa gió rừng tươi mát xuống tận các khoang hầm.'
+            : 'Cây tầm vông Củ Chi ruột đặc, dẻo bền, vừa kết vòm che kín cổng căn cứ, vừa làm kèo chòi, đòn võng cáng, nan thúng chuyền đất và hàng rào cảnh giới; còn những ụ mối đất sét tự nhiên ven gốc cây lại là nơi lý tưởng để giấu miệng ống thông hơi cho địa đạo.',
       },
     ],
   },
@@ -948,36 +996,36 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
     targetId: 'NPC_CRAFTER',
     zone: 'S2',
     speakerLabel: 'NGƯỜI TRÁNG BÁNH · NHÂN VẬT HƯ CẤU GIÁO DỤC',
-    roleTitle: 'Người giữ lửa bếp bánh tráng xóm nghề',
-    sceneIntro: 'Hơi nước từ nồi tráng bánh bốc lên thơm mùi gạo mới. Người tráng bánh ngừng tay gạt ống tre, mỉm cười chào bạn.',
+    roleTitle: 'Người giữ lửa lò bánh tráng Phú Hòa Đông bên thau bột gạo',
+    sceneIntro: 'Ngồi trên chiếc ghế đẩu gỗ thấp cạnh dàn lò đất đun củi và vỏ dừa đỏ lửa, người thợ múc bột gạo trắng mịn từ thau sành da lươn tráng đều lên mặt vải căng hơi nước, tay trái nâng ống tre chuyển bánh ra giàn xào phơi nắng.',
     echoId: 'ECHO_S2_STEAM',
-    echoPrompt: 'Tiếng nước sôi lăn tăn và tiếng phen tre khẽ chạm bên hiên nhà.',
-    echoDescription: 'Âm thanh hơi nước và tiếng nan tre đưa bạn tới góc bếp tráng bánh Củ Chi. Âm thanh tổng hợp minh họa.',
+    echoPrompt: 'Tiếng nước sôi lăn tăn trong lò đất, tiếng gáo dừa xoay nhẹ và tiếng phên tre khẽ chạm ngoài giàn xào.',
+    echoDescription: 'Âm thanh hơi nước và tiếng liếp tre đưa bạn tới lò tráng bánh Phú Hòa Đông – Củ Chi. Âm thanh tổng hợp minh họa.',
     topics: [
       {
         id: 'S2_CRAFT_RICE',
-        question: 'Hạt gạo từ cối giã chuyển thành bánh tráng thế nào?',
-        title: 'Từ cối giã gạo đến phen bánh phơi nắng',
+        question: 'Một mẻ bánh tráng Phú Hòa Đông ra đời từ cối giã và dàn lò đất thế nào?',
+        title: 'Từ cối giã gạo đôi đến thau bột sành và giàn xào phên tre',
         reply: ctx =>
           ctx.riceProcessed >= 6
-            ? 'Bạn vừa giúp giã xong mẻ gạo bên sân đó! Gạo giã đều tay thì ngâm xay bột mới mịn. Tráng mỏng trên mặt vải căng hơi nước rồi phơi nắng, bánh để dành được rất lâu.'
-            : 'Muốn có bột ngon phải bắt đầu từ cối giã gạo giữa sân. Khi nào rảnh tay, bạn thử qua phối hợp vài nhịp chày rồi quay lại xem mẻ bột này nhé.',
+            ? 'Nhờ mẻ gạo bạn vừa phụ giã đôi ngoài sân đó! Gạo giã trắng đem ngâm rồi xay thành bột nước sánh mịn trong chiếc thau sành da lươn này. Lò đắp đất trát kín đun vỏ dừa khô cho hơi nước bốc đều; múc một gáo dừa xoay tròn vài giây là bánh chín trong, dùng ống tre vớt trải ngay lên dãy giàn xào phên tre ngoài nắng.'
+            : 'Muốn bột tráng bánh dẻo thơm thì trước hết phải giã gạo đều tay ở chiếc cối gỗ giữa sân. Rảnh tay bạn thử vào nắm chày phối hợp vài nhịp cùng anh chị bên cối rồi ghé lại xem lò tráng bánh nhé.',
       },
       {
         id: 'S2_CRAFT_UNDERGROUND',
-        question: 'Bánh tráng được dùng ra sao trong đời sống dưới hầm?',
-        title: 'Lương thực gọn nhẹ cho những ngày dưới đất',
+        question: 'Vì sao bánh tráng phơi trên giàn xào lại quý với quân và dân dưới địa đạo?',
+        title: 'Lương thực khô nuôi sống cả mặt đất lẫn lòng hầm',
         reply: ctx =>
           ctx.facts.includes('KITCHEN_MEANING_CONFIRMED')
-            ? 'Bạn đã xuống bếp Hoàng Cầm (L1-C) rồi nên hiểu rõ: khi không thể nhóm lửa lâu, bánh tráng chỉ cần nhúng qua chút nước dự trữ từ tầng sâu (L3-C) là thành bữa ăn gọn nhẹ cho mọi người.'
-            : 'Những khi phải xuống hầm dài ngày, bánh tráng phơi khô là thứ quý lắm: nhẹ, dễ cất trong túi vải, chỉ cần thấm chút nước là ăn được ngay.',
+            ? 'Bạn đã xuống tận bếp Hoàng Cầm (L1-C) nên thấy rõ: những ngày bom pháo ác liệt không thể nhóm bếp lâu, những xấp bánh tráng phơi khô từ xóm nghề này cất trong lu sành hoặc túi vải chỉ cần nhúng qua chút nước sạch tầng sâu (L3-C) là thành bữa ăn dẻo thơm cho cả tổ.'
+            : 'Bánh tráng phơi đủ nắng trên liếp tre mắt cáo vừa nhẹ, vừa để dành được hàng tháng không mốc. Bà con gói từng xấp chuyển ra chợ quê (S4) và dự trữ dưới các căn hầm cho bộ đội, du kích.',
       },
       {
-        id: 'S2_CRAFT_LIFE',
-        question: 'Vì sao giữa hoàn cảnh khó khăn mọi người vẫn giữ nghề?',
-        title: 'Giữ nghề là giữ nhịp sống quê hương',
+        id: 'S2_CRAFT_VILLAGE',
+        question: 'Quanh sân xóm nghề này, các nếp nhà và sinh hoạt gắn bó với nhau ra sao?',
+        title: 'Mỗi nếp nhà vừa giữ nghề quê hương vừa là pháo đài che chở',
         reply: () =>
-          'Còn nghe tiếng chày giã gạo, còn thấy phen bánh trắng phơi bên hiên là bà con còn thấy nếp nhà mình vững chãi. Nghề truyền thống nuôi sống con người cả lúc bình yên lẫn lúc thử thách.',
+          'Nhìn quanh sân bạn sẽ thấy trọn nếp sống vùng giải phóng Củ Chi: phía bắc là ngôi nhà gỗ ba gian mái ngói treo kẻng báo động, bên đông là nhà lá có sập phản tre che ngay miệng hầm bí mật và chiếc xe bò vàng chở lúa, còn dưới mái hiên tây là kệ lu khạp sành da lươn đựng nước mưa ngọt lành.',
       },
     ],
   },
@@ -985,27 +1033,27 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
     targetId: 'NPC_COBBLER',
     zone: 'S2',
     speakerLabel: 'NGƯỜI THỢ DÉP · NHÂN VẬT HƯ CẤU GIÁO DỤC',
-    roleTitle: 'Người chế tác dép cao su tái chế bên chồng vỏ lốp cũ',
-    sceneIntro: 'Bên chồng vỏ lốp xe cao su cũ xếp sát mái hiên, người chiến sĩ thợ dép khoác áo vải dù ngụy trang đang miết lại quai dép râu bằng chiếc dùi kẹp nhỏ.',
+    roleTitle: 'Người chế tác dép râu cao su bên đèn bão và thau nước ngâm quai',
+    sceneIntro: 'Bên bàn ván gỗ đặt cây đèn bão sơn xanh ngọc, thau nhôm ngâm các sợi quai cao su và chồng vỏ lốp xe tải gai lớn, người chiến sĩ thợ dép khoác áo vải dù đang dùng dùi sắt kẹp luồn bốn quai chéo qua đế dép khía rãnh.',
     echoId: 'ECHO_S2_COBBLER',
-    echoPrompt: 'Tiếng dùi gỗ gõ nhịp nhẹ trên mặt bàn thợ phía đông sân.',
-    echoDescription: 'Tiếng gõ đều đặn của người thợ làm dép cao su bên hiên xóm nghề. Âm thanh tổng hợp phục vụ dẫn hướng.',
+    echoPrompt: 'Tiếng dùi sắt rút quai cao su ướt qua khe đế và tiếng bễ ống tre đôi phì phò từ gian xưởng rèn góc đông nam.',
+    echoDescription: 'Tiếng gõ đều đặn trên bàn làm dép râu và tiếng rèn nông cụ bên hiên xóm nghề. Âm thanh tổng hợp phục vụ dẫn hướng.',
     topics: [
       {
         id: 'S2_SHOE_MATERIAL',
-        question: 'Đôi dép này được làm từ những vật liệu gì?',
-        title: 'Tận dụng từng mảnh cao su cũ',
+        question: 'Vì sao trên bàn làm dép râu lại có thau nước ngâm quai cao su và đèn bão?',
+        title: 'Bí quyết nhúng nước luồn quai khít chặt không cần đinh keo',
         reply: () =>
-          'Đế cắt từ vỏ lốp xe cũ dày và bền, còn quai cắt từ ruột cao su dẻo. Không cần đinh hay keo, chỉ mở rãnh nhỏ rồi dùng dùi luồn quai khít vào đế là đi mưa lội bùn đều chắc chân.',
+          'Đế dép xẻ từ vỏ lốp xe tải dày có sẵn lớp bố vải bền dai, vát gót và khía rãnh ngang để đi đất sét không trượt. Còn các sợi quai cắt từ săm cao su phải ngâm sẵn trong thau nhôm nước này cho trơn: khi dùng dùi sắt kẹp rút qua khe đục hẹp, nước khô đi là cao su tự mút chặt vào lớp bố vải, lội bùn vượt rừng suốt mùa mưa không tuột.',
       },
       {
         id: 'S2_SHOE_TUNNEL',
-        question: 'Đôi dép đi về đâu trong hành trình của người dân?',
-        title: 'Dấu chân từ mặt đất xuống góc hầm nghỉ',
+        question: 'Đôi dép râu và chiếc dùi sắt này gắn kết với xưởng rèn, lòng hầm thế nào?',
+        title: 'Từ bễ lò rèn ống tre đôi đến dấu chân dưới tầng hầm L2-C',
         reply: ctx =>
           ctx.livingDone.includes('A13_BELONGINGS')
-            ? 'Bạn đã xếp đôi dép lên kệ ở góc nghỉ tầng 2 (L2-C) rồi đó. Mỗi đôi dép làm ở sân này đều theo chân người dân qua bao lối hầm hẹp.'
-            : 'Khi xuống khu nghỉ ngơi ở tầng hầm giữa (L2-C), bạn sẽ thấy những đôi dép như thế này được xếp gọn bên chiếu sau một ngày làm việc.',
+            ? 'Bạn đã xếp chính đôi dép râu bốn quai chéo ấy bên kệ nghỉ tầng 2 (L2-C) rồi đó! Ngay góc đông nam sân này, anh em xưởng rèn thụt bễ hai ống tre đứng để rèn dùi làm dép và lưỡi cuốc đào hầm; còn đôi dép làm xong lại theo chân tổ dân công xách ki tre đi mở thêm từng mét địa đạo.'
+            : 'Chiếc dùi kẹp quai và dao vát trên bàn tôi đều do anh em gian xưởng rèn bễ ống tre đôi ngay góc sân rèn giúp. Làm xong mỗi đôi dép râu bốn quai, bà con và chiến sĩ mang đi làm đồng, đào hầm rồi xếp gọn bên góc chiếu nghỉ tầng 2 (L2-C).',
       },
     ],
   },
@@ -1013,27 +1061,27 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
     targetId: 'NPC_WEAVER',
     zone: 'S3',
     speakerLabel: 'NGƯỜI ĐAN TRE · NHÂN VẬT HƯ CẤU GIÁO DỤC',
-    roleTitle: 'Người đan nong, thúng bên bờ ruộng đêm trăng',
-    sceneIntro: 'Dưới ánh trăng thanh, đôi tay người đan tre thoăn thoắt cài từng nan mỏng, tiếng tre cọ vào nhau xào xạc.',
+    roleTitle: 'Nghệ nhân đan nong, thúng trên chiếu cói bên đèn dầu & nến sáp',
+    sceneIntro: 'Ngồi trên đòn gỗ thấp giữa đôi chiếu cói dệt viền đỏ có tháo gọn đôi dép râu bên mép, dưới ánh đèn dầu chân thủy tinh xanh và ngọn nến sáp trắng ấm áp, đôi tay người phụ nữ áo bà ba nâu thoăn thoắt đan từng nan tre mảnh bên chồng thúng cạp vành vàng.',
     echoId: 'ECHO_S3_BAMBOO',
-    echoPrompt: 'Tiếng nan tre đan xào xạc hòa cùng tiếng gió đồng ruộng.',
-    echoDescription: 'Âm thanh nan tre chạm nhau dưới ánh trăng nơi góc chiếu đan lát. Âm thanh tổng hợp minh họa.',
+    echoPrompt: 'Tiếng nan tre cọ xào xạc trên chiếu cói, hòa cùng tiếng hò cấy mạ bên ánh đuốc tre và tiếng sáo mục đồng phía đồng xa.',
+    echoDescription: 'Âm thanh nan tre chạm nhau dưới ánh trăng chiến khu nơi góc chiếu cói đan lát. Âm thanh tổng hợp minh họa.',
     topics: [
       {
         id: 'S3_WEAVE_MOON',
-        question: 'Vì sao bà con thường đan lát và làm đồng dưới ánh trăng?',
-        title: 'Nhịp sống đêm trăng trên cánh đồng Củ Chi',
+        question: 'Vì sao về đêm cánh đồng chiến khu Củ Chi lại đông vui từ cấy lúa, đan lát đến họp dân?',
+        title: '“Trăng chiến khu” — khi màn đêm buông xuống là lúc nhịp sống bừng lên',
         reply: () =>
-          'Ban ngày nắng gắt và nhiều biến động, nên đêm trăng sáng là khoảng thời gian quý để bà con vừa làm đồng, vừa ngồi bên nhau đan thúng, đan nong và trò chuyện.',
+          'Ban ngày máy bay trinh sát và pháo kích rình rập nên bà con phải giấu mình dưới bóng tre hoặc trong lòng hầm. Khi trăng vừa lên trên ngọn tầm vông, cả vùng giải phóng bừng sức sống: ngoài ruộng thắp đuốc ống tre cấy mạ và hò đối đáp, bên cây rơm vàng trẻ nhỏ cưỡi trâu, còn trên đôi chiếu cói này chị em chong ngọn đèn dầu và nến sáp đan nong, đan thúng tới khuya.',
       },
       {
         id: 'S3_WEAVE_BASKET',
-        question: 'Những chiếc thúng tre này giúp ích gì cho công trình dưới đất?',
-        title: 'Chiếc thúng nối nghề đan với việc đào hầm',
+        question: 'Những chiếc thúng cạp vành vàng và vành nong trên chiếu cói phục vụ việc gì?',
+        title: 'Đôi chiếu cói nối hạt lúa mùa trăng với từng mét hầm đất sét',
         reply: ctx =>
           ctx.livingDone.includes('A06_BASKET')
-            ? 'Chính chiếc thúng bạn vừa chuyền tay ở khu đào đất bên kia được đan từ chiếu tre này. Hàng ngàn thúng đất sét đã được chuyển đi nhẹ nhàng nhờ những nan tre dẻo dai.'
-            : 'Không chỉ đựng lúa gạo đâu, những chiếc thúng đan dày còn dùng để chuyền đất sét khi đào hầm ở góc đồng bên kia nữa.',
+            ? 'Chính những chiếc thúng cạp vành vàng và chiếc ki tre bạn vừa chuyền tay ở miệng hầm phía đông được đan từ đôi chiếu cói này đó! Đan thưa làm rổ, đan khít cạp mây chắc chắn thì đựng lúa về nhà xay quạt hòm (S2) và gánh hàng ngàn thúng đất sét mở rộng địa đạo.'
+            : 'Vành tre tròn bên cạnh tôi là cạp dở chiếc nong phơi lúa cho nhà kho xóm nghề (S2), còn chồng thúng dày cạp vành vàng kia sẽ chuyển ngay sang tổ dân công phía đông để gánh đất đào địa đạo trong đêm.',
       },
     ],
   },
@@ -1041,27 +1089,27 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
     targetId: 'NPC_EXCAVATOR',
     zone: 'S3',
     speakerLabel: 'NGƯỜI ĐÀO ĐẤT · NHÂN VẬT HƯ CẤU GIÁO DỤC',
-    roleTitle: 'Người phụ trách tổ lao động đào hầm và chuyền đất',
-    sceneIntro: 'Người lao động lau mồ hôi trên trán, chỉ tay về phía những chiếc thúng đựng đất sét pha sỏi đỏ nâu.',
+    roleTitle: 'Tổ trưởng dân công đào địa đạo & cập nhật bảng tiến độ đêm trăng',
+    sceneIntro: 'Bên miệng hầm kèo gỗ và gò đất sét đỏ vừa xúc lên dưới ánh đèn dầu, người tổ trưởng đội nón tai bèo lau mồ hôi, hướng ánh nhìn về phía Trạm thông tin mái lá có tiếng loa tay đang đọc tiến độ đào hầm của toàn xã.',
     echoId: 'ECHO_S3_DIG',
-    echoPrompt: 'Tiếng cuốc chạm đất sét trầm đục và tiếng thúng tre chuyền tay.',
-    echoDescription: 'Tiếng lao động nhịp nhàng từ khu đào đất phía đông cánh đồng. Âm thanh tổng hợp giáo dục.',
+    echoPrompt: 'Tiếng cuốc chim chạm đất sét trầm đục, tiếng đòn gánh thúng đất kẽo kẹt và tiếng loa phóng thanh vang từ chòi thông tin.',
+    echoDescription: 'Tiếng lao động nhịp nhàng và tiếng đọc tin đêm từ khu đào địa đạo phía đông cánh đồng. Âm thanh tổng hợp giáo dục.',
     topics: [
       {
         id: 'S3_DIG_SOIL',
-        question: 'Chất đất Củ Chi có gì đặc biệt để đào được nhiều tầng?',
-        title: 'Đất sét pha sỏi kết dính tự nhiên',
+        question: 'Chất đất Củ Chi và cách phân công đào hầm ban đêm có gì đặc biệt?',
+        title: 'Đất sét pha sỏi đá ong kết dính tự nhiên dưới bàn tay tập thể',
         reply: ctx =>
           ctx.facts.includes('STRUCT_MEANING_CONFIRMED')
-            ? 'Bạn đã nối sơ đồ ba tầng hầm (Q3) nên thấy rõ: tầng đất sét pha sỏi đá ong ở đây có độ kết dính rất cao, nhờ vậy các khoang hầm mới đứng vững qua nhiều mùa mưa nắng.'
-            : 'Đất ở vùng gò Củ Chi là đất sét pha sỏi kết dính rất chặt. Khi đào đúng độ sâu và độ vòm, vách đất tự giữ được kết cấu mà ít bị sụt lở.',
+            ? 'Bạn đã nối sơ đồ ba tầng hầm (Q3) nên thấy rõ: tầng đất sét pha sỏi đá ong ở đây kết dính cực chặt, càng vào sâu càng dẻo bền, nhờ vậy các khoang hầm mới đứng vững qua bao mùa mưa bão và chấn động.'
+            : 'Đất gò Củ Chi là đất sét pha sỏi đá ong rất chắc. Ban đêm chia mỗi tổ ba người: một người cầm cuốc cán ngắn đào trong lòng hầm, một người xúc đất vào chiếc ki tre kéo lên miệng gỗ, người trên mặt đất gánh đôi thúng đi tản dấu.',
       },
       {
         id: 'S3_DIG_TEAMWORK',
-        question: 'Làm sao chuyển hết lượng đất đào lên mà vẫn kín đáo?',
-        title: 'Sức mạnh của sự phối hợp tập thể',
+        question: 'Trạm thông tin có bảng đen và chiếc loa tay phía sau đóng vai trò gì trong đêm?',
+        title: 'Bảng phấn trắng tiến độ đào địa đạo và tiếng loa tay gắn kết toàn xã',
         reply: () =>
-          'Một người đào trong lòng đất thì trên mặt ruộng có cả hàng người chuyền thúng, đem đất rải đều ra bờ ruộng, hố trũng rồi phủ lá lên. Mỗi mét hầm là mồ hôi của cả cộng đồng.',
+          'Đó là Trạm thông tin vùng giải phóng của xã! Dưới ánh đèn bão soi sáng, cán bộ đọc bản tin mới, chị phát thanh viên nâng chiếc loa sắt phóng thanh báo tin vui, còn hai tấm bảng đen ghi rõ tiến độ từng mét địa đạo của ấp Bến Đình, Phú Hòa Đông và lịch đêm hội tòng quân bên sân văn nghệ (S4).',
       },
     ],
   },
@@ -1069,27 +1117,27 @@ export const ZONE_NPC_PROFILES: Record<string, ZoneNpcProfile> = {
     targetId: 'NPC_TROUPE',
     zone: 'S4',
     speakerLabel: 'NGƯỜI ĐỘI VĂN NGHỆ · NHÂN VẬT HƯ CẤU GIÁO DỤC',
-    roleTitle: 'Người giữ nhịp đàn và lời ca sân sinh hoạt',
-    sceneIntro: 'Bên ánh đèn dầu ấm áp dưới mái tre, người nghệ sĩ quần chúng đang chỉnh lại dây đàn trước giờ diễn tiếp theo.',
+    roleTitle: 'Diễn viên Đoàn văn công bên sân khấu phông màn xanh chiến khu',
+    sceneIntro: 'Trên sân khấu gỗ căng phông màn vải xanh lá xếp nếp và cờ Mặt trận nổi bật trên nền phông trắng, bên tiếng đàn guitar mộc mạc từ cánh gà và bà con ngồi kín chiếu cói phía trước, người nghệ sĩ văn công mỉm cười chào bạn.',
     echoId: 'ECHO_S4_SONG',
-    echoPrompt: 'Tiếng đàn mộc mạc và tiếng vỗ tay rộn ràng từ sân mái tre.',
-    echoDescription: 'Tiếng nhạc và tiếng trò chuyện ấm áp tại sân sinh hoạt cộng đồng. Âm thanh tổng hợp minh họa.',
+    echoPrompt: 'Tiếng đàn thùng dạo khúc hát chiến khu và tiếng vỗ tay rộn ràng của bà con ngồi trên chiếu cói.',
+    echoDescription: 'Tiếng đàn guitar, lời ca song ca và tiếng trò chuyện ấm áp tại sân sinh hoạt cộng đồng S4. Âm thanh tổng hợp minh họa.',
     topics: [
       {
         id: 'S4_ART_SPIRIT',
-        question: 'Tiếng hát có ý nghĩa gì sau những giờ phút căng thẳng?',
-        title: 'Giữ ngọn lửa lạc quan giữa đời thường',
+        question: 'Đêm văn nghệ dưới tán rừng tre có ý nghĩa thế nào với quân và dân chiến khu?',
+        title: 'Tiếng hát át tiếng bom — ngọn lửa tinh thần giữa đêm trăng đất thép',
         reply: ctx =>
           hasActivity('A10', ctx)
-            ? 'Từ câu hò bạn vừa đáp trên đồng ruộng (S3) tới khúc hát trên sân này (S4), lời ca giúp bà con quên đi mệt nhọc và nhớ rằng mình đang giữ gìn một cuộc sống có tình, có nghĩa.'
-            : 'Sau mỗi lần bầu trời đổi sắc (A08), khi tiếng ù xa dần và đèn dầu thắp lại, một khúc hát quê hương giúp mọi người thấy lòng mình bình tĩnh và gắn bó hơn.',
+            ? 'Từ câu hò cấy lúa bên ánh đuốc tre bạn vừa hòa giọng ngoài đồng (S3) bước vào sân khấu phông màn xanh này (S4), bạn đã cảm nhận trọn linh hồn đêm chiến khu rồi đó: dù ngày mai gian khó thế nào, tiếng đàn guitar và lời ca quê hương vẫn giữ lòng người ấm áp, kiên cường.'
+            : 'Chỉ cần căng tấm phông trắng treo cờ Mặt trận, vén rèm vải xanh giữa hai hàng cây rừng và thắp đèn lên là thành sân khấu! Sau mỗi lần bầu trời đổi sắc (A08), tiếng hát văn công lại vang lên tiếp thêm nghị lực cho bộ đội, du kích và bà con.',
       },
       {
         id: 'S4_ART_MARKET',
-        question: 'Sân sinh hoạt này còn kết nối những hoạt động nào của xóm?',
-        title: 'Nơi gặp gỡ của chợ quê, văn nghệ và tuổi trẻ',
+        question: 'Sân sinh hoạt đêm nay kết nối những hoạt động nào của vùng giải phóng?',
+        title: 'Nơi hội tụ của Chợ Quê, sân khấu văn công và lễ tiễn thanh niên tòng quân',
         reply: () =>
-          'Sân này ban ngày là phiên chợ nhỏ trao đổi bánh tráng, rau củ; tối đến là nơi biểu diễn văn nghệ và cũng là nơi bà con tiễn những người trẻ lên đường.',
+          'Quanh khoảng sân dưới trăng này là trọn nhịp sống cộng đồng Củ Chi: cổng tre phía nam họp phiên Chợ Quê sẻ chia bánh tráng, nông sản; bên tây là sân khấu Đoàn văn công; còn gian nhà sáng rực ánh đèn măng-xông bên đông là nơi bà con và tuổi trẻ giơ cao cánh tay đồng lòng đăng ký tòng quân.',
       },
     ],
   },
@@ -1299,11 +1347,25 @@ export const HERITAGE_CANDIDATE_ITEMS: readonly HeritageExhibitItem[] = [
     reflection: 'Ranh giới mỏng manh giữa mặt đất rừng cây và không gian trú ẩn bên dưới.',
   },
   {
+    id: 'EX_S1_PERIMETER',
+    title: 'Cổng tre căn cứ, ụ mối thông hơi và giao thông hào chữ Z (S1)',
+    zone: 'S1',
+    truth: 'RECONSTRUCTED',
+    reflection: 'Lớp kiến trúc dân gian từ tầm vông, đất sét và rêu rừng che chở trọn vẹn hơi thở của lòng đất.',
+  },
+  {
     id: 'EX_MORTAR_A04',
     title: 'Cối giã gạo đôi và hai mẹt lúa – gạo (A04)',
     zone: 'S2',
     truth: 'RECONSTRUCTED',
     reflection: 'Nhịp lao động phối hợp mở đầu cho chuỗi lương thực nuôi sống cộng đồng.',
+  },
+  {
+    id: 'EX_S2_VILLAGE_LIFE',
+    title: 'Lò bánh tráng Phú Hòa Đông, giàn phên tre & nếp nhà hầm bí mật (S2)',
+    zone: 'S2',
+    truth: 'RECONSTRUCTED',
+    reflection: 'Bức tranh làng nghề và khu dân cư vùng giải phóng Củ Chi vừa sản xuất nuôi quân vừa che chở mạch sống địa đạo.',
   },
   {
     id: 'EX_RICEPAPER_A03',
@@ -1325,6 +1387,13 @@ export const HERITAGE_CANDIDATE_ITEMS: readonly HeritageExhibitItem[] = [
     zone: 'S3',
     truth: 'RECONSTRUCTED',
     reflection: 'Mỗi đoạn địa đạo nhiều tầng đều bắt nguồn từ đôi tay đan thúng và chuyền đất.',
+  },
+  {
+    id: 'EX_S3_MOONLIT_WARZONE',
+    title: 'Đêm trăng chiến khu: Đuốc tre cấy lúa, chiếu cói đan rổ & Trạm thông tin loa tay (S3)',
+    zone: 'S3',
+    truth: 'RECONSTRUCTED',
+    reflection: 'Khi màn đêm buông xuống trên đất thép Củ Chi, ánh trăng và ánh đuốc tre thắp sáng cả nhịp sống sản xuất, đào hầm lẫn ý chí cách mạng.',
   },
   {
     id: 'EX_STAGE_A07_A10',
@@ -1420,3 +1489,397 @@ export const FUTURE_LETTER_PROMPTS: readonly { id: string; title: string; excerp
       'Chúng tôi xin lưu giữ ký ức về những ước mơ giản dị mà cao đẹp của tuổi trẻ Củ Chi, để mỗi bước đi hướng tới tương lai đều có chiều sâu của lòng tri ân.',
   },
 ]
+
+export type S1FieldExhibitFacet = {
+  id: string
+  tabLabel: string
+  heading: string
+  body: string
+  detailNote: string
+}
+
+export type S1FieldExhibit = {
+  targetId:
+    | 'S1_BASE_GATE'
+    | 'S1_TERMITE_VENT'
+    | 'S1_TRENCH_BUNKER'
+    | 'S1_BAMBOO_DEFENSE'
+    | 'S2_RICE_DRYING_RACKS'
+    | 'S2_TUNNEL_HOUSE'
+    | 'S2_TRADITIONAL_HOUSE_OXCART'
+    | 'S2_FORGE_AND_MILL'
+    | 'S3_MOONLIT_PADDY_TORCHES'
+    | 'S3_LIBERATION_INFO_PAVILION'
+    | 'S3_GUERRILLA_CAMPFIRE_SONG'
+  eyebrow: string
+  subtitle: string
+  truth: TruthClassification
+  sourceCitation: string
+  linkedNpc: 'NPC_LIAISON' | 'NPC_SENTRY' | 'NPC_CRAFTER' | 'NPC_COBBLER' | 'NPC_WEAVER' | 'NPC_EXCAVATOR'
+  linkedZone: 'S2' | 'S3' | 'S4' | 'L1-A' | 'L1-B' | 'L1-C' | 'L1-D' | 'L2-B' | 'L2-C' | 'L3-C'
+  linkedZoneLabel: string
+  facets: readonly [S1FieldExhibitFacet, S1FieldExhibitFacet]
+  connectionNote: (ctx: ActivityCompletionContext) => string
+}
+
+export const S1_FIELD_EXHIBITS: Record<
+  'S1_BASE_GATE' | 'S1_TERMITE_VENT' | 'S1_TRENCH_BUNKER' | 'S1_BAMBOO_DEFENSE',
+  S1FieldExhibit
+> = {
+  S1_BASE_GATE: {
+    targetId: 'S1_BASE_GATE',
+    eyebrow: 'KHẢO CỨU THỰC ĐỊA BÌA RỪNG · KIẾN TRÚC TRE TẦM VÔNG',
+    subtitle: 'Cổng chào khu căn cứ kết từ những bó tầm vông tròn dưới tán rừng xanh mát.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'Tư liệu khu tái hiện vùng giải phóng Địa đạo Củ Chi [R01, R02].',
+    linkedNpc: 'NPC_LIAISON',
+    linkedZone: 'S4',
+    linkedZoneLabel: 'Sân sinh hoạt cộng đồng & Điểm đăng ký tòng quân (S4)',
+    facets: [
+      {
+        id: 'S1_EX_GATE_ARCH',
+        tabLabel: '1. Cổng tre bó tròn & cờ Mặt trận',
+        heading: 'Dáng đứng mộc mạc từ những thân tầm vông bó chặt',
+        body: 'Hai trụ cổng được bó tròn từ nhiều thân tầm vông già thẳng tắp, cố định bằng các vòng đai mây ngang bền chắc mà không cần đinh sắt. Phía trên treo bảng gỗ sơn xanh kẻ chữ trắng ngay ngắn cùng lá cờ Mặt trận Dân tộc Giải phóng miền Nam Việt Nam nửa đỏ nửa xanh sao vàng tung bay giữa vòm lá.',
+        detailNote: 'Đối chiếu thực địa: Kiến trúc cổng tre và hàng tầm vông đan vòm tại khu tái hiện vùng giải phóng Củ Chi.',
+      },
+      {
+        id: 'S1_EX_GATE_COMMUNITY',
+        tabLabel: '2. Ý nghĩa tinh thần vùng căn cứ',
+        heading: 'Cửa ngõ nối rừng che chở với nhịp sống xóm ấp',
+        body: 'Giữa hoàn cảnh khắc nghiệt năm 1967, cánh cổng tre nơi bìa rừng đánh dấu không gian tự quản của cộng đồng: bước qua vành đai cảnh giới này là tới xóm nghề giã gạo, tráng bánh (S2), đồng ruộng đan lát đêm trăng (S3) và sân văn nghệ quần chúng (S4).',
+        detailNote: 'Phân loại RECONSTRUCTED · Bố cục phục dựng theo chủ đề giáo dục, không gán tọa độ khảo cổ đơn lẻ.',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.livingDone.includes('A09_LISTEN')
+        ? 'Bạn đã ghé Điểm đăng ký tòng quân ở sân sinh hoạt (S4): lá cờ nửa đỏ nửa xanh sao vàng trên cổng tre bìa rừng này cùng chung một mạch biểu tượng với gian nhà tre trang nghiêm nơi tuổi trẻ Củ Chi lên đường.'
+        : 'Từ cổng tre này đi sâu vào đời sống mặt đất (S2–S4), bạn sẽ gặp lại hình ảnh lá cờ Mặt trận và tinh thần đoàn kết trong các buổi văn nghệ, chợ quê và tiễn thanh niên lên đường.',
+  },
+  S1_TERMITE_VENT: {
+    targetId: 'S1_TERMITE_VENT',
+    eyebrow: 'KHẢO CỨU THỰC ĐỊA BÌA RỪNG · THÔNG KHÍ DÂN GIAN',
+    subtitle: 'Gò đất sét nâu đỏ tự nhiên ven gốc cây ẩn giấu mạch dưỡng khí của lòng đất.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'UNESCO Tentative List #7038 [R01]; Hồ sơ Di tích quốc gia đặc biệt Địa đạo Củ Chi [R02].',
+    linkedNpc: 'NPC_SENTRY',
+    linkedZone: 'L1-B',
+    linkedZoneLabel: 'Không gian Hơi thở của lòng đất (L1-B)',
+    facets: [
+      {
+        id: 'S1_EX_VENT_CAMOUFLAGE',
+        tabLabel: '1. Ống thông hơi trong ụ mối',
+        heading: 'Mượn hình dáng tự nhiên của rừng để giấu hơi thở',
+        body: 'Trên nền đất sét pha sỏi Củ Chi vốn có rất nhiều ụ mối tự nhiên cao 40–70 cm. Người dân khéo léo đặt ống thông hơi bằng tre hoặc khoét rỗng đất sét xuyên từ trần hầm lên sườn trên của ụ mối, mở khe nghiêng đón gió mát mà không bị nước mưa xối thẳng hay lộ dấu vết từ trên cao.',
+        detailNote: 'Đối chiếu thực địa: Mẫu ụ mối thông hơi bảo tồn dọc đường rừng khu di tích Bến Dược – Bến Đình.',
+      },
+      {
+        id: 'S1_EX_VENT_SYSTEM',
+        tabLabel: '2. Nhịp nối mặt đất ↔ lòng hầm',
+        heading: 'Mỗi khe gió nhỏ nuôi sống hàng chục con người bên dưới',
+        body: 'Nếu không có hàng trăm lỗ thông hơi ngụy trang khéo léo trong ụ mối và gốc cây như thế này, các khoang họp (L2-B), góc nghỉ (L2-C) và trạm chăm sóc (L3-B) sâu dưới lòng đất sẽ không đủ dưỡng khí để duy trì sinh hoạt dài ngày.',
+        detailNote: 'Liên kết kiến thức trực tiếp với tuyến khám phá Thông khí ở tầng trên (L1-B).',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.facts.includes('AIR_MEANING_CONFIRMED')
+        ? 'Kết nối đã mở sáng: Bạn từng lần theo lỗ mở, đoạn dẫn và không gian bên trong tại L1-B — giờ nhìn từ mặt đất rừng S1, chính ụ mối đất sét bình dị này là đầu trên thực tế của mạch dưỡng khí ấy!'
+        : 'Gợi mở liên nhiệm vụ: Khi xuống khám phá khu Hơi thở của lòng đất (L1-B), hãy nhớ lại hình dáng khe nhỏ trên sườn ụ mối đất sét này để hiểu không khí đi vào địa đạo từ đâu.',
+  },
+  S1_TRENCH_BUNKER: {
+    targetId: 'S1_TRENCH_BUNKER',
+    eyebrow: 'KHẢO CỨU THỰC ĐỊA BÌA RỪNG · GIAO THÔNG HÀO & HẦM CHỮ A',
+    subtitle: 'Đường hào gấp khúc phủ thảm rêu xanh nối tấm đan cầu vượt sang mái lá hầm chữ A.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'Cục Di sản văn hóa – Bộ VHTTDL [R02]; Tư liệu thực địa Địa đạo Củ Chi [R01].',
+    linkedNpc: 'NPC_SENTRY',
+    linkedZone: 'L1-D',
+    linkedZoneLabel: 'Hệ thống Thành phố nhiều tầng (L1-D)',
+    facets: [
+      {
+        id: 'S1_EX_TRENCH_ZIGZAG',
+        tabLabel: '1. Giao thông hào chữ Z phủ rêu',
+        heading: 'Đường hào gấp khúc đào trong tầng đất sét pha sỏi',
+        body: 'Hệ thống địa đạo Củ Chi không chỉ nằm ngầm dưới sâu mà còn kết nối chặt chẽ với mạng lưới giao thông hào trên mặt đất. Hào được đào gấp khúc hình chữ Z để phân tán sóng chấn động và che tầm nhìn thẳng; qua mùa mưa ẩm, hai bờ đất sét phủ lớp rêu xanh mướt hòa lẫn vào thảm thực vật rừng, có tấm đan bắc ngang ở khúc cua làm cầu vượt.',
+        detailNote: 'Đối chiếu thực địa: Tuyến giao thông hào phủ rêu xanh và tấm đan vượt hào tại di tích Củ Chi.',
+      },
+      {
+        id: 'S1_EX_BUNKER_AFRAME',
+        tabLabel: '2. Hầm chữ A lợp mái lá',
+        heading: 'Khung kèo tam giác chịu lực nơi rìa căn cứ',
+        body: 'Cuối nhánh giao thông hào là căn hầm trú ẩn nửa chìm nửa nổi có mái lá che mưa nắng; bên trong chống bằng các cặp cột gỗ tròn chụm đầu thành hình chữ A vững chãi. Đây là trạm trú ẩn tức thời cho người trực gác và bà con làm đồng trước khi di chuyển xuống ba tầng địa đạo sâu hơn.',
+        detailNote: 'Liên kết kiến thức với tổ chức không gian nhiều lớp (L1-D → L2-A → L3-A).',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.facts.includes('STRUCT_MEANING_CONFIRMED')
+        ? 'Kết nối cấu trúc: Bạn đã ghép trọn ba tầng hầm dưới đất — đặt cạnh giao thông hào chữ Z và hầm chữ A trên mặt đất S1, toàn bộ kiến trúc từ mặt rừng xuống tầng sâu hiện ra như một hệ thống bảo vệ sự sống liên hoàn.'
+        : 'Gợi mở cấu trúc: Từ lớp giao thông hào và hầm chữ A trên mặt đất này, người dân Củ Chi còn phát triển thêm ba tầng hầm ngầm nối tiếp nhau bên dưới.',
+  },
+  S1_BAMBOO_DEFENSE: {
+    targetId: 'S1_BAMBOO_DEFENSE',
+    eyebrow: 'KHẢO CỨU THỰC ĐỊA BÌA RỪNG · CÂY TẦM VÔNG & VÀNH ĐAI CẢNH GIỚI',
+    subtitle: 'Loài cây dẻo bền gắn bó với cả lao động đời thường lẫn vành đai bảo vệ làng xã Củ Chi.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'Hồ sơ Di tích quốc gia đặc biệt Địa đạo Củ Chi [R02]; UNESCO #7038 [R01].',
+    linkedNpc: 'NPC_LIAISON',
+    linkedZone: 'S3',
+    linkedZoneLabel: 'Đồng ruộng đan tre & đào đất đêm trăng (S3)',
+    facets: [
+      {
+        id: 'S1_EX_BAMBOO_PLANT',
+        tabLabel: '1. Cây tầm vông đất thép',
+        heading: 'Từ vòm xanh che mát đến từng vật dụng nuôi sống cộng đồng',
+        body: 'Cây tầm vông mọc thành từng bụi dày trên đất gò Củ Chi, thân đặc ruột, dẻo và rất chắc. Trong đời sống kháng chiến, tầm vông hiện diện ở khắp nơi: dựng cổng căn cứ, làm đòn tay mái chòi, đòn gánh, cán cuốc đào hầm, võng cáng quân y (L3-B) và chẻ nan đan thúng chuyền đất dưới ánh trăng (S3).',
+        detailNote: 'Kết nối chất liệu bản địa xuyên suốt các khu S1, S3, S4 và L3-B.',
+      },
+      {
+        id: 'S1_EX_BAMBOO_ETHICS',
+        tabLabel: '2. Vành đai cảnh giới & góc nhìn di sản',
+        heading: 'Bảo tồn chứng tích lịch sử trong khuôn khổ giáo dục nhân văn',
+        body: 'Ngoài thực địa di tích Củ Chi hôm nay, các cụm chông tầm vông ven bìa rừng được khoanh rào bảo tồn để du khách hiểu cách du kích thiết lập vành đai ngăn bước tiến cơ giới, bảo vệ xóm làng và miệng hầm. Trong TimeLens, cụm hiện vật này nằm ngoài đường đi sau hàng rào tre an toàn, chỉ phục vụ nhận thức lịch sử mà không mô phỏng sát thương.',
+        detailNote: 'Tuân thủ nguyên tắc an toàn & phi bạo lực của TimeLens (Chương 3 & Chương 28 Baseline).',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.livingDone.includes('A05_WEAVE')
+        ? 'Bạn đã tự tay đan nan tre dưới ánh trăng ở bờ ruộng (S3): cùng một thân tre tầm vông quê hương, nơi vành đai ngoài là rào chắn giữ làng, còn nơi sân trong là chiếc thúng, chiếc nong nuôi dưỡng sự sống.'
+        : 'Khi sang cánh đồng đêm trăng (S3), bạn sẽ gặp lại chính chất liệu tre tầm vông này dưới bàn tay người thợ đan nong, đan thúng phục vụ mùa màng và đào đất.',
+  },
+}
+
+export const S2_FIELD_EXHIBITS: Record<
+  'S2_RICE_DRYING_RACKS' | 'S2_TUNNEL_HOUSE' | 'S2_TRADITIONAL_HOUSE_OXCART' | 'S2_FORGE_AND_MILL',
+  S1FieldExhibit
+> = {
+  S2_RICE_DRYING_RACKS: {
+    targetId: 'S2_RICE_DRYING_RACKS',
+    eyebrow: 'KHẢO CỨU LÀNG NGHỀ CỦ CHI · BÁNH TRÁNG PHÚ HÒA ĐÔNG',
+    subtitle: 'Dãy giàn xào gác phên tre mắt cáo phơi bánh tráng trắng ngần bên lò hơi đỏ lửa.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'Ảnh tham chiếu khu tái hiện do người dùng cung cấp; bối cảnh sinh hoạt: Znews, “Tái hiện vùng giải phóng ở đất thép Củ Chi” (25/04/2015).',
+    linkedNpc: 'NPC_CRAFTER',
+    linkedZone: 'L1-C',
+    linkedZoneLabel: 'Gian bếp Hoàng Cầm không khói dưới lòng đất (L1-C)',
+    facets: [
+      {
+        id: 'S2_EX_RICE_FURNACE',
+        tabLabel: '1. Dàn lò đất, thau sành & ống tre',
+        heading: 'Gợi nghề tráng bánh thủ công ở Củ Chi',
+        body: 'Làng nghề Phú Hòa Đông (Củ Chi) nổi tiếng với những dàn lò đắp đất sét trát vữa tròn đun củi và vỏ dừa khô. Bột gạo xay mịn lắng trong thau sành da lươn được múc bằng gáo dừa, xoay mỏng trên mặt vải căng miệng nồi hơi. Chỉ vài giây khi bánh chín trong, người thợ dùng ống tre tròn khéo léo nhấc bánh mà không rách mép.',
+        detailNote: 'Đối chiếu thực tế: Dàn lò tráng bánh, thau bột sành da lươn và ống tre vớt bánh tại Củ Chi.',
+      },
+      {
+        id: 'S2_EX_RICE_RACKS',
+        tabLabel: '2. Giàn xào phên tre nuôi quân',
+        heading: 'Những tấm liếp tre đan mắt cáo nối xóm nghề với chiến hào',
+        body: 'Trong cảnh tái dựng, bánh vừa tráng được trải lên những tấm phên tre đặt dọc giàn phơi. Nhịp làm bánh nối với góc giã gạo và gian bếp, giúp bạn hình dung công sức chế biến, bảo quản lương thực của cộng đồng.',
+        detailNote: 'Kết nối trực tiếp với Tuyến Lương thực (C01: Giã gạo A04 → Tráng bánh A03 → Bếp Hoàng Cầm A02).',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.livingDone.includes('A03_SPREAD')
+        ? 'Bạn đã tự tay hoàn thành mẻ bánh tráng trên phên tre (A03): từ hạt gạo giã đôi giữa sân đến những giàn xào trắng nắng này là trọn vẹn tinh thần vừa sản xuất vừa chiến đấu của nhân dân Củ Chi.'
+        : 'Bạn có thể ghé ngay dàn lò tráng bánh kế bên (A03) để thử múc bột từ thau sành và trải bánh lên phên tre cùng người thợ.',
+  },
+  S2_TUNNEL_HOUSE: {
+    targetId: 'S2_TUNNEL_HOUSE',
+    eyebrow: 'KHẢO CỨU KHU DÂN CƯ VÙNG GIẢI PHÓNG · NHÀ LÁ CÓ HẦM BÍ MẬT',
+    subtitle: 'Nếp nhà tranh vách phên mộc mạc có bộ phản tre che sát miệng hầm thông xuống lòng đất.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'Ảnh tham chiếu khu tái hiện do người dùng cung cấp; Znews, “Tái hiện vùng giải phóng ở đất thép Củ Chi” (25/04/2015).',
+    linkedNpc: 'NPC_COBBLER',
+    linkedZone: 'L2-C',
+    linkedZoneLabel: 'Không gian góc nghỉ ngơi và đồ dùng tầng 2 (L2-C)',
+    facets: [
+      {
+        id: 'S2_EX_HOUSE_INTERIOR',
+        tabLabel: '1. Phản tre, chạn gỗ & nếp nhà Nam Bộ',
+        heading: 'Không gian gia đình giản dị dưới mái lá dừa nước',
+        body: 'Những nếp nhà trong vùng giải phóng Củ Chi thường lợp lá dừa nước hoặc cỏ tranh dày sà thấp che mưa nắng, vách dừng bằng phên tre đan. Bên trong đặt bộ phản (sập) ghép từ những thân tre tròn mát rượi kèm gối gỗ mộc, chiếc chạn gỗ gác chén bát và đôi quang gánh nông sản.',
+        detailNote: 'Đối chiếu thực địa: Cụm nhà dân vách phên mái lá tại Khu tái hiện Vùng giải phóng Địa đạo Củ Chi.',
+      },
+      {
+        id: 'S2_EX_HOUSE_TUNNEL',
+        tabLabel: '2. Miệng hầm bí mật ngay cạnh chân phản',
+        heading: 'Mặt đất và lòng đất chỉ cách nhau một tấm nắp gỗ',
+        body: 'Cảnh tái dựng đặt một nắp hầm cạnh bộ phản tre để gợi mối liên hệ giữa nếp nhà trên mặt đất và đời sống dưới lòng đất. Cách bố trí này giúp bạn đối chiếu hai không gian trong hành trình; đây không phải bản đo của một ngôi nhà lịch sử cụ thể.',
+        detailNote: 'Phản ánh thế trận lòng dân gắn kết chặt chẽ giữa sinh hoạt gia đình và phòng thủ cộng đồng.',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.livingDone.includes('A13_REST')
+        ? 'Khi đối chiếu bộ phản tre trên nhà lá này với góc chiếu nghỉ hẹp ở tầng 2 (L2-C) bạn đã đi qua, càng thấy rõ sự hy sinh và sức thích nghi phi thường của người dân Củ Chi.'
+        : 'Từ bộ phản tre trên mặt đất này xuống góc nghỉ ngơi tầng hầm giữa (L2-C), người dân vẫn giữ nguyên sự ngăn nắp và đùm bọc nhau.',
+  },
+  S2_TRADITIONAL_HOUSE_OXCART: {
+    targetId: 'S2_TRADITIONAL_HOUSE_OXCART',
+    eyebrow: 'KHẢO CỨU ĐỜI SỐNG LÀNG XÃ · NHÀ GỖ MÁI NGÓI, KẺNG GỖ & XE BÒ',
+    subtitle: 'Kiến trúc nhà gỗ 3 gian Nam Bộ, chiếc mõ báo động trước hiên, lu sành da lươn và đôi bò vàng kéo xe.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'Ảnh tham chiếu khu tái hiện do người dùng cung cấp; bối cảnh làng xã và trạm thông tin: Znews (25/04/2015), Báo Cà Mau, “Tái hiện sinh động vùng giải phóng Củ Chi”.',
+    linkedNpc: 'NPC_CRAFTER',
+    linkedZone: 'S4',
+    linkedZoneLabel: 'Cổng Chợ Quê, đêm văn nghệ & Điểm đăng ký tòng quân (S4)',
+    facets: [
+      {
+        id: 'S2_EX_TILED_HOUSE_BELL',
+        tabLabel: '1. Nhà gỗ 3 gian & mõ báo động',
+        heading: 'Nét kiến trúc cổ truyền và tiếng kẻng canh giữ bình yên',
+        body: 'Bên cạnh những nếp nhà tranh, vùng nông thôn Củ Chi còn có những ngôi nhà gỗ 3 gian lợp ngói âm dương cổ kính với hệ cửa bức bàn gỗ nâu trầm và giàn cây leo trước ngõ. Ngay cột hiên treo chiếc mõ tre / kẻng gỗ: tiếng kẻng vừa báo giờ sinh hoạt hợp tác, vừa kịp thời báo hiệu khi bầu trời đổi sắc (A08).',
+        detailNote: 'Đối chiếu thực địa: Nhà gỗ mái ngói có mõ báo động tại Khu tái hiện Vùng giải phóng Củ Chi.',
+      },
+      {
+        id: 'S2_EX_OXCART_POTTERY',
+        tabLabel: '2. Xe bò vàng & kệ lu sành da lươn',
+        heading: 'Hậu cần nông nghiệp nuôi dưỡng sức mạnh kháng chiến',
+        body: 'Chiếc xe bò bánh gỗ và những lu, khạp nâu bóng trong cảnh tái dựng gợi công việc vận chuyển, tích trữ của nhà nông. Chúng được đặt cạnh gian xay lúa và nối về mặt trải nghiệm với khoang nước L3-C; vị trí, số lượng và tuyến vận chuyển là cách sắp đặt của mô hình giáo dục.',
+        detailNote: 'Kết nối trực tiếp hiện vật lu khạp sành trên mặt đất S2 với khoang trữ nước L3-C và Chợ Quê S4.',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.facts.includes('WATER_STORAGE_INSPECTED')
+        ? 'Bạn đã quan sát chum nước ở L3-C. Hãy đối chiếu hình dáng, vật liệu của chúng với những lu, khạp ở xóm nghề để suy nghĩ về nhu cầu trữ nước trong đời sống cộng đồng.'
+        : 'Từ sân xóm nghề đông vui này bước sang Cổng Chợ Quê (S4), bạn sẽ gặp tiếp các sạp nông sản vườn nhà, đêm văn nghệ và bàn đăng ký tòng quân của tuổi trẻ Củ Chi.',
+  },
+  S2_FORGE_AND_MILL: {
+    targetId: 'S2_FORGE_AND_MILL',
+    eyebrow: 'KHẢO CỨU TỰ TÚC SẢN XUẤT · XƯỞNG RÈN BỄ TRE & NHÀ XAY LÚA QUẠT HÒM',
+    subtitle: 'Gian vách đất thụt bễ hai ống tre rèn nông cụ đặt cạnh nhà kho cối xay lúa, quạt hòm gỗ và cối thuyền.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'Ảnh tham chiếu xưởng thủ công do người dùng cung cấp; cảnh rèn nông cụ tại khu tái hiện: Znews, “Tái hiện vùng giải phóng ở đất thép Củ Chi” (25/04/2015).',
+    linkedNpc: 'NPC_COBBLER',
+    linkedZone: 'S3',
+    linkedZoneLabel: 'Đồng ruộng đan tre & công trường ki tre đào đất (S3)',
+    facets: [
+      {
+        id: 'S2_EX_BAMBOO_BELLOWS_FORGE',
+        tabLabel: '1. Bễ lò rèn hai ống tre đứng',
+        heading: 'Sáng tạo cơ khí dân gian tự túc nông cụ giữa vùng đất thép',
+        body: 'Gian nhà vách đất, mái lá gợi cảnh rèn nông cụ trong khu tái hiện. Hai ống tre đứng, người thợ áo bà ba, đèn bão và kệ tre được dựng theo hình dáng trong ảnh tham chiếu. Chuyển động của người thợ minh họa nhịp lao động; bố cục và dụng cụ trong mô hình không đại diện cho một xưởng lịch sử đã được xác định.',
+        detailNote: 'Quan sát dấu ám khói, màu kim loại đã dùng và cách sắp đồ trên kệ tre để nhận ra không gian lao động dân sinh.',
+      },
+      {
+        id: 'S2_EX_RICE_MILL_WINNOWER',
+        tabLabel: '2. Cối xay tre, quạt hòm & cối thuyền',
+        heading: 'Dây chuyền chế biến hạt lúa Nam Bộ nuôi sống vùng giải phóng',
+        body: 'Dưới mái nhà kho là cối xay đan tre, quạt hòm gỗ và cối thuyền. Các hình khối gợi những công cụ chế biến lúa gạo truyền thống, nối về mặt trải nghiệm với cối giã đôi A04, góc tráng bánh A03 và gian bếp L1-C. Đây là chuỗi hoạt động được sắp đặt để tìm hiểu lao động và lương thực, không phải một dây chuyền lịch sử được phục dựng nguyên trạng.',
+        detailNote: 'Đối chiếu thực địa: Nhà nông cụ xay xát và xưởng cơ khí tự túc tại Khu tái hiện Vùng giải phóng Củ Chi.',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.livingDone.includes('A06_BASKET')
+        ? 'Bạn đã tham gia tổ chuyền đất ở bờ ruộng (S3). Xưởng rèn và chiếc ki tre ở đây gợi mối liên hệ giữa nghề thủ công, lao động và đời sống cộng đồng trong khu tái hiện.'
+        : 'Khi sang cánh đồng đêm trăng (S3), bạn có thể đối chiếu chiếc ki tre và nông cụ với góc lao động dân sinh được tái dựng tại đây.',
+  },
+}
+
+export const S3_FIELD_EXHIBITS: Record<
+  'S3_MOONLIT_PADDY_TORCHES' | 'S3_LIBERATION_INFO_PAVILION' | 'S3_GUERRILLA_CAMPFIRE_SONG',
+  S1FieldExhibit
+> = {
+  S3_MOONLIT_PADDY_TORCHES: {
+    targetId: 'S3_MOONLIT_PADDY_TORCHES',
+    eyebrow: 'KHẢO CỨU ĐÊM TRĂNG CHIẾN KHU · ĐỒNG LÚA ĐUỐC TRE & HÒ ĐỐI ĐÁP',
+    subtitle: 'Bà con và chiến sĩ du kích thắp đuốc ống tre cấy mạ, hò đối đáp bên cây rơm vàng và mục đồng cưỡi trâu.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'Tư liệu chương trình đêm “Trăng chiến khu” – Khu Di tích Lịch sử Địa đạo Củ Chi [R02]; UNESCO #7038 [R01].',
+    linkedNpc: 'NPC_WEAVER',
+    linkedZone: 'S2',
+    linkedZoneLabel: 'Xóm nghề xay lúa quạt hòm & tráng bánh tráng (S2)',
+    facets: [
+      {
+        id: 'S3_EX_TORCH_TRANSPLANTING',
+        tabLabel: '1. Cấy lúa đêm dưới ánh trăng & đuốc tre',
+        heading: 'Biến màn đêm thành thời khắc sản xuất nuôi sống chiến khu',
+        body: 'Tại vùng giải phóng và vùng tranh chấp Củ Chi giai đoạn 1961–1967, ban ngày máy bay và pháo kích thường xuyên uy hiếp mặt ruộng nên bà con chuyển nhịp lao động chính vào những đêm trăng sáng. Dọc bờ mẫu cắm những ngọn đuốc ống tre tẩm dầu rái soi mặt nước lung linh; người dân và du kích đội nón tai bèo, quàng khăn rằn xắn quần lội bùn cấy từng hàng mạ non thẳng tắp.',
+        detailNote: 'Đối chiếu thực địa: Hoạt cảnh cấy lúa và hò đối đáp đêm trăng tại Khu Di tích Địa đạo Củ Chi.',
+      },
+      {
+        id: 'S3_EX_STRAW_BUFFALO_CHANT',
+        tabLabel: '2. Cây rơm vàng, trâu quê & điệu hò đất thép',
+        heading: 'Bức tranh làng quê Nam Bộ bình dị mà bất khuất',
+        body: 'Bên bờ ruộng là cây rơm vàng cao vút, giàn bầu bí xanh mướt và bóng em nhỏ đội nón lá ngồi lưng trâu giữa đom đóm lập lòe. Giữa nhịp tay cấy mạ và tiếng nan tre đan rổ trên đôi chiếu cói, điệu hò đối đáp Nam Bộ ngân vang xóa tan mệt nhọc, giữ trọn tình yêu đất nước, xóm làng trước khi hạt lúa mùa gặt theo xe bò về nhà xay xát (S2).',
+        detailNote: 'Kết nối trực tiếp với hoạt động Hò đối đáp (A10), Đan lát đêm trăng (A05) và Tuyến Lương thực (C01).',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.livingDone.includes('A10_CHANT')
+        ? 'Bạn đã tự mình hòa giọng đáp lời câu hò bên bờ mẫu (A10): giữa ánh trăng và ngọn đuốc tre, tiếng hát lao động của bạn đã hòa vào nhịp cấy mạ và tình làng nghĩa xóm Củ Chi!'
+        : 'Bạn có thể bước lại gần bờ ruộng trung tâm (A10) để lắng nghe và đáp lại câu hò lao động cùng tổ cấy mạ dưới trăng.',
+  },
+  S3_LIBERATION_INFO_PAVILION: {
+    targetId: 'S3_LIBERATION_INFO_PAVILION',
+    eyebrow: 'KHẢO CỨU TRẠM THÔNG TIN VÙNG GIẢI PHÓNG · LOA TAY & BẢNG PHẤN TRẮNG',
+    subtitle: 'Chòi mái lá treo cờ Mặt trận cập nhật tiến độ đào địa đạo, đọc bản tin dưới đèn bão và gọi loa phóng thanh.',
+    truth: 'RECONSTRUCTED',
+    sourceCitation: 'Khu tái hiện Vùng giải phóng & Tour đêm “Trăng chiến khu” – Ban Quản lý Di tích Địa đạo Củ Chi [R02].',
+    linkedNpc: 'NPC_EXCAVATOR',
+    linkedZone: 'S4',
+    linkedZoneLabel: 'Sân khấu Đoàn văn công & Điểm đăng ký tòng quân (S4)',
+    facets: [
+      {
+        id: 'S3_EX_CHALKBOARD_PROGRESS',
+        tabLabel: '1. Hai bảng đen tiến độ đào địa đạo',
+        heading: 'Nơi ghi nhận từng mét hầm mồ hôi công sức của toàn dân',
+        body: 'Dưới mái chòi lá dừa nước dựng trên nền đất nện cao ráo, hai tấm bảng đen viết phấn trắng dưới lá cờ Mặt trận Dân tộc Giải phóng miền Nam liên tục cập nhật chỉ tiêu đào địa đạo, giao thông hào của từng ấp (Bến Đình, Phú Hòa Đông, Phú Mỹ Hưng...) cùng thông báo lịch trực gác và đêm hội tòng quân.',
+        detailNote: 'Đối chiếu thực tế: Trạm thông tin bảng đen, đèn bão và mõ tre tại Khu tái hiện Vùng giải phóng Củ Chi.',
+      },
+      {
+        id: 'S3_EX_TIN_MEGAPHONE',
+        tabLabel: '2. Đèn bão soi bản tin & chiếc loa sắt cầm tay',
+        heading: 'Mạch thông tin truyền miệng ấm áp giữa đêm chiến khu',
+        body: 'Khi chưa có điện lưới, một người dân giơ cao cây đèn bão soi trang giấy cho cán bộ đọc bản tin, trong khi nữ phát thanh viên nâng chiếc loa gò bằng tôn dài hướng ra cánh đồng truyền thông báo tới từng tổ đào đất và cấy lúa. Ngay khi có báo động bầu trời đổi sắc (A08), tiếng mõ tre trên cột chòi lập tức vang lên để bà con tắt đèn rút xuống hầm.',
+        detailNote: 'Kết nối trực tiếp công trường đào địa đạo S3 (A06) với đêm văn nghệ & đăng ký tòng quân S4 (A07/A09) và phòng họp ngầm L2-B.',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.livingDone.includes('A06_BASKET')
+        ? 'Những thúng đất sét bạn vừa góp sức chuyền tay ở miệng hầm kế bên (A06) chính là những con số mét hầm mới được viết phấn trắng lên bảng tiến độ của Trạm thông tin đêm nay!'
+        : 'Từ Trạm thông tin này bước sang khu sinh hoạt cộng đồng (S4), bạn sẽ chứng kiến trực tiếp đêm văn nghệ Đoàn văn công và lễ đăng ký tòng quân vừa được thông báo trên bảng.',
+  },
+  S3_GUERRILLA_CAMPFIRE_SONG: {
+    targetId: 'S3_GUERRILLA_CAMPFIRE_SONG',
+    eyebrow: 'KHẢO CỨU ĐỜI SỐNG TINH THẦN · VÒNG TRÒN CA HÁT BỘ ĐỘI – DU KÍCH & KHOAI MÌ ĐÊM',
+    subtitle: 'Bộ đội và du kích quây quần trên chiếu cói đàn guitar, thổi sáo trúc, gõ phách tre ca hát bên mẹt khoai mì luộc và võng dù.',
+    truth: 'FICTIONAL_EDUCATIONAL',
+    sourceCitation: 'Tư liệu sinh hoạt văn nghệ chiến khu & ẩm thực khoai mì Củ Chi – Khu Di tích Lịch sử Địa đạo Củ Chi [R02].',
+    linkedNpc: 'NPC_EXCAVATOR',
+    linkedZone: 'S4',
+    linkedZoneLabel: 'Sân khấu Đoàn văn công & Đêm hội tòng quân (S4)',
+    facets: [
+      {
+        id: 'S3_EX_GUERRILLA_GUITAR_FLUTE',
+        tabLabel: '1. Tiếng đàn guitar, sáo trúc & phách tre',
+        heading: 'Lời ca tự biên tự diễn tiếp lửa lạc quan giữa giờ giải lao',
+        body: 'Giữa những ca đào địa đạo và cấy lúa đêm căng thẳng, ngay bên rặng tre đầu xóm, các chiến sĩ bộ đội khoác áo vải dù và nữ du kích quàng khăn rằn thường quây quần trên chiếu cói dạo đàn guitar thùng, thổi sáo trúc và gõ thanh phách tre. Tiếng hát mộc mạc át đi sự mệt nhọc, gắn kết tình quân dân keo sơn.',
+        detailNote: 'Bố cục phục dựng giáo dục (FICTIONAL_EDUCATIONAL) lấy cảm hứng từ sinh hoạt văn nghệ dã chiến tại chiến khu Củ Chi.',
+      },
+      {
+        id: 'S3_EX_CASSAVA_HAMMOCK_REST',
+        tabLabel: '2. Mẹt khoai mì chấm muối mè & võng dù',
+        heading: 'Hương vị bình dị nuôi dưỡng sức bền vùng đất thép',
+        body: 'Giữa vòng tròn văn nghệ là mẹt khoai mì (sắn) luộc trắng ngần chấm muối mè cùng ấm nước chè xanh — thức quà đêm quen thuộc ấm lòng người đào hầm và tuần tra. Phía bên kia lối mòn là chiếc võng dù quân giải phóng mắc dưới mái lá ngụy trang cùng giá treo ba-lô con cóc, bi-đông luôn sẵn sàng lên đường.',
+        detailNote: 'Kết nối mạch Lương thực (Bếp Hoàng Cầm L1-C) với mạch Văn hóa cộng đồng (Sân khấu Đoàn văn công S4).',
+      },
+    ],
+    connectionNote: ctx =>
+      ctx.livingDone.includes('A07_WATCH')
+        ? 'Bạn đã xem cả đêm biểu diễn trên sân khấu Đoàn văn công (S4) lẫn vòng tròn đàn hát dã chiến bên gốc tre này: ở đâu có quân và dân Củ Chi, ở đó có tiếng hát yêu đời!'
+        : 'Theo biển chỉ dẫn ngay đầu lối mòn phía đông, bạn có thể bước tiếp sang Khu sinh hoạt cộng đồng (S4) để hòa mình vào sân khấu Đoàn văn công lớn của toàn xã.',
+  },
+}
+
+export const ALL_FIELD_EXHIBITS: Record<S1FieldExhibit['targetId'], S1FieldExhibit> = {
+  ...S1_FIELD_EXHIBITS,
+  ...S2_FIELD_EXHIBITS,
+  ...S3_FIELD_EXHIBITS,
+}
+
+export const isS1FieldExhibit = (id: string): id is keyof typeof S1_FIELD_EXHIBITS => Object.hasOwn(S1_FIELD_EXHIBITS, id)
+export const getS1FieldExhibit = (id: string): S1FieldExhibit | undefined =>
+  isS1FieldExhibit(id) ? S1_FIELD_EXHIBITS[id] : undefined
+
+export const isFieldExhibit = (id: string): id is S1FieldExhibit['targetId'] => Object.hasOwn(ALL_FIELD_EXHIBITS, id)
+export const getFieldExhibit = (id: string): S1FieldExhibit | undefined =>
+  isFieldExhibit(id) ? ALL_FIELD_EXHIBITS[id] : undefined

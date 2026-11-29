@@ -19,6 +19,8 @@ export type OilLampOptions = {
   distance?: number
   decay?: number
   color?: string
+  reservoirColor?: string
+  pedestal?: boolean
   lightOffset?: [number, number, number]
   phase?: number
 }
@@ -96,7 +98,44 @@ export function createVietnameseOilLamp(
   body.scale.setScalar(scale)
   group.add(body)
 
-  // 1. Bầu dầu thủy tinh tối màu nâu hổ phách trầm, đế tròn có gờ vững chãi
+  const resHex = opts.reservoirColor ?? '#241107'
+  const reservoirMat = kit.memo(`vn-lamp-reservoir-mat-${resHex}`, () =>
+    new T.MeshStandardMaterial({
+      color: resHex,
+      emissive: opts.reservoirColor ? '#0f2615' : '#3d1906',
+      emissiveIntensity: 0.24,
+      roughness: 0.16,
+      metalness: 0.12,
+    }),
+  )
+  let stemOffset = 0
+  if (opts.pedestal) {
+    stemOffset = 0.068
+    const pedGeo = kit.geo('vn-lamp-pedestal-stem', () => {
+      const pts = [
+        [0.0, 0.0],
+        [0.058, 0.0],
+        [0.056, 0.009],
+        [0.032, 0.018],
+        [0.017, 0.038],
+        [0.022, 0.056],
+        [0.036, 0.068],
+      ].map(([x, y]) => new T.Vector2(x, y))
+      const g = new T.LatheGeometry(pts, 24)
+      g.computeVertexNormals()
+      return g
+    })
+    const pedMesh = new T.Mesh(pedGeo, reservoirMat)
+    pedMesh.castShadow = true
+    pedMesh.receiveShadow = true
+    body.add(pedMesh)
+  }
+
+  const upperAssembly = new T.Group()
+  upperAssembly.position.y = stemOffset
+  body.add(upperAssembly)
+
+  // 1. Bầu dầu thủy tinh tối màu nâu hổ phách trầm (hoặc xanh rêu cổ truyền), đế tròn có gờ vững chãi
   const reservoirGeo = kit.geo('vn-lamp-reservoir', () => {
     const pts = [
       [0.0, 0.0],
@@ -115,19 +154,10 @@ export function createVietnameseOilLamp(
     g.computeVertexNormals()
     return g
   })
-  const reservoirMat = kit.memo('vn-lamp-reservoir-mat', () =>
-    new T.MeshStandardMaterial({
-      color: '#241107',
-      emissive: '#3d1906',
-      emissiveIntensity: 0.24,
-      roughness: 0.16,
-      metalness: 0.12,
-    }),
-  )
   const reservoir = new T.Mesh(reservoirGeo, reservoirMat)
   reservoir.castShadow = true
   reservoir.receiveShadow = true
-  body.add(reservoir)
+  upperAssembly.add(reservoir)
 
   // Lớp dầu hỏa màu hổ phách ánh lên nhẹ ở nửa dưới bầu thủy tinh
   const oilGeo = kit.geo('vn-lamp-oil-core', () => {
@@ -149,7 +179,7 @@ export function createVietnameseOilLamp(
       metalness: 0.05,
     }),
   )
-  body.add(new T.Mesh(oilGeo, oilMat))
+  upperAssembly.add(new T.Mesh(oilGeo, oilMat))
 
   // 2. Cổ đồng vặn bấc đục khe thoáng + trục núm xoay chỉnh tim đèn bên hông
   const burnerGeo = kit.geo('vn-lamp-burner', () => {
@@ -181,7 +211,7 @@ export function createVietnameseOilLamp(
   })
   const burner = new T.Mesh(burnerGeo, burnerMat)
   burner.castShadow = true
-  body.add(burner)
+  upperAssembly.add(burner)
 
   const brassSolidMat = kit.memo('vn-lamp-brass-solid', () =>
     new T.MeshStandardMaterial({
@@ -202,7 +232,7 @@ export function createVietnameseOilLamp(
     g.translate(0.046, 0.086, 0)
     return g
   })
-  body.add(new T.Mesh(stemGeo, brassSolidMat), new T.Mesh(wheelGeo, brassSolidMat))
+  upperAssembly.add(new T.Mesh(stemGeo, brassSolidMat), new T.Mesh(wheelGeo, brassSolidMat))
 
   // 3. Tim bấc & Ngọn lửa 2 lớp (ngoài vàng cam ấm, trong trắng vàng rực)
   const wickGeo = kit.geo('vn-lamp-wick', () => {
@@ -213,11 +243,11 @@ export function createVietnameseOilLamp(
   const wickMat = kit.memo('vn-lamp-wick-mat', () =>
     new T.MeshStandardMaterial({ color: '#241c16', emissive: '#a83c0c', emissiveIntensity: 0.6, roughness: 0.95 }),
   )
-  body.add(new T.Mesh(wickGeo, wickMat))
+  upperAssembly.add(new T.Mesh(wickGeo, wickMat))
 
   const flame = new T.Group()
   flame.position.set(0, 0.119, 0)
-  body.add(flame)
+  upperAssembly.add(flame)
 
   const outerFlameGeo = kit.geo('vn-lamp-flame-outer', () => {
     const pts = [
@@ -296,12 +326,12 @@ export function createVietnameseOilLamp(
   )
   const chimney = new T.Mesh(chimneyGeo, chimneyMat)
   chimney.renderOrder = 2
-  body.add(chimney)
+  upperAssembly.add(chimney)
 
   let light: T.PointLight | null = null
   if (intensity > 0) {
     light = new T.PointLight(lightColor, intensity, distance, decay)
-    const offset = opts.lightOffset ?? [0, 0.16 * scale, 0]
+    const offset = opts.lightOffset ?? [0, (0.16 + stemOffset) * scale, 0]
     light.position.set(...offset)
     light.userData.base = intensity
     group.add(light)
