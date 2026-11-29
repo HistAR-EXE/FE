@@ -27,7 +27,7 @@ export type Clothing={
  canteen?:boolean
 }
 export type RigOptions={body:'male'|'female';height:number;skin:string;hair:'Hair_SimpleParted'|'Hair_Buns';brows?:boolean;hairColor:string;clothing:Clothing;crouch?:boolean;idle?:string;sample?:boolean}
-export type RigActor={g:T.Group;contact:T.Mesh;legs:T.Object3D[];left:T.Object3D;right:T.Object3D;reach:(target:T.Vector3|null)=>void;grip:(left:T.Vector3|null,right:T.Vector3|null)=>void;salute?:(on:boolean)=>void;tick:(dt:number,reduced:boolean)=>void;setCrouch:(on:boolean)=>void;setTalking:(on:boolean)=>void;setIdle:(clip:string)=>void;dispose:()=>void}
+export type RigActor={g:T.Group;contact:T.Mesh;legs:T.Object3D[];left:T.Object3D;right:T.Object3D;reach:(target:T.Vector3|null)=>void;grip:(left:T.Vector3|null,right:T.Vector3|null)=>void;salute?:(on:boolean)=>void;tick:(dt:number,reduced:boolean)=>void;setCrouch:(on:boolean)=>void;setHatchPose:(on:boolean)=>void;setTalking:(on:boolean)=>void;setIdle:(clip:string)=>void;dispose:()=>void}
 
 const live=new Set<RigActor>()
 const motionClocks=new WeakMap<RigActor,ReturnType<typeof createRigMotionClock>>()
@@ -265,7 +265,7 @@ export function createRigActor(parent:T.Object3D,kit:Kit,o:RigOptions):RigActor{
  const aim=(bone:T.Object3D,child:T.Object3D,to:T.Vector3,w:number)=>{bone.getWorldPosition(vA);child.getWorldPosition(vB);vC.subVectors(vB,vA).normalize();vD.subVectors(to,vA).normalize();q.setFromUnitVectors(vC,vD);bone.getWorldQuaternion(qw);qw.premultiply(q);bone.parent!.getWorldQuaternion(qp);qp.invert().multiply(qw);bone.quaternion.slerp(qp,w);bone.updateMatrixWorld(true)}
  const ik=(w:number)=>{const pair=!!(gripL&&gripR);if((!reachTarget&&!pair)||w<=0)return;g.updateMatrixWorld(true)
   for(const a of arms){const target=pair?(a.side>0?gripL!:gripR!):reachTarget!;const S=a.upper.getWorldPosition(new T.Vector3()),E0=a.lower.getWorldPosition(new T.Vector3()),H0=a.hand.getWorldPosition(new T.Vector3()),l1=S.distanceTo(E0),l2=E0.distanceTo(H0)
-   const handOrientation=a.hand.getWorldQuaternion(new T.Quaternion())
+   const handOrientation=(g.userData.workPalmRotation?.[a.side>0?'l':'r'] as T.Quaternion|undefined)?.clone()??a.hand.getWorldQuaternion(new T.Quaternion())
    const palmOffset=o.sample?new T.Vector3(0,.052*o.height/h,0).applyQuaternion(handOrientation):new T.Vector3()
    const side=new T.Vector3(pair?0:a.side*.06,0,0).applyQuaternion(g.quaternion),palmGoal=target.clone().add(side),P=palmGoal.clone().sub(palmOffset),d=T.MathUtils.clamp(S.distanceTo(P),Math.abs(l1-l2)+.001,(l1+l2)*.999),dir=P.clone().sub(S).normalize()
    const cosA=(l1*l1+d*d-l2*l2)/(2*l1*d),ang=Math.acos(T.MathUtils.clamp(cosA,-1,1)),pole=(pair?new T.Vector3(a.side*.9,-.7,-.25):new T.Vector3(a.side*.4,-1,-.3)).applyQuaternion(g.quaternion)
@@ -288,22 +288,28 @@ export function createRigActor(parent:T.Object3D,kit:Kit,o:RigOptions):RigActor{
     }
    }
   }}
+ let hatchPose=false
  const actor:RigActor={g,contact,legs,left,right,
   reach:t=>{reachTarget=t?t.clone():null},
   grip:(l,r)=>{gripL=l?l.clone():null;gripR=r?r.clone():null},
   salute:on=>{saluting=on},
-  setCrouch:on=>{crouch=on},setTalking:on=>{talking=on},setIdle:c=>{idle=c},
+  setHatchPose:on=>{hatchPose=on},setCrouch:on=>{crouch=on},setTalking:on=>{talking=on},setIdle:c=>{idle=c},
   tick:(dt,reduced)=>{
    const moved=last.distanceTo(g.position);last.copy(g.position);speed=dt>0?T.MathUtils.lerp(speed,moved/dt,.3):speed
    if(speed>.25)moveHold=.2;else moveHold=Math.max(0,moveHold-dt)
-   const walking=typeof g.userData.walkingIntent==='boolean'?g.userData.walkingIntent:moveHold>0,raised=left.rotation.x<-.5||right.rotation.x<-.5
-   play(walking?(crouch?'Crouch_Fwd_Loop':'Walk_Loop'):crouch?'Crouch_Idle_Loop':talking?'Idle_Talking_Loop':idle,reduced?0:.25)
+   const walking=!hatchPose&&(typeof g.userData.walkingIntent==='boolean'?g.userData.walkingIntent:moveHold>0),raised=left.rotation.x<-.5||right.rotation.x<-.5
+   play(hatchPose?'Crouch_Idle_Loop':walking?(crouch?'Crouch_Fwd_Loop':'Walk_Loop'):crouch?'Crouch_Idle_Loop':talking?'Idle_Talking_Loop':idle,reduced?0:.25)
    const a=actions.get(current);if(a)a.timeScale=walking&&!crouch?T.MathUtils.clamp(speed/1.4,g.userData.walkingIntent===true?.05:.6,1.6):1
    build.reset();mixer.update(reduced&&!walking?0:dt);build.apply();model.updateMatrixWorld(true)
    // Once both feet are planted, IK already preserves their grounded positions.
    // Avoid re-skinning every sandal vertex each frame until motion invalidates the anchors.
    const keepGrounded=feetLocked&&footReference&&!walking&&footAnimation===current&&Math.abs(Math.atan2(Math.sin(g.rotation.y-footYaw),Math.cos(g.rotation.y-footYaw)))<=.01
-   if(o.sample&&!keepGrounded){
+   const seatHeight=g.userData.seatHeight
+   if(typeof seatHeight==='number'&&legBones[0].hip){
+    const hip=legBones[0].hip.getWorldPosition(vA)
+    model.position.y+=seatHeight-hip.y
+    model.updateMatrixWorld(true)
+   }else if(o.sample&&!keepGrounded){
     const soles=model.getObjectByName('authored-sandals') as T.SkinnedMesh
     if(soles){let low=Infinity;const p=soles.geometry.attributes.position,v=new T.Vector3()
      for(let i=0;i<p.count;i++){soles.getVertexPosition(i,v).applyMatrix4(soles.matrixWorld);low=Math.min(low,v.y)}
@@ -325,7 +331,7 @@ export function createRigActor(parent:T.Object3D,kit:Kit,o:RigOptions):RigActor{
     const E=elbowPoint(S,dir,pole,l1,ang);aim(rightArm.upper,rightArm.lower,E,saluteW);aim(rightArm.lower,rightArm.hand,S.clone().add(dir.multiplyScalar(d)),saluteW)
    }
    const activeContact=!!(reachTarget||(gripL&&gripR))&&!walking
-   if(o.sample){
+   if(o.sample&&seatHeight===undefined){
     const positions=footBones.map(b=>b?.getWorldPosition(new T.Vector3())??new T.Vector3())
     const turning=Math.abs(Math.atan2(Math.sin(g.rotation.y-footYaw),Math.cos(g.rotation.y-footYaw)))>.01
     if(walking||turning||footAnimation!==current){footReference=null;plantedOrientations=[];footSettled=0}

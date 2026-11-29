@@ -1,3 +1,4 @@
+import { roomName } from './worldJourneyGuide'
 import {useEffect,useLayoutEffect,useRef} from 'react'
 import * as THREE from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -12,7 +13,7 @@ import {clampTunnelCamera} from './tunnelCamera'
 import {isLivingZone} from './livingSpaces'
 import {roomActionFrame,conversationFrame,showRoomActor,kitchenFieldOfView,meetingFieldOfView} from './roomPresentation'
 import {disposeWorldScene} from './disposeWorldScene'
-import {passages,passagePoints,passageArrival,passageSample,type V3} from './undergroundContinuity'
+import {isInterlevelHatch,passages,passagePoints,passageArrival,passageSample,type V3} from './undergroundContinuity'
 import {warmWorldShaders} from './warmWorldShaders'
 import {kitchenPixelRatio} from './kitchenQuality'
 import type {AtmospherePhase} from './worldAtmosphere'
@@ -21,8 +22,8 @@ import {createModelViewerCamera} from './modelViewerCamera'
 import {createChronoMascot,type ChronoCompanionInput} from './r2/chronoMascot'
 
 const gripOf=(a:unknown)=>(a as {grip?:(l:THREE.Vector3|null,r:THREE.Vector3|null)=>void}).grip
-type Props={chronoCue?:boolean;modelView?:ModelView;atmosphere?:AtmospherePhase;selectedTarget?:string;passageMotion?:{id:string;phase:string;token:number};onPassageComplete?:()=>void;completed?:string[];onImpact?:()=>void;onPartnerImpact?:()=>void;proof?:boolean;departing?:boolean;controlsActive?:boolean;view?:'walk'|'xray';onReady?:(zone:Shell['zone'])=>void;shell:Shell;rice:number;a04Phase?:A04Phase;working:boolean;airConfirmed:boolean;structureConfirmed:boolean;linkMode:boolean;path:string[];pairs:string[][];talk?:string|null;hatch?:string;firstPerson?:boolean;p2?:string;p2Era?:string|null;onBusy:(busy:boolean)=>void;onMove:(p:Point)=>void;onWalk?:(p:Point)=>void;onPick:(id:string)=>void;onFailure:()=>void}
-type Label={id:string;object:THREE.Object3D;element:HTMLSpanElement;actor?:boolean}
+type Props={chronoCue?:boolean;kitchenLidOpen?:boolean;guideTarget?:string;guideLabel?:string;modelView?:ModelView;atmosphere?:AtmospherePhase;selectedTarget?:string;passageMotion?:{id:string;phase:string;token:number};onPassageComplete?:()=>void;completed?:string[];onImpact?:()=>void;onPartnerImpact?:()=>void;proof?:boolean;departing?:boolean;controlsActive?:boolean;view?:'walk'|'xray';onReady?:(zone:Shell['zone'])=>void;shell:Shell;rice:number;a04Phase?:A04Phase;working:boolean;airConfirmed:boolean;structureConfirmed:boolean;linkMode:boolean;path:string[];pairs:string[][];talk?:string|null;hatch?:string;firstPerson?:boolean;p2?:string;p2Era?:string|null;onBusy:(busy:boolean)=>void;onMove:(p:Point)=>void;onWalk?:(p:Point)=>void;onPick:(id:string)=>void;onFailure:()=>void}
+type Label={id:string;object:THREE.Object3D;element:HTMLElement;actor?:boolean;text:string}
 export default function WorldScene(props:Props){
  const host=useRef<HTMLDivElement>(null),live=useRef(props)
  const walkCamera=useRef<{zone:string;position:THREE.Vector3;target:THREE.Vector3;firstPerson:boolean}|null>(null)
@@ -127,9 +128,14 @@ export default function WorldScene(props:Props){
   const doors=R&&zone.startsWith('L')&&!xray?R.buildPassages(scene,kit,zone):{}
   const pickables:THREE.Object3D[]=[]
   const label=(object:THREE.Object3D,id:string,text:string,actor=false)=>{
-   const el=document.createElement('span');el.className=actor?'lw-scene-label lw-actor-label':'lw-scene-label';el.textContent=text;el.setAttribute('aria-hidden','true')
+   const el=document.createElement(actor?'span':'button');el.className=actor?'lw-scene-label lw-actor-label':'lw-scene-label';el.textContent=text;if(actor)el.setAttribute('aria-hidden','true')
+   if(el instanceof HTMLButtonElement){
+    el.type='button'
+    el.tabIndex=-1
+    el.addEventListener('click',()=>{if(live.current.controlsActive||live.current.linkMode)live.current.onPick(id)})
+   }
    if(actor)el.dataset.sceneActor=id;else{el.dataset.sceneTarget=id;if(object.userData.passage)el.dataset.affordance='door';object.userData.target=id;pickables.push(object)}
-   element.append(el);labels.push({id,object,element:el,actor})
+   element.append(el);labels.push({id,object,element:el,actor,text})
   }
   const floor=(s2?.floor??env!.floor) as THREE.Object3D;floor.userData.floor=true;pickables.push(floor)
   const avatar=s2?.avatar??(R?R.createRigActor(scene,kit,{body:'male',height:1.68,skin:'#d0a283',hair:'Hair_SimpleParted',brows:true,hairColor:'#1a1410',clothing:{top:'#5d6650',bottom:'#8a7d63',style:'modern'},crouch:zone.startsWith('L'),sample:zone==='L1-C'||zone==='S4'}):createWorldActor(scene,kit,'#b4945c'))
@@ -153,11 +159,11 @@ export default function WorldScene(props:Props){
   }
   if(isLivingZone(zone)&&env){for(const target of zones[zone].targets)if(env.targets[target.id])label(env.targets[target.id],target.id,target.label)}
   if(env&&(zone==='L2-D'||zone==='L3-D'||zone==='S3'||zone==='S4'||zone==='S5'))for(const target of zones[zone].targets)if(env.targets[target.id])label(env.targets[target.id],target.id,target.label)
-  if(zone==='L1-B'&&env){for(const [id,text] of [['AIR_SURFACE_OPENING','Lỗ mở'],['AIR_PASSAGE','Đoạn dẫn'],['AIR_INTERIOR','Không gian trong'],['LINK_AIR_LIFE','Liên hệ đời sống']] as const)label(env.targets[id],id,text)}
-  else if(zone.startsWith('L')&&env){const t=env.targets;['Lớp trên','Lớp giữa','Lớp dưới'].forEach((text,i)=>{if(t[`STRUCT_LAYER_${i+1}`])label(t[`STRUCT_LAYER_${i+1}`],`STRUCT_LAYER_${i+1}`,text)});if(t.STRUCT_LINK_12)label(t.STRUCT_LINK_12,'STRUCT_LINK_12','Chuyển 1–2');if(t.STRUCT_LINK_23)label(t.STRUCT_LINK_23,'STRUCT_LINK_23','Chuyển 2–3');if(t.L2D_NICHE)label(t.L2D_NICHE,'L2D_NICHE','Góc diễn giải L2-D')}
+  if(zone==='L1-B'&&env){for(const [id,text] of [['AIR_SURFACE_OPENING','Ống tre thông hơi'],['AIR_PASSAGE','Đoạn dẫn'],['AIR_INTERIOR','Không gian trong'],['LINK_AIR_LIFE','Liên hệ đời sống']] as const)label(env.targets[id],id,text)}
+  else if(zone.startsWith('L')&&env){const t=env.targets;['Ụ chiến đấu · tầng 1','Hầm cất giấu lương thực · tầng 2','Đoạn ngăn nước · tầng 3'].forEach((text,i)=>{if(t[`STRUCT_LAYER_${i+1}`])label(t[`STRUCT_LAYER_${i+1}`],`STRUCT_LAYER_${i+1}`,text)});if(t.STRUCT_LINK_12)label(t.STRUCT_LINK_12,'STRUCT_LINK_12','Quan sát điểm nối hai tầng');if(t.STRUCT_LINK_23)label(t.STRUCT_LINK_23,'STRUCT_LINK_23','Chuyển 2–3')}
   // In-world wayfinding by route type (thematic / temporal / knowledge); never presented as a surveyed tunnel.
   const markers:{group:THREE.Group;update:(t:number,reduced:boolean)=>void}[]=[]
-  if(props.proof)for(const r of routesFrom(zone)){if(r.target==='MACHINE'||r.id==='FOREST_ENTRANCE'||r.type==='KNOWLEDGE_LINK')continue;if(doors[r.target]){label(doors[r.target],r.target,r.label);continue;} /* Q1: the concealed hatch itself is the way down — no route proxy/label over it */const m={group:new THREE.Group(),update:(_t:number,_reduced:boolean)=>{}};const proxy=new THREE.Mesh(kit.geo('route-proxy',()=>new THREE.BoxGeometry(.55,.5,.55)),kit.memo('route-proxy-material',()=>new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})));proxy.position.y=.25;m.group.add(proxy);m.group.position.set(r.at[0],env?env.heightAt(r.at[0],r.at[1]):0,r.at[1]);m.group.rotation.y=Math.atan2(-r.at[0],-r.at[1])*.35;if(env&&r.at[1]>0)m.group.scale.setScalar(.72);if(R&&zone.startsWith('L'))m.group.scale.setScalar(.5);scene.add(m.group);markers.push(m);label(m.group,r.target,r.label)}
+  if(props.proof)for(const r of routesFrom(zone)){if(r.target==='MACHINE'||r.id==='FOREST_ENTRANCE'||r.type==='KNOWLEDGE_LINK')continue;if(doors[r.target]){label(doors[r.target],r.target,roomName(r.to));continue;} /* Q1: the concealed hatch itself is the way down — no route proxy/label over it */const m={group:new THREE.Group(),update:(_t:number,_reduced:boolean)=>{}};const proxy=new THREE.Mesh(kit.geo('route-proxy',()=>new THREE.BoxGeometry(.55,.5,.55)),kit.memo('route-proxy-material',()=>new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})));proxy.position.y=.25;m.group.add(proxy);m.group.position.set(r.at[0],env?env.heightAt(r.at[0],r.at[1]):0,r.at[1]);m.group.rotation.y=Math.atan2(-r.at[0],-r.at[1])*.35;if(env&&r.at[1]>0)m.group.scale.setScalar(.72);if(R&&zone.startsWith('L'))m.group.scale.setScalar(.5);scene.add(m.group);markers.push(m);label(m.group,r.target,r.label)}
   label(avatar.g,'AVATAR','Bạn',true)
   if(s2){const geometries=new Set<THREE.BufferGeometry>();let instanceBytes=0;scene.traverse(o=>{if(o instanceof THREE.Mesh)geometries.add(o.geometry);if(o instanceof THREE.InstancedMesh)instanceBytes+=o.instanceMatrix.array.byteLength+(o.instanceColor?.array.byteLength??0)});let bufferBytes=instanceBytes;for(const g of geometries){for(const a of Object.values(g.attributes))bufferBytes+=a.array.byteLength;if(g.index)bufferBytes+=g.index.array.byteLength}renderer.domElement.dataset.s2Assets=JSON.stringify({uniqueGeometryCount:geometries.size,geometryAndInstanceBufferBytes:bufferBytes,groundTextureRGBABytes:256*256*4,shadowMapPixels:1024*1024,external3DFileBytes:0,note:'Generated CPU buffer bytes; texture RGBA estimate; GPU allocation/driver overhead not measured'})}
   // G3 Phase 2: third-person follow camera on walkable surface zones (S0/S2) of the default journey.
@@ -189,7 +195,19 @@ export default function WorldScene(props:Props){
   const lineGeo=kit.track(new THREE.BufferGeometry()),linePositions=new Float32Array(36);lineGeo.setAttribute('position',new THREE.BufferAttribute(linePositions,3));lineGeo.setDrawRange(0,0)
   const lineMaterial=kit.track(new THREE.LineBasicMaterial({color:'#f3e6a8',depthTest:false})),line=new THREE.LineSegments(lineGeo,lineMaterial);line.renderOrder=3;scene.add(line);let lastPath:string[]|null=null,lastPairs:string[][]|null=null
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down:Point=[0,0]
-  const hitAt=(e:PointerEvent)=>{const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(pointer,camera);for(const object of pickables)if(object.userData.interactionBone)object.traverse(child=>{if(child instanceof THREE.SkinnedMesh)child.computeBoundingSphere()});const sh=live.current.shell,kitchen=zone==='L1-C'&&!!sh.intent?.startsWith('Q4_')&&!sh.path.length&&Math.hypot(sh.position[0],sh.position[1]+1.5)<.2;const candidates=pickables.filter(o=>kitchen?!['A02_PREPARE','A02_SMOKE','NPC_COOK'].includes(o.userData.target):!String(o.userData.target??'').startsWith('Q4_'));return ray.intersectObjects(candidates,true)[0]}
+  const kitchenLid=zone==='L1-C'?env?.targets.Q4_CHANNEL:undefined
+  const hitAt=(e:PointerEvent)=>{
+   const rect=renderer.domElement.getBoundingClientRect()
+   pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1)
+   ray.setFromCamera(pointer,camera)
+   const lidHit=kitchenLid?ray.intersectObject(kitchenLid,true)[0]:undefined
+   if(lidHit)return lidHit
+   for(const object of pickables)if(object.userData.interactionBone)object.traverse(child=>{if(child instanceof THREE.SkinnedMesh)child.computeBoundingSphere()})
+   const sh=live.current.shell
+   const kitchen=zone==='L1-C'&&!!sh.intent?.startsWith('Q4_')&&!sh.path.length&&Math.hypot(sh.position[0],sh.position[1]+1.5)<.2
+   const candidates=pickables.filter(o=>kitchen?!['A02_PREPARE','A02_SMOKE','NPC_COOK'].includes(o.userData.target):!String(o.userData.target??'').startsWith('Q4_'))
+   return ray.intersectObjects(candidates,true)[0]
+  }
   const targetOf=(object:THREE.Object3D)=>{let at:THREE.Object3D|null=object;while(at&&!at.userData.target)at=at.parent;return at?.userData.target as string|undefined}
   const pointerDown=(e:PointerEvent)=>{down=[e.clientX,e.clientY]}
   const pointerMove=(e:PointerEvent)=>{if(live.current.modelView){renderer.domElement.style.cursor='grab';return}if(e.buttons&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>7)roomOrbitIntent=live.current.shell.intent;const hit=hitAt(e);renderer.domElement.style.cursor=hit&&targetOf(hit.object)?'pointer':'grab'}
@@ -224,7 +242,7 @@ export default function WorldScene(props:Props){
     if(npc&&npc===rigNpc&&R){R.updateStationGuardian(rigNpc,s.position,p.talk??null,dt)}
     else if(npc){const talking=p.talk==='KHA'||p.talk==='MACHINE';npcFacing.set(s.position[0],0,s.position[1]);const want=talking?Math.atan2(npcFacing.x-npc.g.position.x,npcFacing.z-npc.g.position.z):.5;npc.g.rotation.y+=(want-npc.g.rotation.y)*Math.min(1,dt*4);npc.g.position.y=reduced?0:Math.sin(t*1.6)*.008
      npc.reach(p.talk==='MACHINE'||(talking&&!reduced&&Math.sin(t*1.2)>.3)?new THREE.Vector3(0,1.4,-1.05):null)}
-    env?.update(t,dt,{reduced,working:p.working||!!p.departing,active:p.departing?'MACHINE':p.talk??null,hatch:p.hatch,p2:p.p2,p2Era:p.p2Era,completed:p.completed,selectedTarget:p.selectedTarget,hidden:document.hidden,player:p.passageMotion?null:s.position,atmosphere:p.atmosphere,modelView:p.modelView})
+    env?.update(t,dt,{reduced,kitchenLidOpen:p.kitchenLidOpen,working:p.working||!!p.departing,active:p.departing?'MACHINE':p.talk??null,hatch:p.hatch,p2:p.p2,p2Era:p.p2Era,completed:p.completed,selectedTarget:p.selectedTarget,hidden:document.hidden,player:p.passageMotion?null:s.position,heading:s.heading,atmosphere:p.atmosphere,modelView:p.modelView})
     // Q1 hatch: kneel and sweep, lift the lid with both hands, then crawl down into the shaft (S1 only, rigged Avatar).
     if(zone==='S1'&&R){const rig=avatar as unknown as {setIdle?:(c:string)=>void;setCrouch?:(b:boolean)=>void;reach:(v:THREE.Vector3|null)=>void},h=p.hatch??'HIDDEN',busy=h==='SWEEPING'||h==='OPENING'
      const atHatch=['SWEEPING','REVEALED','OPENING','OPEN','DESCENDING'].includes(h)&&Math.hypot(hatchAt.x-s.position[0],hatchAt.z-s.position[1])<1.6
@@ -260,6 +278,13 @@ export default function WorldScene(props:Props){
    const contactAt=!p.passageMotion&&(isLivingZone(zone)||zone==='S5')?(env as {hands?:()=>THREE.Vector3|null}|null)?.hands?.()??null:null;contactNow=contactAt
    if(R&&isLivingZone(zone)&&'setCrouch' in avatar&&typeof avatar.setCrouch==='function')avatar.setCrouch(s.position[1]>=1.4||!!contactAt&&contactAt.y<.8)
    if((isLivingZone(zone)||zone==='S5')&&!p.passageMotion){avatar.reach(contactAt);if(contactAt){const dx=contactAt.x-s.position[0],dz=contactAt.z-s.position[1];if(Math.hypot(dx,dz)>.15)avatar.g.rotation.y=Math.atan2(dx,dz)}}
+   if(zone==='L3-B'&&!p.passageMotion){
+    const hold=gripOf(avatar)
+    if(contactAt&&contactAt.y>.80&&p.completed?.includes('A15_CLOTH')&&!p.completed.includes('A15_CARE')){
+     const across=new THREE.Vector3(Math.cos(s.heading)*.18,0,-Math.sin(s.heading)*.18)
+     hold?.(contactAt.clone().add(across),contactAt.clone().sub(across))
+    }else hold?.(null,null)
+   }
    if(tunnelWalk){const fp=!!p.firstPerson;if(fp!==fpLast){fpLast=fp;focusedIntent=null;controls.minDistance=.05;controls.maxDistance=fp?.06:2.2;if(fp){const fw=new THREE.Vector3(Math.sin(s.heading),0,Math.cos(s.heading));controls.target.set(s.position[0]+fw.x*.06,eyeHeight,s.position[1]+fw.z*.06);camera.position.set(s.position[0],eyeHeight,s.position[1])}else{const back=s.heading+Math.PI;controls.target.set(s.position[0],aimHeight,s.position[1]);camera.position.set(s.position[0]+Math.sin(back)*2,.98,s.position[1]+Math.cos(back)*2)}}}
     // keep the camera rig on the Avatar (preserves the player's chosen orbit angle and zoom)
     const fpOn=tunnelWalk&&!!p.firstPerson,desired=new THREE.Vector3(s.position[0],fpOn?eyeHeight:tunnelWalk?aimHeight:1.15,s.position[1]);if(tunnelWalk&&!fpOn){shoulder.copy(controls.target).sub(camera.position);shoulder.y=0;if(shoulder.lengthSq()>1e-4){shoulder.normalize();desired.x+=-shoulder.z*.26;desired.z+=shoulder.x*.26}}/* R2 CAMERA-TP: aim low (0.62 m) and 0.26 m to the side from a camera at ~1 m, so the crouching Avatar sits low at the frame edge and the passage stays visible. (A look-ahead aim was tried and rejected: at bends the aim point falls into the wall and the clamp collapses the camera.) *//* over-the-shoulder in narrow passages so the Avatar never blocks the view */const delta=desired.clone().sub(controls.target);controls.target.add(delta);camera.position.add(delta)
@@ -300,13 +325,36 @@ export default function WorldScene(props:Props){
     if(tunnelWalk&&camera.position.distanceTo(controls.target)>.02)lastTunnelOffset.copy(camera.position).sub(controls.target).normalize()
    }
    const travel=p.passageMotion;let motionVisible=false
+   const rigAvatar=avatar as {setHatchPose?:(active:boolean)=>void}
+   rigAvatar.setHatchPose?.(false)
    if(travel&&(travel.phase==='DEPARTING'||travel.phase==='ARRIVING')){
     const key=travel.token+':'+travel.phase;if(key!==passageKey){passageKey=key;passageStart=t;passageReported=false}
     const k=Math.min(1,(t-passageStart)/(reduced?1.2:3.2)),arriving=travel.phase==='ARRIVING'
+    const surfaceHatch=travel.id==='FOREST_ENTRANCE'||travel.id==='ENTRANCE_SURFACE'
     let points=arriving?passageArrival(travel.id).points:passagePoints(passages[travel.id])
+    const levelHatch=isInterlevelHatch(travel.id)
+    const localPassage=passages[arriving?passages[travel.id].reverse:travel.id]
+    if(levelHatch){
+     const [start,mouth]=passagePoints(localPassage)
+     const through:V3[]=[start,mouth,[mouth[0],localPassage.rise,mouth[2]]]
+     points=arriving?[...through.reverse(),...points.slice(3)]:through
+    }
+    const undergroundHatch=surfaceHatch&&zone==='L1-A'
+    if(undergroundHatch){
+     const throughHatch:V3[]=[[0,0,3],[0,0,3.62],[0,1.3,3.62]]
+     points=arriving?[...throughHatch.reverse(),[0,0,2]]:throughHatch
+    }
     if(zone==='S1'&&arriving)points=[[2.5,-1.3,-2.5],[2.5,-.8,-2.5],[2.5,-.05,-2.5],[2,0,-1.5]] as V3[]
+    const squeezing=(surfaceHatch||levelHatch)&&(zone==='S1'&&!arriving||(arriving?k<.73:k>.25))
+    rigAvatar.setHatchPose?.(squeezing)
+    if(zone==='S1'&&!arriving&&surfaceHatch){
+     const approach=THREE.MathUtils.smoothstep(k,0,.32)
+     const lower=THREE.MathUtils.smoothstep(k,.32,.85)
+     avatar.g.position.set(THREE.MathUtils.lerp(s.position[0],2.5,approach),-1.5*lower,THREE.MathUtils.lerp(s.position[1],-2.5,approach))
+     rigAvatar.setHatchPose?.(true)
+    }
     if(!(zone==='S1'&&!arriving)){
-     const sample=passageSample(points,k),pos=new THREE.Vector3(...sample.point);avatar.g.position.copy(pos);avatar.g.rotation.y=sample.heading
+     const sample=passageSample(points,k),pos=new THREE.Vector3(...sample.point);avatar.g.position.copy(pos);avatar.g.rotation.y=levelHatch?Math.atan2(localPassage.out[0],localPassage.out[1])+(arriving?Math.PI:0):undergroundHatch?(arriving?Math.PI:0):sample.heading
      if('setCrouch' in avatar&&typeof avatar.setCrouch==='function')avatar.setCrouch(!(zone==='S1'&&k>.72))
      const forward=new THREE.Vector3(Math.sin(sample.heading),0,Math.cos(sample.heading)),eye=pos.clone().add(new THREE.Vector3(0,.7,0)).addScaledVector(forward,.3),blend=arriving&&p.firstPerson?THREE.MathUtils.smoothstep(k,.8,1):0
      controls.target.copy(eye);const desired=pos.clone().addScaledVector(forward,-(1.2*(1-blend)+.055*blend)).add(new THREE.Vector3(0,.98,0)).addScaledVector(new THREE.Vector3(forward.z,0,-forward.x),.18*(1-blend))
@@ -325,13 +373,17 @@ export default function WorldScene(props:Props){
      // r16 PO: the old single reach target pulled both hands together above the head (crossed wrists). Ladder/shaft
      // sections now grip the two side rails separately, alternating hand over hand; crawl sections keep the clip's own arms.
      const motion=passages[travel.id].motion,leftV=new THREE.Vector3(forward.z,0,-forward.x)
-     if(motion==='crawl'){avatar.reach(null);gripOf(avatar)?.(null,null)}
+     if(undergroundHatch&&squeezing&&gripOf(avatar)){
+      avatar.reach(null)
+      gripOf(avatar)?.(new THREE.Vector3(-.19,1.48,3.4),new THREE.Vector3(.19,1.48,3.4))
+      gripping=true
+     }else if(motion==='crawl'||surfaceHatch||levelHatch){avatar.reach(null);gripOf(avatar)?.(null,null)}
      else if(gripOf(avatar)&&(arriving?k<.8:k>.22)){const cyc=k*Math.PI*6,base=motion==='up'?.8:.6,hand=(side:number,phase:number)=>pos.clone().addScaledVector(forward,.32).addScaledVector(leftV,side*.19).add(new THREE.Vector3(0,base+(reduced?0:.07*Math.sin(cyc+phase)),0));avatar.reach(null);gripOf(avatar)!(hand(1,0),hand(-1,Math.PI));gripping=true}
      else if(gripOf(avatar)){avatar.reach(null);gripOf(avatar)!(null,null)}
      else avatar.reach(pos.clone().addScaledVector(forward,.25).add(new THREE.Vector3(0,1.05,0)))
     }
     motionVisible=!(arriving&&p.firstPerson&&k>.98)&&(zone==='S1'||camera.position.distanceTo(avatar.g.position.clone().add(new THREE.Vector3(0,.7,0)))>.65);avatar.g.visible=motionVisible;avatar.contact.visible=false
-    renderer.domElement.dataset.passageMotion=JSON.stringify({visible:motionVisible,id:travel.id,phase:travel.phase,progress:+k.toFixed(3),position:avatar.g.position.toArray(),heading:avatar.g.rotation.y,rig:'Crouch_Fwd_Loop + per-hand rail grip IK',truth:'THEMATIC_SCENE'})
+    renderer.domElement.dataset.passageMotion=JSON.stringify({visible:motionVisible,id:travel.id,phase:travel.phase,progress:+k.toFixed(3),position:avatar.g.position.toArray(),heading:avatar.g.rotation.y,rig:surfaceHatch||levelHatch?(squeezing?'Crouch_Idle_Loop':'Crouch_Fwd_Loop'):'Crouch_Fwd_Loop + per-hand rail grip IK',truth:'THEMATIC_SCENE'})
     if(k===1&&!passageReported){passageReported=true;requestAnimationFrame(()=>live.current.onPassageComplete?.())}
    }else{passageKey='';delete renderer.domElement.dataset.passageMotion;if(gripping){gripOf(avatar)?.(null,null);gripping=false}}
    R?.tickRigActors(dt,reduced);R?.tickFlora(t,reduced)
@@ -345,7 +397,8 @@ export default function WorldScene(props:Props){
    const kitchenAction=zone==='L1-C'&&!s.path.length&&!!s.intent?.startsWith('A02_')&&s.intent!==roomOrbitIntent
    const selected=isLivingZone(zone)&&!s.path.length&&(p.talk===s.intent||s.intent==='NPC_COOK'||kitchenAction)&&s.intent!==roomOrbitIntent?env?.targets[s.intent??'']:null
    const selectedAt=selected?.userData.interactionBone instanceof THREE.Object3D?selected.userData.interactionBone.getWorldPosition(new THREE.Vector3()):selected?.userData.interactionAnchor instanceof THREE.Vector3?selected.localToWorld(selected.userData.interactionAnchor.clone()):null
-   const viewAt=contactNow??selectedAt
+   const carryingCareTray=zone==='L3-B'&&p.completed?.includes('A15_CLOTH')&&!p.completed.includes('A15_CARE')
+   const viewAt=carryingCareTray&&!p.talk?null:contactNow??selectedAt
    if(zone==='S5'&&!travel&&!s.path.length&&s.intent!==roomOrbitIntent){
     const station=env?.targets[s.intent??'']
     if(station){
@@ -400,11 +453,32 @@ export default function WorldScene(props:Props){
    const w=element.clientWidth,h=viewHeight
    const projectedLabels: {entry:Label;x:number;y:number;top:number;width:number;height:number}[]=[]
    for(const entry of labels){
+    const guided=entry.id===p.guideTarget&&!p.linkMode
+    const caption=entry.id==='Q4_CHANNEL'?(p.kitchenLidOpen?'Đóng nắp rãnh khói':'Mở nắp rãnh khói'):guided?p.guideLabel??entry.text:entry.text
+    if(entry.element.classList.contains('lw-scene-guide')!==guided)entry.element.classList.toggle('lw-scene-guide',guided)
     bounds.setFromObject(entry.object);bounds.getCenter(center);if(entry.object.userData.interactionAnchor instanceof THREE.Vector3)center.copy(entry.object.userData.interactionAnchor).applyMatrix4(entry.object.matrixWorld);if(entry.object.userData.interactionBone instanceof THREE.Object3D)entry.object.userData.interactionBone.getWorldPosition(center);projected.copy(center).project(camera)
     const visible=entry.object.visible&&entry.object.parent?.visible!==false&&projected.z>=-1&&projected.z<=1
+    const x=(projected.x*.5+.5)*w,y=(-projected.y*.5+.5)*h
+    const nearbyVent=entry.id==='AIR_SURFACE_OPENING'&&p.controlsActive&&!p.linkMode
+     &&Math.hypot(s.position[0]-center.x,s.position[1]-center.z)<1.6
+    entry.element.classList.toggle('lw-nearby-vent',nearbyVent)
+    const offscreen=(guided||nearbyVent)&&(!visible||x<16||x>w-16||y<16||y>h-16)
+    entry.element.classList.toggle('lw-scene-guide-offscreen',offscreen)
+    if(offscreen){
+     const right=projected.z>1?projected.x<0:projected.x>=0
+     const directionLabel=right?caption+' →':'← '+caption
+     if(entry.element.textContent!==directionLabel)entry.element.textContent=directionLabel
+     entry.element.hidden=false
+     entry.element.style.transform=right?'translateX(-100%)':'none'
+     entry.element.style.left=right?'calc(100% - 16px)':'16px'
+     entry.element.style.top=nearbyVent&&!guided?'59%':'48%'
+     continue
+    }
     entry.element.hidden=!visible;if(!visible)continue
-    const x=(projected.x*.5+.5)*w,y=(-projected.y*.5+.5)*h;entry.element.dataset.cx=String(x);entry.element.dataset.cy=String(y)
-    top.set(center.x,bounds.max.y,center.z).project(camera)
+    if(entry.element.textContent!==caption)entry.element.textContent=caption
+    entry.element.dataset.cx=String(x);entry.element.dataset.cy=String(y)
+    const labelTop=entry.id==='STRUCT_LAYER_2'?center.y:bounds.max.y
+    top.set(center.x,labelTop,center.z).project(camera)
     projectedLabels.push({entry,x,y,top:(-top.y*.5+.5)*h,width:entry.element.offsetWidth,height:entry.element.offsetHeight})
     if(entry.actor){top.set(center.x,bounds.max.y,center.z).project(camera);bottom.set(center.x,bounds.min.y,center.z).project(camera);entry.element.dataset.screenHeight=String(Math.abs(top.y-bottom.y)*h*.5)}
    }
@@ -412,11 +486,18 @@ export default function WorldScene(props:Props){
    // Captions remain non-interactive; actual mesh raycasts and HTML equivalents are unchanged.
    const occupied:{x:number;y:number;width:number;height:number}[]=[]
    const intersects=(a:{x:number;y:number;width:number;height:number},b:{x:number;y:number;width:number;height:number})=>a.x<b.x+b.width+5&&a.x+a.width+5>b.x&&a.y<b.y+b.height+5&&a.y+a.height+5>b.y
-   for(const item of projectedLabels.sort((a,b)=>Number(!!a.entry.actor)-Number(!!b.entry.actor))){
+   for(const item of projectedLabels.sort((a,b)=>Number(b.entry.id===p.guideTarget)-Number(a.entry.id===p.guideTarget)||Number(!!a.entry.actor)-Number(!!b.entry.actor))){
     const {entry,x,y,width,height}=item
     const candidates=[{x:x-width/2,y:item.top-height-12}]
+    if(entry.id==='REST_DIARY')candidates.unshift({x:x+56,y:y+8},{x:x-width-56,y:y+8})
     for(const gap of [28,56,84,112])for(const side of [-1,1])candidates.push({x:x-width/2+side*gap,y:item.top-height-12},{x:x-width/2+side*gap,y:y+gap},{x:x-width/2+side*gap,y:y-gap-height})
-    const at=candidates.find(c=>c.x>=8&&c.y>=8&&c.x+width<=w-8&&c.y+height<=h-8&&!occupied.some(r=>intersects({...c,width,height},r))&&!projectedLabels.some(other=>intersects({...c,width,height},{x:other.x-9,y:other.y-9,width:18,height:18})))
+    const free=candidates.find(c=>c.x>=8&&c.y>=8&&c.x+width<=w-8&&c.y+height<=h-8&&!occupied.some(r=>intersects({...c,width,height},r))&&!projectedLabels.some(other=>intersects({...c,width,height},{x:other.x-9,y:other.y-9,width:18,height:18})))
+    const keepVisible=!p.linkMode&&(entry.id===p.guideTarget||entry.id==='AIR_SURFACE_OPENING'&&p.controlsActive
+     &&Math.hypot(s.position[0]-entry.object.position.x,s.position[1]-entry.object.position.z)<1.6)
+    const at=free??(keepVisible?{
+     x:Math.max(8,Math.min(w-width-8,x-width/2)),
+     y:Math.max(8,Math.min(h-height-8,item.top-height-12)),
+    }:undefined)
     entry.element.hidden=!at
     if(at){entry.element.style.transform='none';entry.element.style.left=`${at.x}px`;entry.element.style.top=`${at.y}px`;occupied.push({...at,width,height})}
    }

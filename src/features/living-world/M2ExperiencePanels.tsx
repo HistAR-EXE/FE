@@ -117,7 +117,6 @@ export function ZoneNpcConversation({
 
   return (
     <div className="lw-conversation" data-npc={targetId}>
-      <p className="lw-conversation-scene">{profile.sceneIntro}</p>
       {activeTopic && (
         <section className="lw-conversation-reply" aria-label={`Lời ${profile.roleTitle}`}>
           <span className="lw-conversation-speaker">{profile.speakerLabel}</span>
@@ -127,7 +126,6 @@ export function ZoneNpcConversation({
           </p>
         </section>
       )}
-      <p className="lw-conversation-invite">Bạn muốn trao đổi điều gì? (Hoạt động A22 · Trò chuyện tự do)</p>
       <div className="lw-targets lw-conversation-choices" aria-label="Chủ đề trò chuyện">
         <button
           type="button"
@@ -631,11 +629,7 @@ export function ActivityChainsAtlasSection({
   return (
     <>
       <section className="lw-card" aria-label="Tuyến liên kết xuyên hoạt động C01 đến C08">
-        <p className="lw-eyebrow">CHƯƠNG 27 BASELINE · 8 TUYẾN LIÊN KẾT XUYÊN HOẠT ĐỘNG (C01–C08)</p>
-        <h2>Mạch liên kết giữa các hoạt động ({unlockedChains.length}/8 tuyến hoàn tất)</h2>
-        <p className="lw-small">
-          Các hoạt động trên mặt đất (S2, S3, S4) và dưới lòng đất (L1, L2, L3, S5) không đứng rời rạc mà nối với nhau thành 8 tuyến ý nghĩa.
-        </p>
+        <h2>Tuyến liên kết <small>{unlockedChains.length}/8 hoàn tất</small></h2>
         <ul>
           {CROSS_ACTIVITY_CHAINS_8.map(chain => {
             const prog = chain.progressCount(ctx)
@@ -659,8 +653,7 @@ export function ActivityChainsAtlasSection({
       </section>
 
       <section className="lw-card" aria-label="Danh mục 24 hoạt động A01 đến A24">
-        <p className="lw-eyebrow">CHƯƠNG 10.2 &amp; 25 BASELINE · 24 HOẠT ĐỘNG TRONG THẾ GIỚI (A01–A24)</p>
-        <h2>Tiến độ khám phá hoạt động ({completedActivities.length}/24 hoạt động)</h2>
+        <h2>Hoạt động <small>{completedActivities.length}/24 hoàn tất</small></h2>
         <div className="lw-targets">
           <button type="button" onClick={() => onGoToZone('S2')}>Tới Xóm nghề (S2 · A03/A04/A12)</button>
           <button type="button" onClick={() => onGoToZone('S3')}>Tới Đồng ruộng (S3 · A05/A06/A10)</button>
@@ -677,7 +670,7 @@ export function ActivityChainsAtlasSection({
                   {done ? '✓ ' : '○ '}
                   {act.code} · {act.title}
                 </b>{' '}
-                <span>{status === 'LOCKED' ? '· Chưa đủ tư liệu' : status === 'PARTIAL' ? '· Đang khám phá, chưa hoàn tất' : status === 'COMPLETE' ? '· Đã hoàn tất' : '· Sẵn sàng khám phá'}</span>{' '}
+                <span>{status === 'LOCKED' ? '· Chưa đủ tư liệu' : status === 'PARTIAL' ? (act.code === 'A24' ? '· Đã xem mô hình, video/360 chờ tư liệu' : '· Đang khám phá') : status === 'COMPLETE' ? '· Đã hoàn tất' : '· Sẵn sàng khám phá'}</span>{' '}
                 <span>({act.zone} · {act.truth})</span> — {act.summary}
               </li>
             )

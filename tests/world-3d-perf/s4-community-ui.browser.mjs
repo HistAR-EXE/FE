@@ -30,6 +30,9 @@ try{
  await page.screenshot({path:path.join(out,'01-s4-live.png'),animations:'allow'})
  const skip=page.getByRole('button',{name:'Bỏ qua nhịp cảnh',exact:true})
  if(await skip.isVisible().catch(()=>false))await skip.click()
+ // The laptop HUD opens accessibility controls from Menu.
+ await page.getByRole('button',{name:'Menu',exact:true}).click()
+ await page.getByRole('button',{name:'Trợ năng',exact:true}).click()
  const assist=page.getByRole('button',{name:'Điều khiển bàn phím / 2D',exact:true})
  await assist.click()
  for(const id of ['A07_WATCH','A07_CHORUS','A09_LISTEN','A09_FAREWELL','A11_BROWSE','A11_CONNECT','A23_CAMPAIGN','NPC_TROUPE','NPC_YOUTH']){

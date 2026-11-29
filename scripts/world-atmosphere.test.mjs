@@ -48,10 +48,10 @@ test('skip and natural completion remain settled through repeated updates', () =
   assert.deepEqual(initialAtmosphere(), { phase: 'CALM', elapsed: 0 })
 })
 
-test('only S1 and L1-C are eligible for atmosphere', () => {
+test('atmosphere covers the rest chamber and other authored scenes', () => {
   assert.ok(atmosphere, 'worldAtmosphere module must exist')
-  for (const zone of ['S1', 'L1-C']) assert.equal(atmosphere.atmosphereEligible(zone), true)
-  for (const zone of ['', 'S0', 'S2', 'L1-A', 'L1-B', 'L1-D', 'L2-C', 's1', ' S1']) assert.equal(atmosphere.atmosphereEligible(zone), false)
+  for (const zone of ['S1', 'L1-C', 'L2-C', 'S3', 'S4']) assert.equal(atmosphere.atmosphereEligible(zone), true)
+  for (const zone of ['', 'S0', 'S2', 'L1-A', 'L1-B', 'L1-D', 's1', ' S1']) assert.equal(atmosphere.atmosphereEligible(zone), false)
 })
 
 // A deterministic hook host: execute real hook effects and interval callbacks without a browser/GPU.
@@ -202,7 +202,7 @@ test('caption panel exposes a polite staged-fiction status and a working skip bu
   vm.runInNewContext(ts.transpileModule(readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText, context)
   const { AtmospherePanel } = context.module.exports
   for (const phase of ['CALM', 'SETTLED']) assert.equal(AtmospherePanel({ phase, zone: 'S1', onSkip() {} }), null)
-  for (const [phase, zone] of ['NOTICE', 'ALERT', 'RECOVERY'].flatMap(phase => ['S1', 'L1-C'].map(zone => [phase, zone]))) {
+  for (const [phase, zone] of ['NOTICE', 'ALERT', 'RECOVERY'].flatMap(phase => ['S1', 'L1-C', 'L2-C', 'S3', 'S4'].map(zone => [phase, zone]))) {
     let skipped = false
     const tree = AtmospherePanel({ phase, zone, onSkip: () => { skipped = true } })
     assert.equal(tree.props.role, 'region')
@@ -223,8 +223,10 @@ test('caption panel exposes a polite staged-fiction status and a working skip bu
     assert.doesNotMatch(text, /Ánh sáng/)
     if (phase === 'NOTICE') assert.match(text, /Một tín hiệu xa sắp xuất hiện trong cảnh dựng\. Âm thanh tăng nhẹ; bạn có thể bỏ qua\./)
     if (phase === 'ALERT') {
-      assert.match(text, /tiếng ù trầm từ xa/i)
+      assert.match(text, zone === 'L2-C' ? /Đầu bút dừng/ : /tiếng ù trầm từ xa/i)
       if (zone === 'L1-C') assert.match(text, /người nấu và người phụ việc tạm dừng để lắng nghe/i)
+      else if (zone === 'L2-C') assert.match(text, /ngừng kéo chỉ/)
+      else if (zone === 'S3' || zone === 'S4') assert.match(text, /tạm dừng tay/)
       else assert.match(text, /tự do khám phá/)
     }
     if (phase === 'RECOVERY') {

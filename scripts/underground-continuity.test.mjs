@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {passages,passagePoints,passageFloor,insidePassage} from '../src/features/living-world/undergroundContinuity.ts'
+import {isInterlevelHatch,passages,passagePoints,passageFloor,insidePassage} from '../src/features/living-world/undergroundContinuity.ts'
 test('representative passage pairs are reversible authored walking routes, never knowledge links',()=>{
  for(const p of Object.values(passages)){
   const reverse=passages[p.reverse];assert.ok(reverse,p.id);assert.equal(reverse.reverse,p.id);assert.equal(reverse.from,p.to);assert.equal(reverse.to,p.from)
   assert.equal(p.truth,'THEMATIC_SCENE');assert.ok(['crawl','down','up'].includes(p.motion))
-  const points=passagePoints(p);assert.ok(points.length>=4);assert.ok(points.some(v=>v[1]!==0)||p.motion==='crawl')
+  const points=passagePoints(p),hatch=isInterlevelHatch(p.id)||p.id==='ENTRANCE_SURFACE' // hatches are a short level approach; the climb is staged separately
+  assert.ok(points.length>=(hatch?3:4),p.id);assert.ok(hatch||points.some(v=>v[1]!==0)||p.motion==='crawl',p.id)
  }
 })
 test('passage floors and camera volume follow the bent ramp, with no imaginary flat floor over the descent',()=>{

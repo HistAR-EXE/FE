@@ -6,7 +6,7 @@ export function createLivingAudio(zone:Zone){
  const buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);let last=0
  for(let i=0;i<data.length;i++){last=(last+Math.random()*.04-.02)/1.02;data[i]=last*3}
  const bed=ctx.createBufferSource(),filter=ctx.createBiquadFilter();bed.buffer=buffer;bed.loop=true;filter.type='lowpass';filter.frequency.value=zone==='L3-C'?850:zone==='L1-C'?440:180;bed.connect(filter);filter.connect(master);bed.start();void ctx.resume()
- const distant=zone==='S1'||zone==='L1-C'?createDistantAtmosphereCue(ctx,master,buffer):null
+ const distant=zone==='S1'||zone==='L1-C'||zone==='L3-B'?createDistantAtmosphereCue(ctx,master,buffer):null
  // Object response uses filtered noise: water/cloth/leaf rustle rather than an electronic reward beep.
  const strike=()=>{const at=ctx.currentTime,s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=buffer;f.type='bandpass';f.frequency.value=zone==='L3-C'?1400:zone==='S1'?2200:zone==='L2-C'||zone==='L3-B'?700:450;f.Q.value=.6;g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(.75,at+.035);g.gain.exponentialRampToValueAtTime(.001,at+.5);s.connect(f);f.connect(g);g.connect(master);s.start(at);s.stop(at+.55)}
  const bird=()=>{if(zone!=='S1')return;const at=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(1700,at);o.frequency.exponentialRampToValueAtTime(2600,at+.12);g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(.1,at+.03);g.gain.exponentialRampToValueAtTime(.001,at+.22);o.connect(g);g.connect(master);o.start(at);o.stop(at+.25)}

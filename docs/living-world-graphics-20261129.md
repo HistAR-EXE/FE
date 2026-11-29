@@ -16,3 +16,7 @@ On 2026-11-29 the local candidate passed TypeScript, scoped living-world ESLint,
 The scene uses original authored/stylized character geometry with the existing CC0 animation rig and project assets. Layouts and composite people are reconstructions, not a surveyed historical site plan. The diorama is labeled as modern interpretation.
 
 Local browser screenshots and generated diagnostic payloads are intentionally excluded from Git to avoid committing approximately 122 MB of repeat captures. They remain on the author's machine and are backed up before synchronization. Source, runtime assets, repeatable tests and this handoff are versioned.
+
+## Validation after team integration
+
+Merged origin/master (3d46bdb) with both histories retained. Preserved the new journey guide, laptop HUD/Atlas, kitchen hatch, meeting and rest-room features alongside the authored surface scenes and Chrono. TypeScript, 93 focused unit/regression tests, the Vite/PWA build (107 precache entries) and all nine S4 live activity/NPC dialogs passed. The smoke test now opens Menu → Trợ năng before keyboard controls, matching the updated HUD. A read-only integration review found no important regressions in the five resolved files.

@@ -28,10 +28,13 @@ export const passages:Record<string,Passage>={
  SYNTHESIS_WATER:p('SYNTHESIS_WATER','WATER_SYNTHESIS','L3-D','L3-C',[0,3],[0,1]),
  WATER_CARE:p('WATER_CARE','CARE_WATER','L3-C','L3-B',[-1,3],[-1,0]),
 }
+export const isInterlevelHatch=(id:string)=>['KITCHEN_MIDDLE','MIDDLE_KITCHEN','LAYER_DEEP','LAYER_BACK'].includes(id)
 export type V3=[number,number,number]
 /** Level threshold, a turn, then a low ramp/handhold section ending behind the bend. */
 export function passagePoints(p:Passage):V3[]{
+ if(p.id==='ENTRANCE_SURFACE')return [[0,0,3],[0,0,3.35],[0,0,3.62]]
  const [x,z]=p.at,[dx,dz]=p.out,L=Math.hypot(dx,dz),u=dx/L,v=dz/L,side=['KITCHEN_AIR','REST_MIDDLE','CARE_DEEP','WATER_CARE','MEETING_REST'].includes(p.id)?-1:1
+ if(isInterlevelHatch(p.id))return [[x,0,z],[x+u*.65,0,z+v*.65],[x+u*1.02,0,z+v*1.02]]
  return [[x,0,z],[x+u*.65,0,z+v*.65],[x+u*1.15-v*.45*side,p.rise*.35,z+v*1.15+u*.45*side],[x+u*1.65-v*.45*side,p.rise,z+v*1.65+u*.45*side]]
 }
 export function passageSample(points:V3[],progress:number):{point:V3;heading:number}{
