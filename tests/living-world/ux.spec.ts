@@ -1,5 +1,5 @@
 import {prepareA04} from './a04.helpers'
-import {test,expect,type Page} from '@playwright/test'
+import {test,expect,type Page} from './player.fixture'
 import {planPath,zones,type Zone,type Point} from '../../src/features/living-world/worldModel'
 // A walk-view target behind several bends cannot be inspected from spawn by orbiting alone.
 // Drive the real WASD input along the authored grid; read-only pose telemetry never moves the Avatar.

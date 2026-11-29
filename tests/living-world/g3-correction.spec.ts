@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from './player.fixture'
 import {chooseEra} from './p2.helpers'
 // G3 QA P0 Q1 (PO): the concealed hatch is a physical in-world interaction — sweep the litter, lift the lid, crawl down —
 // replacing the former observation dialog + route panel. Same intent: the hatch must be found before going down.

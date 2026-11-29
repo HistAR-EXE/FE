@@ -20,7 +20,7 @@ import {
 type S2Actor={g:T.Object3D;left:T.Object3D;right:T.Object3D;legs:T.Object3D[];reach:(target:T.Vector3|null)=>void;contact:T.Object3D;grip?:(l:T.Vector3|null,r:T.Vector3|null)=>void;setIdle?:(clip:string)=>void;setCrouch?:(on:boolean)=>void;setTalking?:(on:boolean)=>void}
 /** G3 immersive build: the R2 village supplies the ground and rigged people; A04 gameplay below is unchanged. */
 export type S2R2={floor:T.Mesh;person:(color:string,scarf:boolean,role:'avatar'|'partner'|'helper'|'winnower'|'crafter'|'cobbler',parent:T.Object3D)=>S2Actor}
-export function createS2(scene:T.Scene,kit:Kit,r2?:S2R2){
+export function createS2(scene:T.Scene,kit:Kit,r2?:S2R2,playerFactory?:(parent:T.Object3D)=>S2Actor){
  const random=mulberry32(196704),root=new T.Group();root.name='S2_REPRESENTATIVE_REVIEW_CANDIDATE';scene.add(root)
  const palette=new Map<string,T.MeshLambertMaterial|T.MeshStandardMaterial>();const material=(color:string)=>{let m=palette.get(color);if(!m){m=kit.track(r2?new T.MeshStandardMaterial({color,roughness:.82}):new T.MeshLambertMaterial({color}));palette.set(color,m)}return m}
  const mesh=(geo:T.BufferGeometry,color:string,at:[number,number,number],parent:T.Object3D=root)=>{const m=new T.Mesh(geo,material(color));m.position.set(...at);m.castShadow=true;m.receiveShadow=false;parent.add(m);return m}
@@ -108,7 +108,7 @@ export function createS2(scene:T.Scene,kit:Kit,r2?:S2R2){
  const batches=new Map<T.Material,T.Mesh[]>()
  root.traverse(o=>{if(!(o instanceof T.Mesh)||!staticScenery(o))return;if(Array.isArray(o.material)||(o.material as T.Material&{vertexColors?:boolean}).vertexColors)return;const list=batches.get(o.material)??[];list.push(o);batches.set(o.material,list)})
  for(const [material,list] of batches){if(list.length<2)continue;const copies=list.map(m=>m.geometry.clone().applyMatrix4(m.matrixWorld)),merged=mergeGeometries(copies);copies.forEach(g=>g.dispose());if(!merged)continue;const batch=new T.Mesh(kit.track(merged),material);batch.castShadow=true;batch.receiveShadow=false;root.add(batch);list.forEach(m=>m.removeFromParent())}
- const person=(color:string,scarf:boolean,role:'avatar'|'partner'|'helper'|'crafter'|'cobbler'):S2Actor=>r2?r2.person(color,scarf,role,root):createWorldActor(root,kit,color,scarf)
+ const person=(color:string,scarf:boolean,role:'avatar'|'partner'|'helper'|'crafter'|'cobbler'):S2Actor=>role==='avatar'&&playerFactory?playerFactory(root):r2?r2.person(color,scarf,role,root):role==='avatar'?createWorldActor(root,kit,'#f36f21',false,'male'):createWorldActor(root,kit,color,scarf)
  const avatar=person('#b4945c',false,'avatar'),npc=person('#596448',true,'partner'),helper=person('#81715a',true,'helper')
  // Position partner right beside the north-west rim of mortar (0, 0, -0.7) so both hands physically grip the pestle shaft!
  const npcHomeX=-.34,npcHomeZ=-1.18,npcYaw=Math.atan2(-npcHomeX,-.7-npcHomeZ)

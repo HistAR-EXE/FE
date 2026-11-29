@@ -1,6 +1,6 @@
 import {releaseA04} from './a04.helpers'
 import {prepareA04} from './a04.helpers'
-import {test,expect} from '@playwright/test'
+import {test,expect} from './player.fixture'
 async function ensureControls(page:import('@playwright/test').Page){const toggle=page.getByRole('button',{name:'Điều khiển bàn phím / 2D',exact:true});if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click()}
 import {createHmac,randomUUID} from 'node:crypto'
 import {execFileSync} from 'node:child_process'

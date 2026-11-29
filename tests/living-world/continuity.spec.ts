@@ -1,4 +1,4 @@
-import {test,expect,type Page,type TestInfo} from '@playwright/test'
+import {test,expect,type Page,type TestInfo} from './player.fixture'
 import {createHmac,randomUUID} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {writeFileSync} from 'node:fs'

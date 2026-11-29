@@ -7,6 +7,7 @@ try{
  browser=await chromium.launch({channel:'chrome',headless:true,args:['--ignore-gpu-blocklist']})
  const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'})
  page=await context.newPage();page.setDefaultTimeout(60000);page.on('pageerror',e=>result.errors.push(e.message))
+ await page.addLocatorHandler(page.locator('.lw-player-picker'),async()=>{await page.getByRole('button',{name:/Bắt đầu với nhân vật này/}).click()})
  await page.goto((process.argv[3]||'http://127.0.0.1:5173')+'/living-world');await page.getByTestId('consent-decline').click()
  await page.waitForFunction(()=>document.querySelector('.lw-canvas canvas')?.dataset.readiness==='ready',null,{timeout:120000})
  await page.getByRole('button',{name:/Gặp người giữ trạm/}).click()

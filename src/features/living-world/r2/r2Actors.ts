@@ -16,6 +16,7 @@ import {finishPoseTransition,createRigMotionClock} from './rigMotion'
 
 export const R2_CHAR_FILES=['Superhero_Male_FullBody','Superhero_Female_FullBody','Hair_SimpleParted','Hair_Buns','Eyebrows_Regular','Eyebrows_Female','UAL1_Runtime']
 export type Clothing={
+ fptUniform?:boolean
  top:string
  bottom:string
  style?:'baba'|'soldier'|'modern'

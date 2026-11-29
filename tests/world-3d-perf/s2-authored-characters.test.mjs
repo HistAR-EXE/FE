@@ -10,6 +10,7 @@ import {createKhanRanTexture,createCamoParachuteTexture} from '../../src/feature
 import {elbowPoint} from '../../src/features/living-world/r2/armPose.ts'
 import {plantFoot} from '../../src/features/living-world/r2/plantedFoot.ts'
 import {finishPoseTransition} from '../../src/features/living-world/r2/rigMotion.ts'
+import {playerRigOptions} from '../../src/features/living-world/playerCharacter.ts'
 
 const require=createRequire(new URL('../../package.json',import.meta.url)),ts=require('typescript')
 const villageUrl=new URL('../../src/features/living-world/r2/r2Village.ts',import.meta.url)
@@ -20,13 +21,13 @@ const peopleStart=village.body.statements.find(s=>ts.isVariableStatement(s)&&s.d
 assert.ok(peopleStart,'the headless check must run the real village people construction')
 // Run the actual people section without building terrain, canvas textures or a GPU environment.
 const peopleCode=villageSource.slice(peopleStart.getStart(parsed),village.body.end-1)
-const buildPeople=new Function('T','createRigActor','root','kit','floor','s2Only',ts.transpile(peopleCode,{target:ts.ScriptTarget.ES2022}))
+const buildPeople=new Function('T','createRigActor','root','kit','floor','s2Only','playerRigOptions',ts.transpile(peopleCode,{target:ts.ScriptTarget.ES2022}))
 const roles=['avatar','partner','helper','winnower','crafter','cobbler']
 const kit={track:v=>v,geo:(_key,create)=>create(),memo:(_key,create)=>create()}
 
 function capturePeople(s2Only){
  const requests=[]
- const {r2,extras}=buildPeople(T,(_parent,_kit,o)=>{requests.push(o);return {g:new T.Group()}},new T.Group(),kit,new T.Mesh(),s2Only)
+ const {r2,extras}=buildPeople(T,(_parent,_kit,o)=>{requests.push(o);return {g:new T.Group()}},new T.Group(),kit,new T.Mesh(),s2Only,playerRigOptions)
  for(const role of roles)r2.person('#ffffff',true,role,new T.Group())
  return {requests,extras}
 }
@@ -40,10 +41,10 @@ test('all S2 people select authored bodies, including the cook and A04 participa
  assert.equal(requests[5].idle,'Sitting_Idle_Loop','winnower retains her seated pose')
 })
 
-test('non-S2 village adapters retain their existing authored-role selection',()=>{
+test('non-S2 adapters use the authored FPT visitor and retain NPC role selection',()=>{
  const {requests,extras}=capturePeople(false)
  assert.equal(extras.length,0)
- assert.deepEqual(requests.map(o=>o.sample),[false,false,false,false,true,true])
+ assert.deepEqual(requests.map(o=>o.sample),[true,false,false,false,true,true])
 })
 
 const buffer=fs.readFileSync(new URL('../../src/features/living-world/r2/assets/chars/UAL1_Runtime.glb',import.meta.url))
@@ -56,9 +57,9 @@ new Function('exports','T','SkeletonUtils','gltfReady','buildAuthoredCharacter',
 )
 
 test('S2 authored roles retain their palette, costume pieces, review labels and rig contract',()=>{
- const parent=new T.Group(),{r2,extras}=buildPeople(T,actorExports.createRigActor,parent,kit,new T.Mesh(),true)
+ const parent=new T.Group(),{r2,extras}=buildPeople(T,actorExports.createRigActor,parent,kit,new T.Mesh(),true,playerRigOptions)
  const people=roles.map(role=>({role,actor:r2.person('#ffffff',true,role,parent)}))
- const palettes={avatar:['5d6650','8a7d63'],partner:['1e1d1b','181716'],helper:['36281f','1b1a18'],winnower:['1f1e1c','191817'],crafter:['36281f','1b1a18'],cobbler:['475931','3a4828']}
+ const palettes={avatar:['f36f21','253342'],partner:['1e1d1b','181716'],helper:['36281f','1b1a18'],winnower:['1f1e1c','191817'],crafter:['36281f','1b1a18'],cobbler:['475931','3a4828']}
  try{
   for(const {role,actor} of people){
    assert.equal(actor.g.userData.characterArt,'AUTHORED_SAMPLE_REVIEW_PENDING',role)
@@ -82,7 +83,7 @@ test('S2 authored roles retain their palette, costume pieces, review labels and 
 })
 
 test('new S2 authored participants preserve live reach, grip and reduced-motion contact',()=>{
- const parent=new T.Group(),{r2}=buildPeople(T,actorExports.createRigActor,parent,kit,new T.Mesh(),true)
+ const parent=new T.Group(),{r2}=buildPeople(T,actorExports.createRigActor,parent,kit,new T.Mesh(),true,playerRigOptions)
  try{
   for(const role of ['avatar','partner','helper','winnower']){
    const actor=r2.person('#ffffff',true,role,parent)

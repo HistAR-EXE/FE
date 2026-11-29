@@ -6,6 +6,7 @@ import {createKhanRanTexture,createCamoParachuteTexture} from './costumeTextures
  * The supplied CC0 UAL rig is retained so existing walk/work clips stay usable.
  * This is a review candidate, not a claim of period costume or final art approval. */
 export type AuthoredCostume={
+ fptUniform?:boolean
  style?:'baba'|'soldier'|'modern'
  hat?:'non'|'taibeo'
  scarf?:boolean
@@ -114,6 +115,7 @@ export function buildAuthoredCharacter(template:T.Object3D,palette:Palette):T.Gr
  const hp=hair.attributes.position;for(let i=0;i<hp.count;i++){const x=hp.getX(i),y=hp.getY(i),z=hp.getZ(i);hp.setY(i,y+Math.sin(x*62+z*37)*.002+(z>.03&&y<1.68?.018:0))}hair.computeVertexNormals()
  add('hair',hair,palette.hair,rigid('Head'))
  if(palette.female)add('hair',ellipsoid(v(0,1.645,-.102),[.052,.047,.042]),palette.hair,rigid('Head'))
+ if(palette.female&&costume.fptUniform)add('hair',ellipsoid(v(0,1.55,-.105),[.066,.14,.042]),palette.hair,rigid('Head'))
  for(const side of ['l','r']){
   const sign=side==='l'?1:-1,upper=point('upperarm_'+side),elbow=point('lowerarm_'+side),wrist=point('hand_'+side)
   const armWeight=chain(['upperarm_'+side,'lowerarm_'+side,'hand_'+side])
@@ -123,7 +125,7 @@ export function buildAuthoredCharacter(template:T.Object3D,palette:Palette):T.Gr
   const positions:number[]=[],uv:number[]=[],indices:number[]=[],weights:[string,number][][]=[]
   for(let row=0;row<=24;row++)for(let j=0;j<=edge.length;j++){
    const k=row/24,origin=edge[j%edge.length],angle=Math.atan2((origin.z-center.z)/.1,(origin.y-center.y)/.075)
-   const axis=upper.clone().lerp(wrist,.82*k),radius=.078-(.078-.049)*k,depth=.077-(.077-.046)*k
+   const axis=upper.clone().lerp(wrist,(costume.fptUniform?.42:.82)*k),radius=.078-(.078-.049)*k,depth=.077-(.077-.046)*k
    const destination=axis.add(v(0,Math.cos(angle)*radius,Math.sin(angle)*depth))
    const blend=T.MathUtils.smoothstep(k,0,.2),pt=origin.clone().lerp(destination,blend)
    positions.push(pt.x,pt.y,pt.z);uv.push(j/edge.length,k)
@@ -133,8 +135,8 @@ export function buildAuthoredCharacter(template:T.Object3D,palette:Palette):T.Gr
   }
   const sleeveGeometry=new T.BufferGeometry();sleeveGeometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));sleeveGeometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));sleeveGeometry.setIndex(indices);sleeveGeometry.computeVertexNormals()
   add('shirt',sleeveGeometry,palette.top,(_p,i=0)=>weights[i])
-  const cuff=upper.clone().lerp(wrist,.82);add('seams',loft([{p:cuff.clone(),w:.052,d:.05},{p:cuff.clone().add(v(sign*.028,0,0)),w:.053,d:.05}],'x'),palette.top,armWeight)
-  add('skin',loft([{p:elbow.clone().lerp(wrist,.5),w:.042,d:.037},{p:wrist,w:.027,d:.028}],'x'),palette.skin,armWeight)
+  const cuff=upper.clone().lerp(wrist,costume.fptUniform?.42:.82);add('seams',loft([{p:cuff.clone(),w:.052,d:.05},{p:cuff.clone().add(v(sign*.028,0,0)),w:.053,d:.05}],'x'),costume.fptUniform?'#253342':palette.top,armWeight)
+  add('skin',loft([{p:costume.fptUniform?cuff.clone():elbow.clone().lerp(wrist,.5),w:costume.fptUniform?.049:.042,d:costume.fptUniform?.045:.037},{p:wrist,w:.027,d:.028}],'x'),palette.skin,armWeight)
   const palm=wrist.clone().add(v(sign*.052,0,0));add('skin',ellipsoid(palm,[.062,.022,.038]),palette.skin,rigid('hand_'+side))
   for(const finger of ['index','middle','ring','pinky','thumb']){
    const names=[1,2,3].map(n=>`${finger}_0${n}_${side}`),end=`${finger}_04_leaf_${side}`
@@ -148,7 +150,7 @@ export function buildAuthoredCharacter(template:T.Object3D,palette:Palette):T.Gr
   const leg:Ring[]=[]
   for(let i=0;i<=20;i++){const k=i/20,p=k<.5?ankle.clone().lerp(knee,k*2):knee.clone().lerp(hip,(k-.5)*2);p.y+=.025;leg.push({p,w:.061+k*.036,d:.062+k*.042})}
   add('trousers',loft(leg,'y',.04),palette.bottom,legWeight)
-  add('skin',ellipsoid(ankle.clone().add(v(0,-.031,.065)),[.046,.037,.105]),palette.skin,rigid('foot_'+side))
+  add('skin',ellipsoid(ankle.clone().add(v(0,-.031,.065)),[.046,.037,.105]),costume.fptUniform?'#deded5':palette.skin,rigid('foot_'+side))
   // Dép cao su (dép râu): đế lốp xe đen sẫm kèm hai quai cao su bắt chéo ôm mu bàn chân + quai hậu
   add('sandals',ellipsoid(ankle.clone().add(v(0,-.067,.071)),[.052,.012,.116],16),'#23211e',rigid('foot_'+side))
   for(const cross of [-1,1]){
@@ -160,7 +162,7 @@ export function buildAuthoredCharacter(template:T.Object3D,palette:Palette):T.Gr
  }
  add('trousers',loft([ring(.91,.169,.106,-.022),ring(.97,.162,.108,-.022),ring(1.02,.154,.11,-.016)]),palette.bottom,spine)
  // Placket, small cloth buttons and pocket edges (túi áo bà ba dưới vạt hoặc túi ngực quân phục), all weighted with the shirt.
- for(let i=0;i<6;i++){const y=1.4-i*.075;add('seams',ellipsoid(v(0,y,.113),[.009,.014,.004],12),palette.top,spine);add('buttons',ellipsoid(v(0,y,.119),[.004,.004,.002],10),costume.style==='soldier'?'#5c6344':'#b2a68c',spine)}
+ for(let i=0;i<(costume.fptUniform?3:6);i++){const y=1.4-i*.075;add('seams',ellipsoid(v(0,y,.113),[.009,.014,.004],12),palette.top,spine);add('buttons',ellipsoid(v(0,y,.119),[.004,.004,.002],10),costume.style==='soldier'?'#5c6344':'#b2a68c',spine)}
  if(costume.style==='soldier'){
   // Cổ bẻ sơ mi quân phục xanh lá & hai túi ngực có nắp
   for(const side of [-1,1]){
@@ -169,13 +171,19 @@ export function buildAuthoredCharacter(template:T.Object3D,palette:Palette):T.Gr
    const chestPocket=new T.PlaneGeometry(.072,.08,4,4).translate(side*.082,1.285,.118)
    add('seams',chestPocket,palette.top,spine)
   }
- }else{
+ }else if(!costume.fptUniform){
   for(const side of [-1,1]){
    const pocket=new T.PlaneGeometry(.08,.09,6,6).translate(side*.09,1.03,.116)
    add('seams',pocket,palette.top,spine)
   }
  }
 
+ if(costume.fptUniform){
+  for(const side of [-1,1]){const collar=new T.BoxGeometry(.055,.045,.01).rotateZ(side*-.5).translate(side*.043,1.445,.088);add('fpt-trim',collar,'#253342',spine)}
+  let badge:T.Texture|undefined
+  if(typeof document!=='undefined'){const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;const ctx=canvas.getContext('2d')!;ctx.clearRect(0,0,256,128);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 70px sans-serif';ctx.fillText('FPT',128,77);ctx.font='20px sans-serif';ctx.fillText('UNIVERSITY',128,108);badge=new T.CanvasTexture(canvas);badge.colorSpace=T.SRGBColorSpace}
+  add('fpt-badge',new T.PlaneGeometry(.074,.037).translate(-.09,1.34,.123),'#ffffff',spine,.85,badge)
+ }
  // ---- Khăn rằn Nam Bộ quàng cổ thả hai vạt trước ngực (sọc caro đen trắng + hai đường chỉ đỏ gấu khăn) ----
  if(costume.scarf){
   const scarfTex=createKhanRanTexture(true,[1,1])
@@ -334,7 +342,7 @@ export function buildAuthoredCharacter(template:T.Object3D,palette:Palette):T.Gr
    for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(5)).join(',');groups.set(key,[...(groups.get(key)??[]),i])}
    for(const indices of groups.values())if(indices.length>1){const normal=new T.Vector3();for(const i of indices)normal.add(new T.Vector3().fromBufferAttribute(n,i));normal.normalize();for(const i of indices)n.setXYZ(i,normal.x,normal.y,normal.z)}
   }
-  const m=new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true,map:batch.map??null,roughness:batch.rough,side:T.DoubleSide}));m.name='authored-'+name;m.bind(skeleton);m.castShadow=true;m.frustumCulled=false;model.add(m)
+  const m=new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true,map:batch.map??null,alphaTest:name==='fpt-badge'?.4:0,roughness:batch.rough,side:T.DoubleSide}));m.name='authored-'+name;m.bind(skeleton);m.castShadow=true;m.frustumCulled=false;model.add(m)
  }
  return model
 }

@@ -1,5 +1,5 @@
 import {releaseA04} from './a04.helpers'
-import {test,expect,type Page} from '@playwright/test'
+import {test,expect,type Page} from './player.fixture'
 import {chooseEra} from './p2.helpers'
 async function ensureControls(page:import('@playwright/test').Page){const toggle=page.getByRole('button',{name:'Điều khiển bàn phím / 2D',exact:true});if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click()}
 async function enter(page:Page){await page.goto('/living-world?debug=1');await page.getByTestId('consent-decline').click();await page.getByRole('button',{name:'Bỏ qua dẫn nhập · khám phá ngay'}).click()}

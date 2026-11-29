@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test'
+import {test,expect,type Page} from './player.fixture'
 import {chooseEra} from './p2.helpers'
 // G2 closeout gaps from continuity-results.csv (WC-AT04 double trigger, WC-AT10 reverse order).
 // Guest-mode UI journeys only; server idempotency/ledger checks stay in PostgresWorldIT + fullstack specs.

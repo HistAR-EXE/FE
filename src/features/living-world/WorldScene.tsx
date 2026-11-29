@@ -1,3 +1,4 @@
+import {playerRigOptions,type PlayerCharacter} from './playerCharacter'
 import { roomName } from './worldJourneyGuide'
 import {useEffect,useLayoutEffect,useRef} from 'react'
 import * as THREE from 'three'
@@ -22,7 +23,7 @@ import {createModelViewerCamera} from './modelViewerCamera'
 import {createChronoMascot,type ChronoCompanionInput} from './r2/chronoMascot'
 
 const gripOf=(a:unknown)=>(a as {grip?:(l:THREE.Vector3|null,r:THREE.Vector3|null)=>void}).grip
-type Props={chronoCue?:boolean;kitchenLidOpen?:boolean;guideTarget?:string;guideLabel?:string;modelView?:ModelView;atmosphere?:AtmospherePhase;selectedTarget?:string;passageMotion?:{id:string;phase:string;token:number};onPassageComplete?:()=>void;completed?:string[];onImpact?:()=>void;onPartnerImpact?:()=>void;proof?:boolean;departing?:boolean;controlsActive?:boolean;view?:'walk'|'xray';onReady?:(zone:Shell['zone'])=>void;shell:Shell;rice:number;a04Phase?:A04Phase;working:boolean;airConfirmed:boolean;structureConfirmed:boolean;linkMode:boolean;path:string[];pairs:string[][];talk?:string|null;hatch?:string;firstPerson?:boolean;p2?:string;p2Era?:string|null;onBusy:(busy:boolean)=>void;onMove:(p:Point)=>void;onWalk?:(p:Point)=>void;onPick:(id:string)=>void;onFailure:()=>void}
+type Props={playerCharacter?:PlayerCharacter;chronoCue?:boolean;kitchenLidOpen?:boolean;guideTarget?:string;guideLabel?:string;modelView?:ModelView;atmosphere?:AtmospherePhase;selectedTarget?:string;passageMotion?:{id:string;phase:string;token:number};onPassageComplete?:()=>void;completed?:string[];onImpact?:()=>void;onPartnerImpact?:()=>void;proof?:boolean;departing?:boolean;controlsActive?:boolean;view?:'walk'|'xray';onReady?:(zone:Shell['zone'])=>void;shell:Shell;rice:number;a04Phase?:A04Phase;working:boolean;airConfirmed:boolean;structureConfirmed:boolean;linkMode:boolean;path:string[];pairs:string[][];talk?:string|null;hatch?:string;firstPerson?:boolean;p2?:string;p2Era?:string|null;onBusy:(busy:boolean)=>void;onMove:(p:Point)=>void;onWalk?:(p:Point)=>void;onPick:(id:string)=>void;onFailure:()=>void}
 type Label={id:string;object:THREE.Object3D;element:HTMLElement;actor?:boolean;text:string}
 export default function WorldScene(props:Props){
  const host=useRef<HTMLDivElement>(null),live=useRef(props)
@@ -48,14 +49,14 @@ export default function WorldScene(props:Props){
   // to pale patches. Compress highlights while preserving the authored colors.
   renderer.toneMapping=zone==='L1-C'?THREE.ACESFilmicToneMapping:THREE.NoToneMapping;renderer.toneMappingExposure=1;renderer.outputColorSpace=THREE.SRGBColorSpace
   renderer.setSize(Math.max(1,element.clientWidth),Math.max(1,element.clientHeight))
-  renderer.domElement.dataset.readiness='preview'
+  renderer.domElement.dataset.readiness='preview';renderer.domElement.dataset.playerCharacter=props.playerCharacter??'male';renderer.domElement.dataset.playerUniform='FPT_ORANGE'
   renderer.domElement.setAttribute('aria-label','Bản xem trước không gian; đang tải chi tiết. Menu và sơ đồ 2D có thể dùng.')
   element.append(renderer.domElement)
   const previewKit=new Kit(),preview=new THREE.Scene(),previewCamera=new THREE.PerspectiveCamera(55,Math.max(1,element.clientWidth)/Math.max(1,element.clientHeight),.1,100)
   preview.background=new THREE.Color(zone==='S0'?'#243b41':zone.startsWith('L')?'#493525':'#718374')
   const previewFloor=new THREE.Mesh(previewKit.track(new THREE.PlaneGeometry(24,24)),previewKit.track(new THREE.MeshBasicMaterial({color:zone==='S0'?'#89938c':'#8a7254'})))
   previewFloor.rotation.x=-Math.PI/2;preview.add(previewFloor)
-  const previewAvatar=createWorldActor(preview,previewKit,'#b4945c');previewAvatar.g.position.set(...[props.shell.position[0],0,props.shell.position[1]] as [number,number,number])
+  const previewAvatar=createWorldActor(preview,previewKit,'#f36f21',false,props.playerCharacter??'male');previewAvatar.g.position.set(...[props.shell.position[0],0,props.shell.position[1]] as [number,number,number])
   previewCamera.position.set(0,3,7);previewCamera.lookAt(0,1,0);renderer.render(preview,previewCamera)
   // R2 first-usable: the preview is already playable — WASD/arrow keys move the Avatar on the same walk grid while the
   // full scene streams in (the move is accepted by the page's walk model, not faked). Stops when the full scene takes over.
@@ -97,7 +98,15 @@ export default function WorldScene(props:Props){
   const tunnelWalk=!!R&&zone.startsWith('L')&&!xray
   let insideVolume:((x:number,y:number,z:number)=>boolean)|null=null
   let rigNpc:ReturnType<NonNullable<typeof R>['createRigActor']>|null=null,camClamp:((target:THREE.Vector3,cam:THREE.Vector3)=>void)|null=null
-  const s2=zone==='S2'?(R?buildPreparedS2(scene,kit,R.buildVillage(scene,kit,renderer).r2):buildPreparedS2(scene,kit)):null
+  const createPlayer=(parent:THREE.Object3D)=>{
+   const body=props.playerCharacter??'male'
+   if(!R)return createWorldActor(parent,kit,'#f36f21',false,body)
+   const actor=R.createRigActor(parent,kit,{...playerRigOptions(body),crouch:zone.startsWith('L')})
+   actor.g.userData.playerCharacter=body;actor.g.userData.uniform='FPT_ORANGE'
+   actor.g.traverse(o=>{if(o instanceof THREE.Mesh&&o.name==='authored-fpt-badge'){const map=(o.material as THREE.MeshStandardMaterial).map;if(map)kit.track(map)}})
+   return actor
+  }
+  const s2=zone==='S2'?buildPreparedS2(scene,kit,R?R.buildVillage(scene,kit,renderer).r2:undefined,createPlayer):null
   let env:ReturnType<typeof buildPreparedZone>|null=null
   if(zone!=='S2'){
    if(R&&zone==='S5'){env=R.buildMemorial(scene,kit);camClamp=(_t,c)=>{c.y=Math.max(.35,c.y);c.z=Math.max(-3.2,c.z)}}
@@ -138,7 +147,7 @@ export default function WorldScene(props:Props){
    element.append(el);labels.push({id,object,element:el,actor,text})
   }
   const floor=(s2?.floor??env!.floor) as THREE.Object3D;floor.userData.floor=true;pickables.push(floor)
-  const avatar=s2?.avatar??(R?R.createRigActor(scene,kit,{body:'male',height:1.68,skin:'#d0a283',hair:'Hair_SimpleParted',brows:true,hairColor:'#1a1410',clothing:{top:'#5d6650',bottom:'#8a7d63',style:'modern'},crouch:zone.startsWith('L'),sample:zone==='L1-C'||zone==='S4'}):createWorldActor(scene,kit,'#b4945c'))
+  const avatar=s2?.avatar??createPlayer(scene)
   const npc=s2?.npc??rigNpc??(zone==='S0'?createWorldActor(scene,kit,'#3f5f73',true):null)
   if(npc&&!s2){npc.g.position.set(-2,0,-1);npc.contact.position.set(-2,.005,-1)}
   const chrono=R?R.createChronoMascot(kit):createChronoMascot(kit);scene.add(chrono)
@@ -164,6 +173,7 @@ export default function WorldScene(props:Props){
   // In-world wayfinding by route type (thematic / temporal / knowledge); never presented as a surveyed tunnel.
   const markers:{group:THREE.Group;update:(t:number,reduced:boolean)=>void}[]=[]
   if(props.proof)for(const r of routesFrom(zone)){if(r.target==='MACHINE'||r.id==='FOREST_ENTRANCE'||r.type==='KNOWLEDGE_LINK')continue;if(doors[r.target]){label(doors[r.target],r.target,roomName(r.to));continue;} /* Q1: the concealed hatch itself is the way down — no route proxy/label over it */const m={group:new THREE.Group(),update:(_t:number,_reduced:boolean)=>{}};const proxy=new THREE.Mesh(kit.geo('route-proxy',()=>new THREE.BoxGeometry(.55,.5,.55)),kit.memo('route-proxy-material',()=>new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})));proxy.position.y=.25;m.group.add(proxy);m.group.position.set(r.at[0],env?env.heightAt(r.at[0],r.at[1]):0,r.at[1]);m.group.rotation.y=Math.atan2(-r.at[0],-r.at[1])*.35;if(env&&r.at[1]>0)m.group.scale.setScalar(.72);if(R&&zone.startsWith('L'))m.group.scale.setScalar(.5);scene.add(m.group);markers.push(m);label(m.group,r.target,r.label)}
+  renderer.domElement.dataset.playerCharacter=avatar.g.userData.playerCharacter;renderer.domElement.dataset.playerUniform=avatar.g.userData.uniform
   label(avatar.g,'AVATAR','Bạn',true)
   if(s2){const geometries=new Set<THREE.BufferGeometry>();let instanceBytes=0;scene.traverse(o=>{if(o instanceof THREE.Mesh)geometries.add(o.geometry);if(o instanceof THREE.InstancedMesh)instanceBytes+=o.instanceMatrix.array.byteLength+(o.instanceColor?.array.byteLength??0)});let bufferBytes=instanceBytes;for(const g of geometries){for(const a of Object.values(g.attributes))bufferBytes+=a.array.byteLength;if(g.index)bufferBytes+=g.index.array.byteLength}renderer.domElement.dataset.s2Assets=JSON.stringify({uniqueGeometryCount:geometries.size,geometryAndInstanceBufferBytes:bufferBytes,groundTextureRGBABytes:256*256*4,shadowMapPixels:1024*1024,external3DFileBytes:0,note:'Generated CPU buffer bytes; texture RGBA estimate; GPU allocation/driver overhead not measured'})}
   // G3 Phase 2: third-person follow camera on walkable surface zones (S0/S2) of the default journey.
@@ -513,7 +523,7 @@ export default function WorldScene(props:Props){
   if(!cancelled)animate()
   }).catch((error:unknown)=>{console.error('[living-world] scene build failed',error);cleanup();if(!cancelled)live.current.onFailure()})
   return()=>{cancelled=true;cleanup()}
- },[props.shell.zone,props.proof,props.view])
+ },[props.shell.zone,props.proof,props.view,props.playerCharacter])
  useLayoutEffect(()=>()=>{try{releaseRendererEnvironment.current?.()}finally{releaseRendererEnvironment.current=null;rendererRef.current?.dispose();rendererRef.current=null}},[])
  return <div className="lw-canvas" ref={host} aria-label="Mô hình tương tác: chọn chính vật thể để đến gần và tương tác. Có điều khiển tương đương bên cạnh." />
 }

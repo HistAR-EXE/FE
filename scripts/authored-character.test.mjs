@@ -99,3 +99,10 @@ test('revolutionary soldier and villager costumes build normalized skinned acces
  assert.ok(youth.getObjectByName('authored-headscarf'),'forehead khan ran is authored')
  assert.ok(youth.getObjectByName('authored-hat'),'non la hat is authored')
 })
+
+for(const female of [false,true])test('FPT visitor has a skinned polo badge, short sleeves and finite work poses: '+(female?'female':'male'),()=>{
+ const model=buildAuthoredCharacter(rig(),{skin:'#d9a17d',hair:'#211b19',top:'#f36f21',bottom:'#253342',female,costume:{style:'modern',fptUniform:true}})
+ assert.ok(model.getObjectByName('authored-fpt-badge'));assert.ok(model.getObjectByName('authored-fpt-trim'))
+ const shirt=model.getObjectByName('authored-shirt');const pos=shirt.geometry.attributes.position;let width=0;for(let i=0;i<pos.count;i++)width=Math.max(width,Math.abs(pos.getX(i)));assert.ok(width<.5,'polo sleeves should end before wrist')
+ model.getObjectByName('lowerarm_l').rotation.x=-1.2;model.updateMatrixWorld(true);model.traverse(mesh=>{if(!mesh.isSkinnedMesh)return;const a=mesh.geometry.attributes;for(let i=0;i<a.position.count;i+=19){assert.ok(Number.isFinite(mesh.getVertexPosition(i,new T.Vector3()).length()));let total=0;for(let j=0;j<4;j++)total+=a.skinWeight.getComponent(i,j);assert.ok(Math.abs(total-1)<1e-5)}})
+})

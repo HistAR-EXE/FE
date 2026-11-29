@@ -17,6 +17,7 @@ try{
  page.on('pageerror',e=>result.errors.push(e.message))
  page.on('request',r=>{if(r.resourceType()!=='script'&&/\/chars\/[^/]+\.glb/.test(r.url()))result.characterRequests.push(r.url())})
  await page.addInitScript(()=>{sessionStorage.setItem('timelens-proof-nav:guest',JSON.stringify({version:1,zone:'S4',position:[0,2],heading:Math.PI,rice:2,last:'LEFT',facts:['WATER_STORAGE_INSPECTED'],mode:'FREE',activities:[],modelCompared:false,callbackSeen:true}))})
+ await page.addLocatorHandler(page.locator('.lw-player-picker'),async()=>{await page.getByRole('button',{name:/Bắt đầu với nhân vật này/}).click()})
  const started=Date.now()
  await page.goto(origin+'/living-world',{waitUntil:'domcontentloaded'})
  const decline=page.getByTestId('consent-decline')
@@ -24,6 +25,7 @@ try{
  console.log('[s4-ui] page loaded; waiting for 3D readiness')
  await page.waitForFunction(()=>document.querySelector('.lw-canvas canvas')?.dataset.readiness==='ready'||Boolean(document.querySelector('.lw-map')),undefined,{timeout:300000})
  await expect(page.locator('.lw-canvas canvas')).toHaveAttribute('data-readiness','ready')
+ if(await page.locator('.lw-player-picker').isVisible())await page.getByRole('button',{name:/Bắt đầu với nhân vật này/}).click()
  result.readyMs=Date.now()-started
  result.canvas=await page.locator('.lw-canvas canvas').evaluate(c=>({width:c.width,height:c.height,cssWidth:c.clientWidth,cssHeight:c.clientHeight,data:{...c.dataset}}))
  console.log('[s4-ui] ready '+JSON.stringify(result.canvas))

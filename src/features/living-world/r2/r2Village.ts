@@ -1,3 +1,4 @@
+import {playerRigOptions} from '../playerCharacter'
 import * as T from 'three'
 import type {Kit} from '../../time-portal/tunnel3d/kit'
 import {plantTrees,plantBushes} from './r2Flora'
@@ -158,12 +159,12 @@ export function buildVillage(scene:T.Scene,kit:Kit,renderer:T.WebGLRenderer,vari
   sentry.g.position.set(-4.0,0,-2.35);sentry.g.rotation.y=.55;extras.push(sentry)
  }
  const r2:S2R2={floor,person:(_color,scarf,role,parent)=>{
-  const o=role==='avatar'?{body:'male' as const,height:1.68,skin:'#d0a283',hair:'Hair_SimpleParted' as const,brows:true,hairColor:'#1a1410',clothing:{top:'#5d6650',bottom:'#8a7d63',style:'modern' as const}}
+  const o=role==='avatar'?playerRigOptions('male')
    :role==='partner'?{body:'male' as const,height:1.63,skin:'#b88a68',hair:'Hair_SimpleParted' as const,hairColor:'#15110e',clothing:{top:'#1e1d1b',bottom:'#181716',scarf:true}}
    :role==='cobbler'?{body:'male' as const,height:1.63,skin:'#b88a68',hair:'Hair_SimpleParted' as const,hairColor:'#15110e',clothing:{top:'#475931',bottom:'#3a4828',style:'soldier' as const,hat:'taibeo' as const,scarf:true,camoCape:true,belt:true,canteen:true}}
    :role==='helper'||role==='crafter'?{body:'female' as const,height:1.55,skin:'#c3936f',hair:'Hair_Buns' as const,brows:true,hairColor:'#120e0b',clothing:{top:'#36281f',bottom:'#1b1a18',hat:'non' as const,scarf:true}}
    :{body:'female' as const,height:1.52,skin:'#be8c69',hair:'Hair_Buns' as const,hairColor:'#120e0b',clothing:{top:'#1f1e1c',bottom:'#191817',scarf:scarf||true},idle:'Sitting_Idle_Loop'}
-  return createRigActor(parent,kit,{...o,sample:s2Only||role==='crafter'||role==='cobbler'})}}
+  return createRigActor(parent,kit,{...o,sample:s2Only||role==='avatar'||role==='crafter'||role==='cobbler'})}}
  return {r2,extras}
 }
 
