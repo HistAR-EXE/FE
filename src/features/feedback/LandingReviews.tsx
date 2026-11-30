@@ -1,7 +1,29 @@
 import { ReviewPhotos } from './ReviewPhotos'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './landingReviews.css'
-import { feedbackApi, type Review } from './api'
+import { feedbackApi, topicLabels, type Review } from './api'
+
+/** Long reviews are clamped to a few lines so every card stays the same height; the reader can expand one. */
+function ReviewQuote({ text }: { text: string }) {
+  const ref = useRef<HTMLQuoteElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [overflowing, setOverflowing] = useState(false)
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node || expanded) return
+    const measure = () => setOverflowing(node.scrollHeight - node.clientHeight > 2)
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    observer?.observe(node)
+    return () => observer?.disconnect()
+  }, [text, expanded])
+  return <div className="tl-review-quote">
+    <blockquote ref={ref} className={expanded ? 'is-expanded' : undefined}>{text}</blockquote>
+    {(overflowing || expanded) && <button type="button" className="tl-review-more" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+      {expanded ? 'Thu gọn' : 'Xem thêm'}
+    </button>}
+  </div>
+}
 
 export function LandingReviews() {
   const [reviews, setReviews] = useState<Review[]>([])
@@ -29,10 +51,16 @@ export function LandingReviews() {
     <div className="tl-review-list">
       {filtered.slice(page * 6, page * 6 + 6).map((review, index) => <figure key={index} className="tl-review-card">
         <div className="tl-review-rating" role="img" aria-label={review.rating + ' trên 5 sao'}>
-          <span aria-hidden="true">{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
+          <span className="tl-review-stars" aria-hidden="true">
+            {Array.from({ length: 5 }, (_, star) => <span key={star} className={star < review.rating ? 'is-on' : undefined}>★</span>)}
+          </span>
+          <span className="tl-review-score" aria-hidden="true">{review.rating}/5</span>
         </div>
-        <blockquote>{review.comment.replace(/^\s*\[demo\]\s*/i, '').normalize('NFC')}</blockquote>
         <ReviewPhotos photos={review.photos} />
+        <ReviewQuote text={review.comment.replace(/^\s*\[demo\]\s*/i, '').normalize('NFC')} />
+        {!!review.topics?.length && <ul className="tl-review-topics" aria-label="Chủ đề đánh giá">
+          {review.topics.map(topic => <li key={topic}>{topicLabels[topic] ?? topic}</li>)}
+        </ul>}
         <figcaption>
           <span className="tl-review-monogram" aria-hidden="true">{review.avatarUrl && <img src={review.avatarUrl} alt="" onError={e => { e.currentTarget.hidden = true }} />}{review.authorName?.trim().split(/\s+/).map(word => Array.from(word)[0]).filter((_, i, words) => i === 0 || i === words.length - 1).join('').toLocaleUpperCase('vi') || 'TL'}</span>
           <span>{review.authorName || 'Người dùng TimeLens'}<small>Gói {review.tier.toUpperCase() === 'FREE' ? 'miễn phí' : review.tier.toUpperCase() === 'PREMIUM' ? 'Premium' : review.tier}</small></span>

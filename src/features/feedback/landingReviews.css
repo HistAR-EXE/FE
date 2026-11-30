@@ -40,14 +40,69 @@
   box-shadow: 0 7px 24px -18px #483c32;
 }
 .tl-review-card:only-child { max-width: 40rem; }
-.tl-review-rating { color: #97680e; letter-spacing: .18em; }
+/* Rating first, centred and large enough to read at a glance. */
+.tl-review-rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .15rem;
+  margin-bottom: .9rem;
+}
+.tl-review-stars {
+  display: inline-flex;
+  gap: .12em;
+  font: normal clamp(1.75rem, 2.4vw, 2.1rem)/1 system-ui, "Segoe UI Symbol", sans-serif;
+  color: #ddd6c4;
+}
+.tl-review-stars .is-on { color: #e8a600; text-shadow: 0 1px 0 #b57f00; }
+.tl-review-score { font-size: .85rem; font-weight: 700; color: #7a5a12; letter-spacing: .04em; }
+/* Photos sit above the text, as a centred strip of larger thumbnails. */
+.tl-review-card .review-photos { justify-content: center; margin: 0 0 1rem; }
+.tl-review-card .review-photos > div img { width: 76px; height: 76px; border-radius: 10px; }
+.tl-review-card .review-photos > div > button { padding: 0; border: 0; background: none; cursor: zoom-in; }
 .tl-review-card blockquote {
-  margin: 1rem 0 1.75rem;
-  font: 500 clamp(1.2rem, 1.65vw, 1.45rem)/1.55 Georgia, serif;
+  margin: 0;
+  font: 500 clamp(1.05rem, 1.3vw, 1.2rem)/1.55 Georgia, serif;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  overflow: hidden;
 }
-.tl-review-card figcaption {
+.tl-review-card blockquote.is-expanded { display: block; -webkit-line-clamp: unset; line-clamp: none; overflow: visible; }
+.tl-review-more {
+  align-self: flex-start;
+  margin-top: .45rem;
+  padding: .2rem 0;
+  border: 0;
+  background: none;
+  color: #226659;
+  font-weight: 700;
+  font-size: .9rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.tl-review-more:focus-visible { outline: 3px solid #e8a600; outline-offset: 2px; border-radius: .25rem; }
+.tl-review-quote { display: flex; flex-direction: column; margin-bottom: 1rem; }
+.tl-review-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.tl-review-topics li {
+  padding: .3rem .7rem;
+  border-radius: 999px;
+  background: #e6f0fb;
+  color: #0b4f9c;
+  font: 650 .8rem/1.2 system-ui, "Segoe UI", sans-serif;
+}
+.tl-review-card > figcaption {
   margin-top: auto;
   padding-top: 1rem;
   border-top: 1px solid #e7e4d9;
