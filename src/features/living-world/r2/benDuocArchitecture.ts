@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {Kit} from '../../time-portal/tunnel3d/kit'
 import {mergeStaticDescendants} from '../worldBatching'
+import {buildBenDuocSanctuary} from './benDuocSanctuary'
 
 type At=[number,number,number]
 /** Photo-informed architecture; dimensions compressed for play, not survey data. */
@@ -45,22 +46,13 @@ export function createBenDuocArchitecture(scene:T.Scene,kit:Kit){
  box([16,.08,7.8],[0,.49,-10.4],kit.std('#a99574',{roughness:.32,metalness:.05}))
  for(const x of [-7,-4.7,-2.35,0,2.35,4.7,7])column(x,-6.6,3.8,.45)
  for(const x of [-7,7])for(const z of [-9.5,-12.5])column(x,z,3.8,.45)
- box([16,.35,.35],[0,4.4,-6.6],red);box([16,.3,.35],[0,4.4,-13.5],red)
- for(let x=-7;x<=7;x+=1.16){box([.12,.18,8.7],[x,4.55,-10],gold);box([.08,.22,8.7],[x+.4,4.6,-10],red)}
+ box([16,.35,.35],[0,4.4,-6.6],red);box([4.6,.3,.35],[-5.7,4.4,-13.5],red);box([4.6,.3,.35],[5.7,4.4,-13.5],red);box([6.8,.25,.35],[0,5.55,-13.5],red)
+ for(let x=-7;x<=7;x+=1.16){box([.12,.18,8.7],[x,5.38,-10],gold);box([.08,.22,8.7],[x+.4,5.42,-10],red)}
  box([16,4,.25],[0,2.45,-14.3],mat('#5a3525'))
  for(const x of [-8,8])box([.18,2.2,7.2],[x,1.55,-10.7],mat('#714333'))
  roof(19,11.5,2.2,[0,4.65,-10]);box([8,1.35,4.6],[0,6.6,-10],red);roof(10,6.2,1.6,[0,7.1,-10])
- sign('ĐỀN TƯỞNG NIỆM BẾN DƯỢC',7.8,.65,[0,4.48,-6.37]);sign('TỔ QUỐC GHI CÔNG',3.8,.55,[0,4.05,-13.98])
- sign('VÌ NƯỚC QUÊN MÌNH',3,.5,[-5,3.8,-14.06]);sign('ĐỜI ĐỜI GHI NHỚ',3,.5,[5,3.8,-14.06])
- // Decorative dots rather than invented names on the memorial walls.
- for(const x of [-5,5])for(let r=0;r<7;r++)for(let c=0;c<11;c++)orb([.027,.055,.015],[x+(c-5)*.26,.95+r*.32,-14.12],gold)
- box([5,.3,2],[0,.66,-12.5],dark);box([4.3,.65,1.3],[0,1.05,-12.7],red);box([4.6,.15,1.65],[0,1.45,-12.7],gold);box([1.8,.65,1.05],[0,1.84,-13.1],dark)
- // Stylized bronze bust, not an artefact scan.
- orb([.66,.66,.28],[0,2.45,-13.1],gold);cyl(.18,.28,[0,3,-13.1],gold);orb([.29,.39,.24],[0,3.35,-13.08],gold);orb([.075,.1,.1],[0,3.33,-12.84],gold)
- for(const x of [-.12,.12])orb([.07,.02,.02],[x,3.43,-12.845],dark)
- orb([.15,.035,.02],[0,3.2,-12.85],dark);orb([.10,.14,.025],[0,3.05,-12.87],light)
- sign('★',1.4,.9,[0,4.9,-14.1],'#a72a22','#ffda62',170)
- for(const x of [-2.7,2.7]){cyl(.28,.12,[x,.6,-12],gold);cyl(.07,1.3,[x,1.3,-12],gold);cyl(.18,.08,[x,1.98,-12],gold);orb([.05,.1,.05],[x,2.11,-12],light);orb([.22,.15,.34],[x,1.1,-13],gold);cyl(.035,.85,[x,1.65,-13.1],gold);orb([.12,.1,.15],[x,2.12,-13.1],gold)}
+ sign('ĐỀN TƯỞNG NIỆM BẾN DƯỢC',7.8,.65,[0,4.48,-6.37])
+ buildBenDuocSanctuary(root,kit)
  // Tam quan, three portals and nested roofs.
  for(const x of [-5,-2,2,5])for(const z of [8.6,9.6])column(x,z,x===-2||x===2?3.8:2.8)
  roof(5.3,3.2,1.2,[0,4.1,9.1]);roof(2.6,2.2,.9,[0,5.4,9.1])

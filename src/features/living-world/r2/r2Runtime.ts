@@ -2,8 +2,9 @@ import type {Zone} from '../worldModel'
 import {prepareStation} from './r2Station'
 import {prepareVillage,prepareForest,prepareCommunity} from './r2Village'
 import {prepareTunnel} from './r2Tunnel'
+import {prepareMemorial} from './r2Memorial'
 // One lazily imported chunk for the immersive (R2) runtime; each zone preloads only its own asset list.
-export async function prepareR2(zone:Zone){if(zone==='S0')await prepareStation();else if(zone==='S1')await prepareForest();else if(zone==='S4')await prepareCommunity();else if(zone==='S2'||zone==='S3')await prepareVillage();else await prepareTunnel()}
+export async function prepareR2(zone:Zone){if(zone==='S5')await prepareMemorial();else if(zone==='S0')await prepareStation();else if(zone==='S1')await prepareForest();else if(zone==='S4')await prepareCommunity();else if(zone==='S2'||zone==='S3')await prepareVillage();else await prepareTunnel()}
 export {buildStation} from './r2Station'
 export {createChronoMascot} from './chronoMascot'
 export {updateStationGuardian} from './chronoGuardian'

@@ -75,7 +75,7 @@ export default function WorldScene(props:Props){
   const kit=new Kit(),scene=new THREE.Scene(),labels:Label[]=[]
   // Dynamic resolution: start at the device ratio (≤1.5) and step down/up within [0.6, max] from measured frame time,
   // so weak GPUs keep interaction responsive instead of dropping frames (sharpness trades first, never gameplay).
-  const maxRatio=Math.min(zone==='S4'?Math.max(window.devicePixelRatio,1.25):window.devicePixelRatio,1.5);let ratio=maxRatio,frameSum=0,frameCount=0,lastAdjust=0;const kitchenFrames:number[]=[];renderer.setPixelRatio(ratio);renderer.domElement.tabIndex=0
+  const maxRatio=Math.min((zone==='S4'||zone==='S5')?Math.max(window.devicePixelRatio,1.25):window.devicePixelRatio,1.5);let ratio=maxRatio,frameSum=0,frameCount=0,lastAdjust=0;const kitchenFrames:number[]=[];renderer.setPixelRatio(ratio);renderer.domElement.tabIndex=0
   renderer.domElement.setAttribute('aria-label','Mô hình 3D. Chạm đối tượng để tới gần, chạm lại để quan sát. WASD để đi. Có điều khiển tương đương bằng bàn phím bên cạnh.')
   element.append(renderer.domElement)
   cleanup=()=>{kit.dispose();renderer.domElement.remove()}
@@ -109,7 +109,7 @@ export default function WorldScene(props:Props){
   const s2=zone==='S2'?buildPreparedS2(scene,kit,R?R.buildVillage(scene,kit,renderer).r2:undefined,createPlayer):null
   let env:ReturnType<typeof buildPreparedZone>|null=null
   if(zone!=='S2'){
-   if(R&&zone==='S5'){env=R.buildMemorial(scene,kit);camClamp=(_t,c)=>{c.y=Math.max(.35,c.y);c.z=Math.max(-14,c.z)}}
+   if(R&&zone==='S5'){env=R.buildMemorial(scene,kit,renderer);camClamp=(_t,c)=>{c.y=Math.max(.35,c.y);c.z=Math.max(-14,c.z)}}
    else if(R&&zone==='S1'){env=R.buildForest(scene,kit,renderer);const H=R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
    else if(R&&zone==='S3'){env=R.buildField(scene,kit,renderer);const H=R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
    else if(R&&zone==='S4'){env=R.buildCommunity(scene,kit,renderer);const H=env.heightAt??R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
@@ -244,7 +244,7 @@ export default function WorldScene(props:Props){
    viewerCamera.update(viewing?p.modelView!:null,camera.aspect);if(closing)focusedIntent=s.intent
    const rise=isLivingZone(zone)?THREE.MathUtils.smoothstep(1.3-s.position[1],0,.6)*.63:0,eyeHeight=.92+rise,aimHeight=.62+rise
    if(previous>0){frameSum+=t-previous;frameCount++;if(zone==='L1-C')kitchenFrames.push(t-previous)}previous=t
-   if(t-lastAdjust>1.5&&frameCount>=8){const avg=frameSum/frameCount,next=zone==='L1-C'?kitchenPixelRatio(ratio,maxRatio,kitchenFrames):avg>.045?Math.max(zone==='S4'?.85:.6,ratio-.15):avg<.022?Math.min(maxRatio,ratio+.1):ratio;frameSum=0;frameCount=0;kitchenFrames.length=0;lastAdjust=t;if(Math.abs(next-ratio)>.01){ratio=next;renderer.setPixelRatio(ratio);renderer.setSize(element.clientWidth,element.clientHeight);renderer.domElement.dataset.pixelRatio=ratio.toFixed(2)}}
+   if(t-lastAdjust>1.5&&frameCount>=8){const avg=frameSum/frameCount,next=zone==='L1-C'?kitchenPixelRatio(ratio,maxRatio,kitchenFrames):avg>.045?Math.max(zone==='S5'?1:zone==='S4'?.85:.6,ratio-.15):avg<.022?Math.min(maxRatio,ratio+.1):ratio;frameSum=0;frameCount=0;kitchenFrames.length=0;lastAdjust=t;if(Math.abs(next-ratio)>.01){ratio=next;renderer.setPixelRatio(ratio);renderer.setSize(element.clientWidth,element.clientHeight);renderer.domElement.dataset.pixelRatio=ratio.toFixed(2)}}
    if(s2)s2.update(t,s.position,s.heading,!!s.path.length,p.a04Phase??'IDLE',p.rice,p.working,reduced,()=>live.current.onImpact?.(),()=>live.current.onPartnerImpact?.(),p.completed,p.talk??p.selectedTarget,p.atmosphere==='ALERT',document.hidden)
    else{
     const moving=!!s.path.length;avatar.g.position.set(s.position[0],zone==='S5'?(env?.heightAt(...s.position)??0):0,s.position[1]);avatar.g.rotation.y=s.heading;avatar.contact.position.set(s.position[0],(zone==='S5'?(env?.heightAt(...s.position)??0):0)+.005,s.position[1])
@@ -297,7 +297,7 @@ export default function WorldScene(props:Props){
    }
    if(tunnelWalk){const fp=!!p.firstPerson;if(fp!==fpLast){fpLast=fp;focusedIntent=null;controls.minDistance=.05;controls.maxDistance=fp?.06:2.2;if(fp){const fw=new THREE.Vector3(Math.sin(s.heading),0,Math.cos(s.heading));controls.target.set(s.position[0]+fw.x*.06,eyeHeight,s.position[1]+fw.z*.06);camera.position.set(s.position[0],eyeHeight,s.position[1])}else{const back=s.heading+Math.PI;controls.target.set(s.position[0],aimHeight,s.position[1]);camera.position.set(s.position[0]+Math.sin(back)*2,.98,s.position[1]+Math.cos(back)*2)}}}
     // keep the camera rig on the Avatar (preserves the player's chosen orbit angle and zoom)
-    const fpOn=tunnelWalk&&!!p.firstPerson,desired=new THREE.Vector3(s.position[0],fpOn?eyeHeight:tunnelWalk?aimHeight:1.15,s.position[1]);if(tunnelWalk&&!fpOn){shoulder.copy(controls.target).sub(camera.position);shoulder.y=0;if(shoulder.lengthSq()>1e-4){shoulder.normalize();desired.x+=-shoulder.z*.26;desired.z+=shoulder.x*.26}}/* R2 CAMERA-TP: aim low (0.62 m) and 0.26 m to the side from a camera at ~1 m, so the crouching Avatar sits low at the frame edge and the passage stays visible. (A look-ahead aim was tried and rejected: at bends the aim point falls into the wall and the clamp collapses the camera.) *//* over-the-shoulder in narrow passages so the Avatar never blocks the view */const delta=desired.clone().sub(controls.target);controls.target.add(delta);camera.position.add(delta)
+    const fpOn=tunnelWalk&&!!p.firstPerson,desired=new THREE.Vector3(s.position[0],fpOn?eyeHeight:tunnelWalk?aimHeight:1.15,s.position[1]);if(tunnelWalk&&!fpOn){shoulder.copy(controls.target).sub(camera.position);shoulder.y=0;if(shoulder.lengthSq()>1e-4){shoulder.normalize();desired.x+=-shoulder.z*.26;desired.z+=shoulder.x*.26}}/* R2 CAMERA-TP: aim low (0.62 m) and 0.26 m to the side from a camera at ~1 m, so the crouching Avatar sits low at the frame edge and the passage stays visible. (A look-ahead aim was tried and rejected: at bends the aim point falls into the wall and the clamp collapses the camera.) *//* over-the-shoulder in narrow passages so the Avatar never blocks the view */const memorialFocus=zone==='S5'&&!s.path.length&&!!s.intent&&!!env?.targets[s.intent]&&s.intent!==roomOrbitIntent;const delta=desired.clone().sub(controls.target);if(!memorialFocus){controls.target.add(delta);camera.position.add(delta)}
     // while walking and not recently dragged, ease the camera behind the Avatar's heading
     if(zone==='S1'&&['SWEEPING','REVEALED','OPENING','OPEN'].includes(p.hatch??'')&&t-lastDrag>1.5&&Math.hypot(hatchAt.x-s.position[0],hatchAt.z-s.position[1])<1.6){camOffset.copy(camera.position).sub(controls.target);sph.setFromVector3(camOffset);const want=Math.atan2(hatchAt.x-s.position[0],hatchAt.z-s.position[1])+Math.PI;let d=want-sph.theta;d=Math.atan2(Math.sin(d),Math.cos(d));sph.theta+=d*Math.min(1,dt*(reduced?60:1.4));sph.phi+=(.95-sph.phi)*Math.min(1,dt*(reduced?60:1.2));camOffset.setFromSpherical(sph);camera.position.copy(controls.target).add(camOffset)}
     if(s.path.length&&t-lastDrag>1.5){camOffset.copy(camera.position).sub(controls.target);sph.setFromVector3(camOffset);const want=s.heading+Math.PI;let d=want-sph.theta;d=Math.atan2(Math.sin(d),Math.cos(d));sph.theta+=d*Math.min(1,dt*(reduced?.8:1.6));camOffset.setFromSpherical(sph);camera.position.copy(controls.target).add(camOffset)}
@@ -414,11 +414,12 @@ export default function WorldScene(props:Props){
     if(station){
      const look=station.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.22,0))
      const side=s.intent==='MEMORIAL_BOOK'||s.intent==='MEMORIAL_QUIET'?-1.3:camera.aspect<1?1.55:1.15
-     const want=look.clone().add(new THREE.Vector3(side,.95,2.35))
+     const want=s.intent==='MEMORIAL_HALL'?new THREE.Vector3(.65,3.15,-7.35):look.clone().add(new THREE.Vector3(side,.95,2.35))
      controls.target.lerp(look,Math.min(1,dt*3))
      camera.position.lerp(want,Math.min(1,dt*3))
     }
    }
+   if(zone==='S5'){avatar.g.visible=!(s.intent==='MEMORIAL_HALL'&&!s.path.length&&s.intent!==roomOrbitIntent);chrono.visible=s.position[1]>-5}
    if(viewAt)lastContact.copy(viewAt)
    interactW+=((viewAt?1:0)-interactW)*Math.min(1,dt*(viewAt?3.5:2.5))
    if(isLivingZone(zone)&&interactW>.01&&!travel){const heading=Math.atan2(lastContact.x-s.position[0],lastContact.z-s.position[1]),frame=s.intent==='NPC_COOK'&&selectedAt?conversationFrame(s.position,selectedAt.toArray(),camera.aspect):roomActionFrame(s.position,heading,lastContact.toArray(),camera.aspect,zone==='L1-C')
@@ -513,6 +514,7 @@ export default function WorldScene(props:Props){
     if(at){entry.element.style.transform='none';entry.element.style.left=`${at.x}px`;entry.element.style.top=`${at.y}px`;occupied.push({...at,width,height})}
    }
    if(Math.floor(t)!==lastStat){lastStat=Math.floor(t);renderer.domElement.dataset[s2?'s2Render':'zoneRender']=JSON.stringify({calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures})
+    if(zone==='S5')renderer.domElement.dataset.memorialInspection=JSON.stringify({target:s.intent,eye:camera.position.toArray(),look:controls.target.toArray()})
     if(zone==='S0'&&rigNpc)renderer.domElement.dataset.guardian=JSON.stringify({identity:rigNpc.g.children[0]?.userData.identity,activeContact:!!rigNpc.g.userData.activeContact,y:rigNpc.g.position.y})
     renderer.domElement.dataset.chrono=JSON.stringify({identity:chrono.userData.identity,visible:chrono.visible,meshes:chronoMeshes,triangles:Math.round(chronoTris),position:chrono.position.toArray().map(v=>+v.toFixed(2)),yaw:+chrono.rotation.y.toFixed(2)})
     if(['L1-C','S2','S3','S4','L2-B'].includes(zone)){const actors:unknown[]=[];let legacyMeshes=0;scene.traverse(o=>{if(o.userData.characterArt)actors.push({art:o.userData.characterArt,ambientReaction:o.userData.ambientReaction,position:o.position.toArray(),activeContact:o.userData.activeContact,contactFrame:o.userData.contactFrame,footFrame:o.userData.footFrame,workbench:o.userData.workbench?{...o.userData.workbench,screenHands:(o.userData.workbench.handles as number[][]).map(v=>new THREE.Vector3().fromArray(v).project(camera).toArray())}:undefined});if(o instanceof THREE.Mesh&&/superhero/i.test(o.name))legacyMeshes++});renderer.domElement.dataset.characterQc=JSON.stringify({actors,legacyMeshes})}

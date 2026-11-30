@@ -3,17 +3,22 @@ import type {Kit} from '../../time-portal/tunnel3d/kit'
 import type {ZoneEnv} from '../zoneEnvironments'
 import {benDuocHeight} from '../benDuocLayout'
 import {createBenDuocArchitecture} from './benDuocArchitecture'
-import {createRigActor} from './r2Actors'
+import {createRigActor,R2_CHAR_FILES} from './r2Actors'
+import {preload,roomEnvironment} from './r2Assets'
+import {prepareMemorialPortrait} from './benDuocPortrait'
 import {mergeStaticDescendants} from '../worldBatching'
 
+export async function prepareMemorial(){await Promise.all([preload({chars:R2_CHAR_FILES}),prepareMemorialPortrait()])}
+
 /** Contemporary Bến Dược, photo-informed and compressed for exploration, not a measured digital twin. */
-export function buildMemorial(scene:T.Scene,kit:Kit):ZoneEnv & {hands:()=>T.Vector3|null} {
+export function buildMemorial(scene:T.Scene,kit:Kit,renderer?:T.WebGLRenderer):ZoneEnv & {hands:()=>T.Vector3|null} {
+ if(renderer)scene.environment=roomEnvironment(renderer).texture
  scene.background=new T.Color('#b5d4df');scene.fog=new T.Fog('#c4dad9',32,88)
  const {floor,stele,bench,box,cyl,orb,mat,sign}=createBenDuocArchitecture(scene,kit)
  const sun=new T.DirectionalLight('#fff0d3',2);sun.position.set(-7,14,8);scene.add(sun)
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-20,right:20,top:22,bottom:-20,near:.5,far:65});sun.shadow.bias=-.0004;sun.shadow.normalBias=.025;sun.target.position.set(0,0,-5);scene.add(sun.target)
  scene.add(new T.HemisphereLight('#f0f3e5','#82715d',1.5))
- const warm=new T.PointLight('#ffd295',10,14,2);warm.position.set(0,3,-11);scene.add(warm)
+ const warm=new T.PointLight('#ffe4b5',16,14,2);warm.position.set(0,4.1,-11);scene.add(warm)
  const stone=mat('#aaa38f'),bronze=kit.std('#8b6b39',{metalness:.55,roughness:.4}),green=mat('#4c743d'),ivory=mat('#f3e4ad')
  const flowers=box([1.2,.13,.75],[-2,1.22,-9],stone);box([.35,.7,.4],[-2,.85,-9],stone)
  const fruits=box([1.2,.13,.75],[2,1.22,-9],stone);box([.35,.7,.4],[2,.85,-9],stone)
