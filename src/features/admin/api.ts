@@ -1148,6 +1148,9 @@ export const adminApi = {
   updateOrgMemberRole: (orgId: string, userId: string, orgRole: string) =>
     getData<string>(httpClient.patch(`/api/admin/organizations/${orgId}/members/${userId}`, { orgRole })),
 
+  removeOrgMember: (orgId: string, userId: string) =>
+    getData<null>(httpClient.delete(`/api/admin/organizations/${orgId}/members/${userId}`)),
+
   exportOrgRosterCsv: async (orgId: string) => {
     const res = await httpClient.get<Blob>(`/api/admin/organizations/${orgId}/roster/export.csv`, {
       responseType: 'blob',
