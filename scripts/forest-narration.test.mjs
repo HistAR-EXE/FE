@@ -1,0 +1,6 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createForestNarrator} from '../src/features/living-world/forestNarrator.ts'
+const setup=()=>{const tracks=[];const n=createForestNarrator(Object.fromEntries(Array.from({length:8},(_,i)=>[i+1,`${i+1}.mp3`])),()=>{},url=>{const listeners={};const t={src:url,paused:true,currentTime:0,volume:1,preload:'',play(){this.paused=false;return Promise.resolve()},pause(){this.paused=true},removeAttribute(){},load(){},addEventListener(k,f){listeners[k]=f},removeEventListener(k){delete listeners[k]},end(){listeners.ended?.()}};tracks.push(t);return t});return {n,tracks}}
+test('higher priority preempts; late reminders cannot interrupt safe/timeout; retry waits for timeout',()=>{const {n,tracks}=setup();n.say(1);n.say(2);assert.equal(tracks[0].paused,true);n.say(5);n.say(3);assert.equal(tracks.length,3);n.say(7);n.say(8);assert.equal(tracks.length,4);tracks.at(-1).end();assert.equal(tracks.at(-1).src,'8.mp3');n.close();assert.ok(tracks.every(t=>t.paused))})
+test('pause and mute retain position, canceled audio cannot release a stale retry',()=>{const {n,tracks}=setup();n.say(7);const t=tracks[0];t.currentTime=2;n.pause(true);assert.equal(t.paused,true);n.pause(false);assert.equal(t.currentTime,2);n.enable(false);assert.equal(t.paused,true);n.say(8);n.clear();t.end();assert.equal(tracks.length,1)})

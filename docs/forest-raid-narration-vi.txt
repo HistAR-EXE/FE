@@ -35,7 +35,7 @@ Khoảng 5–6 giây. Lời này có thể tiếp tục qua màn chuyển về t
 “Bạn đã trở về trạm an toàn. Đừng nản nhé. Hãy dùng cỗ máy, chọn bìa rừng và thử lại. Lần này, hãy chú ý lối mòn và lớp lá ngụy trang.”
 Khoảng 10–11 giây. Đợi lời báo hết giờ kết thúc rồi mới phát đoạn này.
 
-GHI CHÚ TÍCH HỢP PHIÊN SAU
-Hiện game đã có thông báo bằng chữ và âm thanh nền/hiệu ứng; các MP3 giọng đọc trên sẽ được gắn sau khi bạn gửi.
+GHI CHÚ TÍCH HỢP
+Đã gắn 1.mp3–8.mp3 do người dùng cung cấp theo thứ tự tám đoạn trên; thông báo bằng chữ vẫn hiển thị đồng thời.
 Không phát chồng các câu thoại. Ưu tiên: hết giờ > đã xuống hầm > phát hiện nắp > 10 giây > 30 giây > cảnh báo ban đầu > mở cảnh.
 Hủy câu đang chờ khi rời bìa rừng. Không đọc lại mỗi giây trên đồng hồ. Tạm dừng giọng khi ẩn tab và giữ quyền tắt âm của người chơi.
