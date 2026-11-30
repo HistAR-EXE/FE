@@ -1,0 +1,22 @@
+import {chromium,expect} from '@playwright/test'
+const browser=await chromium.launch({channel:'chrome',headless:true})
+try{
+ const page=await browser.newPage()
+ await page.addInitScript(()=>{const Native=window.Audio;window.Audio=class extends Native{constructor(...args){super(...args);window.testMusic=this}};localStorage.setItem('timelens-player-character:v1:guest','female')})
+ await page.goto('http://127.0.0.1:5173/living-world')
+ const consent=page.getByTestId('consent-decline');if(await consent.isVisible())await consent.click()
+ await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.readiness==='ready',null,{timeout:90000})
+ await page.getByRole('button',{name:'Menu',exact:true}).click()
+ await page.getByRole('button',{name:'Bật nhạc hành trình',exact:true}).click()
+ await expect(page.getByRole('button',{name:'Tắt nhạc hành trình',exact:true})).toHaveAttribute('aria-pressed','true')
+ await page.waitForFunction(()=>window.testMusic?.currentTime>1)
+ const initial=await page.evaluate(()=>({src:window.testMusic.src,time:window.testMusic.currentTime,loop:window.testMusic.loop,volume:window.testMusic.volume}))
+ expect(initial.loop).toBe(true);expect(initial.src).toContain('valiant-awakening');expect(initial.volume).toBeLessThan(.31)
+ await page.getByRole('button',{name:'Về trạm (hiện tại)',exact:true}).click()
+ await page.waitForTimeout(3000)
+ expect(await page.evaluate(()=>window.testMusic.currentTime)).toBeGreaterThan(initial.time)
+ await page.getByRole('button',{name:'Menu',exact:true}).click()
+ await page.getByRole('button',{name:'Tắt nhạc hành trình',exact:true}).click()
+ expect(await page.evaluate(()=>window.testMusic.paused)).toBe(true)
+ console.log('PASS: real MP3 playback, looping, continuity across scenes, pause')
+}finally{await browser.close()}
