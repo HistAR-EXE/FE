@@ -21,6 +21,7 @@ import { AdminInfoHint } from '../components/admin/AdminInfoHint'
 import { useAdminChartAnimation } from '../components/admin/adminChartMotion'
 import { AdminEmptyState, AdminErrorState, AdminLoading } from '../components/admin/AdminAsyncState'
 import { AdminModal } from '../components/admin/AdminModal'
+import { AdminConfirmDialog } from '../components/admin/AdminConfirmDialog'
 import { AdminPagination } from '../components/admin/AdminPagination'
 import { MaterialIcon } from '../components/ui/MaterialIcon'
 import {
@@ -272,6 +273,8 @@ export function AdminBillingPage() {
   const [customRevenueRequest, setCustomRevenueRequest] = useState(0)
   const [chartView, setChartView] = useState<ChartView>('area')
   const [expandedLeadIds, setExpandedLeadIds] = useState<string[]>([])
+  const [inquiryToDelete, setInquiryToDelete] = useState<AdminB2b2cInquiry | null>(null)
+  const [deletingInquiry, setDeletingInquiry] = useState(false)
   const [pipelineView, setPipelineView] = useState<PipelineView>('kanban')
   const [paymentFacets, setPaymentFacets] = useState<PaymentFacetCounts>({
     all: 0,
@@ -623,7 +626,7 @@ export function AdminBillingPage() {
   }
 
   const deleteInquiry = async (item: AdminB2b2cInquiry) => {
-    if (!window.confirm(`Xóa vĩnh viễn yêu cầu "${item.siteName}"? Không thể hoàn tác.`)) return
+    setDeletingInquiry(true)
     try {
       await adminApi.deleteB2b2cInquiry(item.id)
       if (userId && typeof sessionStorage !== 'undefined') {
@@ -631,10 +634,13 @@ export function AdminBillingPage() {
       }
       setExpandedLeadIds((current) => current.filter((id) => id !== item.id))
       showToast({ message: `Đã xóa yêu cầu "${item.siteName}".`, type: 'success' })
+      setInquiryToDelete(null)
       void loadInquiries()
       void loadPipeline()
     } catch (cause) {
       showToast({ message: getFriendlyErrorMessage(cause, 'quest'), type: 'error' })
+    } finally {
+      setDeletingInquiry(false)
     }
   }
 
@@ -1751,7 +1757,7 @@ export function AdminBillingPage() {
                                 <button
                                   type="button"
                                   data-lead-control
-                                  onClick={() => void deleteInquiry(item)}
+                                  onClick={() => setInquiryToDelete(item)}
                                   className="inline-flex items-center gap-1 rounded px-2 py-1 font-label-sm text-label-sm text-error hover:bg-error/10"
                                 >
                                   <MaterialIcon name="delete" className="text-[14px]" />
@@ -1888,7 +1894,7 @@ export function AdminBillingPage() {
                             <button
                               type="button"
                               data-lead-control
-                              onClick={() => void deleteInquiry(item)}
+                              onClick={() => setInquiryToDelete(item)}
                               className="mt-2 inline-flex items-center gap-1 rounded px-2 py-1 text-sm text-error hover:bg-error/10"
                             >
                               <MaterialIcon name="delete" className="text-[14px]" />
@@ -2205,6 +2211,22 @@ export function AdminBillingPage() {
             </div>
           </div>
         </AdminModal>
+      )}
+      {inquiryToDelete && (
+        <AdminConfirmDialog
+          title="Xóa yêu cầu tư vấn"
+          message={
+            <>
+              Xóa vĩnh viễn yêu cầu <strong className="text-on-surface">{inquiryToDelete.siteName}</strong>
+              {inquiryToDelete.contactName ? ` của ${inquiryToDelete.contactName}` : ''}. Thao tác này không thể hoàn tác.
+            </>
+          }
+          confirmLabel="Xóa vĩnh viễn"
+          busyLabel="Đang xóa…"
+          busy={deletingInquiry}
+          onClose={() => setInquiryToDelete(null)}
+          onConfirm={() => void deleteInquiry(inquiryToDelete)}
+        />
       )}
     </section>
   )
