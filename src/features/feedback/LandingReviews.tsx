@@ -1,7 +1,7 @@
 import { ReviewPhotos } from './ReviewPhotos'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './landingReviews.css'
-import { feedbackApi, type Review } from './api'
+import { feedbackApi, topicLabels, type Review } from './api'
 
 /** Long reviews are clamped to a few lines so every card stays the same height; the reader can expand one. */
 function ReviewQuote({ text }: { text: string }) {
@@ -58,6 +58,9 @@ export function LandingReviews() {
         </div>
         <ReviewPhotos photos={review.photos} />
         <ReviewQuote text={review.comment.replace(/^\s*\[demo\]\s*/i, '').normalize('NFC')} />
+        {!!review.topics?.length && <ul className="tl-review-topics" aria-label="Chủ đề đánh giá">
+          {review.topics.map(topic => <li key={topic}>{topicLabels[topic] ?? topic}</li>)}
+        </ul>}
         <figcaption>
           <span className="tl-review-monogram" aria-hidden="true">{review.avatarUrl && <img src={review.avatarUrl} alt="" onError={e => { e.currentTarget.hidden = true }} />}{review.authorName?.trim().split(/\s+/).map(word => Array.from(word)[0]).filter((_, i, words) => i === 0 || i === words.length - 1).join('').toLocaleUpperCase('vi') || 'TL'}</span>
           <span>{review.authorName || 'Người dùng TimeLens'}<small>Gói {review.tier.toUpperCase() === 'FREE' ? 'miễn phí' : review.tier.toUpperCase() === 'PREMIUM' ? 'Premium' : review.tier}</small></span>

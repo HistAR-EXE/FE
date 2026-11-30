@@ -7,7 +7,7 @@ export const topicLabels = {
   payment: 'Thanh toán', pricing: 'Giá và quyền lợi', access: 'Kích hoạt gói', other: 'Khác',
 }
 export type Topic = keyof typeof topicLabels
-export type Review = { photos?: string[]; avatarUrl?: string | null; authorName?: string | null; tier: string; rating: number; comment: string }
+export type Review = { photos?: string[]; avatarUrl?: string | null; authorName?: string | null; tier: string; rating: number; comment: string; topics?: Topic[] }
 export type FeedbackEntry = Review & {
   userId: string; submissionId: string; topics: Topic[]; publicConsent: boolean; published: boolean; createdAt: string; source: string
 }
