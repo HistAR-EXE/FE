@@ -1228,6 +1228,9 @@ export const adminApi = {
       httpClient.patch(`/api/admin/b2b2c-inquiries/${id}`, { status, adminNotes }),
     ),
 
+  deleteB2b2cInquiry: (id: string) =>
+    getData<null>(httpClient.delete(`/api/admin/b2b2c-inquiries/${id}`)),
+
   createB2bInvoice: (body: {
     orgName?: string | null
     planType: string
