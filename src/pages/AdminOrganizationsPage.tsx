@@ -712,6 +712,23 @@ export function AdminOrganizationsPage() {
     }
   }
 
+  const removeMember = async (member: OrgRosterMember) => {
+    if (!orgId) return
+    const label = member.displayName || member.email
+    if (!window.confirm(`Xóa ${label} khỏi tổ chức? Tài khoản vẫn được giữ, chỉ mất quyền lợi của tổ chức.`)) return
+    setRoleSavingId(member.userId)
+    try {
+      await adminApi.removeOrgMember(orgId, member.userId)
+      setSelectedIds((current) => current.filter((id) => id !== member.userId))
+      showToast({ message: `Đã xóa ${label} khỏi tổ chức.`, type: 'success' })
+      loadDetails()
+    } catch (cause) {
+      showToast({ message: getFriendlyErrorMessage(cause, 'quest'), type: 'error' })
+    } finally {
+      setRoleSavingId(null)
+    }
+  }
+
   const toggleMember = (userId: string) =>
     setSelectedIds((current) =>
       current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId],
@@ -1538,6 +1555,18 @@ export function AdminOrganizationsPage() {
                                         <option value="teacher">Giáo viên</option>
                                         <option value="admin">Quản trị viên</option>
                                       </select>
+                                    )}
+                                    {member.orgRole.toLowerCase() !== 'owner' && (
+                                      <button
+                                        type="button"
+                                        onClick={() => void removeMember(member)}
+                                        disabled={saving || roleSavingId === member.userId}
+                                        aria-label={`Xóa ${member.displayName || member.email} khỏi tổ chức`}
+                                        className="mx-auto mt-1.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-label-sm text-code-sm text-error hover:bg-error/10 disabled:opacity-50"
+                                      >
+                                        <MaterialIcon name="person_remove" className="text-[14px]" />
+                                        Xóa khỏi tổ chức
+                                      </button>
                                     )}
                                   </td>
                                   <td className="px-3 py-3 text-center">
