@@ -2,6 +2,35 @@
 .review-photos > div { position:relative; }
 .review-photos > div img { width:56px; height:56px; border-radius:8px; object-fit:cover; }
 .review-photo-remove { position:absolute; top:-4px; right:-3px; background:white; border:1px solid #aaa; border-radius:50%; width:24px; height:24px; }
-.review-photos dialog { margin:auto; max-width:92vw; max-height:90vh; padding:1rem; background:white; color:#20324b; border-radius:12px; }
-.review-photos dialog img { display:block; max-height:75vh; max-width:85vw; object-fit:contain; }
-.review-photos dialog::backdrop { background:#142030aa; }
+
+/* Lightbox */
+.review-photos dialog.review-lightbox {
+  box-sizing:border-box; margin:auto; width:min(92vw, 72rem); max-width:none; max-height:none; padding:3.25rem 3.75rem 1rem;
+  border:0; border-radius:16px; background:#0f1a2a; color:#f4f1e8; overflow:visible;
+}
+.review-photos dialog.review-lightbox::backdrop { background:#0b1420d9; }
+.review-lightbox-stage { margin:0; display:flex; flex-direction:column; align-items:center; gap:.6rem; }
+.review-lightbox-stage img { display:block; max-width:100%; max-height:70vh; object-fit:contain; border-radius:10px; user-select:none; -webkit-user-drag:none; }
+.review-lightbox-stage figcaption { font:600 .85rem/1 system-ui, sans-serif; color:#c9d3df; letter-spacing:.04em; }
+.review-lightbox button { font-family:system-ui, sans-serif; cursor:pointer; }
+.review-lightbox-close {
+  position:absolute; top:.6rem; right:.6rem; width:2.5rem; height:2.5rem; display:grid; place-items:center;
+  border:0; border-radius:50%; background:#ffffff1f; color:#fff; font-size:1.7rem; line-height:1;
+}
+.review-lightbox-close:hover { background:#ffffff38; }
+.review-lightbox-nav {
+  position:absolute; top:50%; translate:0 -50%; width:2.75rem; height:2.75rem; display:grid; place-items:center;
+  border:0; border-radius:50%; background:#ffffffe6; color:#132e48; font-size:2rem; line-height:1; box-shadow:0 4px 14px #0006;
+}
+.review-lightbox-nav:hover { background:#fff; }
+.review-lightbox-nav.is-prev { left:.5rem; }
+.review-lightbox-nav.is-next { right:.5rem; }
+.review-lightbox-dots { display:flex; justify-content:center; gap:.45rem; margin-top:.75rem; }
+.review-lightbox-dots button { padding:0; border:2px solid transparent; border-radius:8px; background:none; opacity:.55; }
+.review-lightbox-dots button[aria-current="true"] { border-color:#e8a600; opacity:1; }
+.review-lightbox-dots img { display:block; width:52px; height:52px; object-fit:cover; border-radius:6px; }
+.review-lightbox :is(button):focus-visible { outline:3px solid #e8a600; outline-offset:2px; }
+@media (max-width:640px) {
+  .review-photos dialog.review-lightbox { width:96vw; padding:3rem .75rem .75rem; }
+  .review-lightbox-nav { width:2.4rem; height:2.4rem; font-size:1.7rem; top:auto; bottom:4.6rem; translate:none; }
+}
