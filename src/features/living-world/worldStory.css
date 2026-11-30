@@ -374,7 +374,7 @@
 }
 
 .lw-dialog-machine .lw-p2-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .lw-dialog-machine .lw-p2-list button:first-child {
@@ -477,4 +477,9 @@
 .lw-game[data-hints="off"] .lw-scene-label.lw-nearby-vent {
   visibility: visible;
   opacity: 1;
+}
+
+@media (max-width: 600px) {
+ .lw-dialog-machine .lw-p2-list { grid-template-columns: 1fr; }
+ .lw-dialog-machine .lw-p2-list button { min-height: 58px; }
 }

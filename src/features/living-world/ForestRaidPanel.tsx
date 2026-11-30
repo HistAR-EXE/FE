@@ -1,0 +1,6 @@
+import type {RaidPhase} from './forestRaid'
+import './forestRaid.css'
+export function ForestRaidPanel({phase,remaining,message,paused,muted,onMute}:{phase:RaidPhase;remaining:number;message:string;paused:boolean;muted:boolean;onMute:()=>void}){
+ if(phase==='SHELTERED'||phase==='RETURN')return null
+ return <section className="lw-forest-raid" data-phase={phase} aria-label="Tìm nơi trú ẩn"><div className="lw-raid-top"><b>{phase==='CALM'?'Bìa rừng · lần theo dấu cửa':phase==='SEARCH'?'TÌM NẮP HẦM TRÚ ẨN':'TÍN HIỆU KHẨN CẤP'}</b>{phase==='SEARCH'&&<strong role="timer" aria-label="Thời gian tìm nắp hầm" aria-live="off">{String(Math.floor(remaining/60)).padStart(2,'0')}:{String(remaining%60).padStart(2,'0')}</strong>}</div><p role="status" aria-live="polite"><b>Chrono:</b> {message}</p>{phase==='SEARCH'&&<><progress max="60" value={remaining} aria-label="Thời gian còn lại"/><p className="lw-small">Máy bay, tiếng súng và pháo đang tiến gần · âm thanh mô phỏng.</p></>}{paused&&<p>Tạm dừng · đóng bảng để tiếp tục.</p>}<button type="button" aria-pressed={!muted} onClick={onMute}>{muted?'Bật âm thanh biến cố':'Tắt âm thanh biến cố'}</button><small>Tình huống game hư cấu, không tái hiện một trận đánh cụ thể.</small></section>
+}

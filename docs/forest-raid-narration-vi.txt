@@ -1,0 +1,41 @@
+TIMELENS — KỊCH BẢN THU ÂM: DẤU CỬA GIỮA RỪNG
+Giọng Chrono: rõ, ấm, nhanh vừa phải. Khi báo động tăng nhịp và độ dứt khoát, không hét. Không thêm nhạc hoặc tiếng nổ vào file giọng; game sẽ phối âm riêng.
+Mỗi đoạn xuất thành một MP3 riêng. Chừa khoảng 0,2 giây đầu/cuối. Các mốc là thời gian chơi thực, tạm dừng khi Menu mở hoặc tab bị ẩn.
+Tình huống hư cấu giáo dục, không phải lời chứng hoặc tái hiện một trận đánh có thật.
+
+01_forest_arrival.mp3 — bắt đầu vào bìa rừng, trong 10 giây đầu.
+“Chúng ta đã tới bìa rừng Củ Chi. Hãy quan sát lối mòn và lớp lá dưới chân. Có những dấu vết rất nhỏ đang chờ bạn nhận ra.”
+Đọc điềm tĩnh, khoảng 8–9 giây.
+
+02_forest_warning.mp3 — giây thứ 11; bắt đầu đồng hồ 60 giây.
+“Cảnh báo! Phát hiện máy bay cùng tiếng súng đang tiến gần. Một cuộc càn quét đang diễn ra trong khu vực. Bạn có sáu mươi giây để tìm nắp hầm ngụy trang. Hãy lần theo lối mòn, quan sát mảng lá khác màu, gạt lớp lá, mở nắp và chui xuống trú ẩn!”
+Đọc gấp nhưng rõ, khoảng 17–20 giây.
+
+03_forest_thirty.mp3 — đồng hồ còn 30 giây.
+“Còn ba mươi giây! Đừng chạy theo lối mòn ra khoảng trống. Hãy tìm mảng lá khác màu và mép nắp hầm dưới đất!”
+Đọc dứt khoát, khoảng 8–9 giây.
+
+04_forest_ten.mp3 — đồng hồ còn 10 giây.
+“Chỉ còn mười giây! Máy bay đã đến gần. Nhanh chóng mở nắp hầm và chui xuống!”
+Đọc khẩn trương, khoảng 5–6 giây; không kéo dài qua thời điểm hết giờ.
+
+05_hatch_found.mp3 — khi phát hiện và bắt đầu gạt lá (sự kiện, không theo đồng hồ).
+“Đúng rồi, nắp hầm ở đây! Gạt lớp lá, nhấc nắp và chui xuống ngay!”
+Khoảng 4–5 giây. Có thể cắt ngang lời nhắc 30 giây; lời báo hết giờ luôn được ưu tiên.
+
+06_sheltered.mp3 — khi đã sang tầng 1; hủy các lời cảnh báo còn chờ.
+“Bạn đã xuống hầm an toàn. Hãy giữ bình tĩnh và đi theo lối hầm. Muốn xuống tầng ba, chúng ta phải đi qua tầng hai.”
+Đọc chậm và dịu lại, khoảng 8–9 giây.
+
+07_forest_timeout.mp3 — khi đồng hồ về 00:00, hiệu ứng nổ mô phỏng.
+“Hết thời gian! Tín hiệu không gian đang được thu hồi. An Miên sẽ đưa bạn trở về trạm.”
+Khoảng 5–6 giây. Lời này có thể tiếp tục qua màn chuyển về trạm; phối giảm tiếng nổ để lời không bị chìm.
+
+08_station_retry.mp3 — sau khi trở về trạm (giọng An Miên, dịu và vững).
+“Bạn đã trở về trạm an toàn. Đừng nản nhé. Hãy dùng cỗ máy, chọn bìa rừng và thử lại. Lần này, hãy chú ý lối mòn và lớp lá ngụy trang.”
+Khoảng 10–11 giây. Đợi lời báo hết giờ kết thúc rồi mới phát đoạn này.
+
+GHI CHÚ TÍCH HỢP PHIÊN SAU
+Hiện game đã có thông báo bằng chữ và âm thanh nền/hiệu ứng; các MP3 giọng đọc trên sẽ được gắn sau khi bạn gửi.
+Không phát chồng các câu thoại. Ưu tiên: hết giờ > đã xuống hầm > phát hiện nắp > 10 giây > 30 giây > cảnh báo ban đầu > mở cảnh.
+Hủy câu đang chờ khi rời bìa rừng. Không đọc lại mỗi giây trên đồng hồ. Tạm dừng giọng khi ẩn tab và giữ quyền tắt âm của người chơi.

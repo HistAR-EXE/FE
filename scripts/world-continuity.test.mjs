@@ -12,7 +12,7 @@ test('every route has a safe reachable approach, and signposts never share a pos
  const {worldRoutes}=await import('../src/features/living-world/worldContinuity.ts')
  const {planPath,isSafeWorldPoint}=await import('../src/features/living-world/worldModel.ts')
  for(const r of worldRoutes){assert.ok(isSafeWorldPoint(r.spawn,r.to),r.id);assert.ok(planPath([0,2],r.approach,r.from).length>0,r.id)}
- for(const zone of new Set(worldRoutes.map(r=>r.from))){const routes=worldRoutes.filter(r=>r.from===zone);assert.equal(new Set(routes.map(r=>r.at.join(','))).size,routes.length)}
+ for(const zone of new Set(worldRoutes.map(r=>r.from))){const routes=worldRoutes.filter(r=>r.from===zone&&r.target!=='MACHINE');assert.equal(new Set(routes.map(r=>r.at.join(','))).size,routes.length)}
 })
 test('resume and offline display caches isolate owners, reject bad poses and cannot acknowledge business actions',async()=>{
  const memory=new Map(),session=new Map()

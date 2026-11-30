@@ -79,22 +79,22 @@ export function buildStation(scene:T.Scene,kit:Kit,renderer:T.WebGLRenderer):Sta
  const machine=new T.Group();scene.add(machine);machine.add(V,gang)
  const con=new T.Group();con.position.set(0,0,-1.15);machine.add(con)
  cyl(.28,.36,1,metalD,[0,.5,0],con,[0,0,0],8)
- const screen=canvasTexture(512,320,(x,w,h)=>{x.fillStyle='#071820';x.fillRect(0,0,w,h);x.fillStyle='#7fd6ff';x.font='600 30px sans-serif';x.fillText('MỐC ĐÍCH: 01/1967',24,56);x.fillStyle='#e6b07a';x.fillText('CỦ CHI · TÁI DỰNG',24,104);x.strokeStyle='rgba(127,214,255,.6)';x.lineWidth=3;x.strokeRect(24,140,w-48,60);x.fillStyle='rgba(255,255,255,.75)';x.font='22px sans-serif';x.fillText('Đặt tay để khởi động',40,180);x.fillText('Bối cảnh tái dựng · không phải ghi chép',24,250)});kit.track(screen)
+ const screen=canvasTexture(512,320,(x,w,h)=>{x.fillStyle='#071820';x.fillRect(0,0,w,h);x.fillStyle='#7fd6ff';x.font='600 30px sans-serif';x.fillText('CỔNG DU HÀNH',24,56);x.fillStyle='#e6b07a';x.fillText('CHỌN ĐỊA ĐIỂM',24,104);x.strokeStyle='rgba(127,214,255,.6)';x.lineWidth=3;x.strokeRect(24,140,w-48,60);x.fillStyle='rgba(255,255,255,.75)';x.font='22px sans-serif';x.fillText('Chọn nơi bạn muốn đến',40,180);x.fillText('Bối cảnh tái dựng · không phải ghi chép',24,250)});kit.track(screen)
  const screenMat=std({color:'#000',emissive:'#fff',emissiveMap:screen,emissiveIntensity:.8})
  box(.9,.56,.05,screenMat,[0,1.18,.05],con,[-.55,0,0]);box(.96,.62,.04,dark,[0,1.17,.02],con,[-.55,0,0])
  const palmMat=glow('#ffb070',.6);const palm=new T.Mesh(kit.track(new T.CircleGeometry(.11,32)),palmMat);palm.rotation.x=-Math.PI/2+.55;palm.position.set(0,1.02,.32);con.add(palm)
 
  // ---- P2 time axis: a holographic dial that unfolds over the console when the player opens it (FINAL Baseline 8.1) ----
- // Nodes: 01/1967 (open, amber) + three locked marks (1948/1968/1975 — shown as locked, content not verified, §3.5).
+ // Surface destination labels mirror the one-step console; no era selection.
  const dial=new T.Group();dial.position.set(0,2.3,-.75);dial.rotation.x=-.12;dial.scale.setScalar(.001);dial.visible=false;machine.add(dial)
  const dialMat=kit.track(new T.MeshBasicMaterial({color:'#9fe4ff',transparent:true,opacity:.95,depthWrite:false}))
  dial.add(new T.Mesh(kit.track(new T.TorusGeometry(.46,.014,8,96)),dialMat),new T.Mesh(kit.track(new T.TorusGeometry(.3,.004,6,96)),dialMat))
  const eraNodes:{id:string;mesh:T.Mesh;open:boolean}[]=[]
  const nodeLabel=(text:string,open:boolean)=>{const t=kit.track(canvasTexture(256,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.font=(open?'700 34px':'500 28px')+' sans-serif';x.textAlign='center';x.fillStyle=open?'#ffcf8a':'rgba(160,200,215,.75)';x.fillText(text,w/2,44)}));const sp=new T.Sprite(kit.track(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false})));sp.scale.set(.3,.075,1);return sp}
- ;([['1967-01','01/1967',true,Math.PI/2],['1948','1948 · khóa',false,Math.PI*1.1],['1968','1968 · khóa',false,Math.PI*1.55],['1975','1975 · khóa',false,-Math.PI*.1]] as const).forEach(([id,text,open,a])=>{
+ ;(['Bìa rừng','Xóm nghề','Đồng ruộng','Sân chung','Bến Dược'] as const).forEach((text,i)=>{const id=String(i),open=true,a=Math.PI/2+i*Math.PI*2/5;
   const m=new T.Mesh(kit.geo('r2-p2-node-'+(open?'o':'l'),()=>new T.SphereGeometry(open?.045:.03,16,12)),open?glow('#ffb070',1.6):std({color:'#3a4a52',emissive:'#203038',emissiveIntensity:.4}));m.position.set(Math.cos(a)*.46,Math.sin(a)*.46,0);dial.add(m)
   const l=nodeLabel(text,open);l.position.set(Math.cos(a)*.66,Math.sin(a)*.62,0);dial.add(l);eraNodes.push({id,mesh:m,open})})
- const sitePin=nodeLabel('Bến Dược · site tham chiếu',true);sitePin.scale.set(.5,.125,1);sitePin.position.set(0,-.12,0);sitePin.visible=false;dial.add(sitePin)
+ const sitePin=nodeLabel('Địa điểm',true);sitePin.scale.set(.5,.125,1);sitePin.position.set(0,-.12,0);sitePin.visible=false;dial.add(sitePin)
  let dialOpen=0
 
  // ---- operations desk (An Miên) ----
@@ -137,7 +137,7 @@ export function buildStation(scene:T.Scene,kit:Kit,renderer:T.WebGLRenderer):Sta
   // the machine powers up only when it is activated (P2 confirmed → departure), not when the console sheet is merely open
   const want=st.working||(st.active==='MACHINE'&&!st.p2)?1:0;power+=(want-power)*Math.min(1,dt*(want?1.4:.8))
   const p2=st.p2&&st.p2!=='OFF'?st.p2:null;dialOpen+=((p2?1:0)-dialOpen)*(st.reduced?1:Math.min(1,dt*4));dial.visible=dialOpen>.02;dial.scale.setScalar(Math.max(.001,dialOpen*1.8))
-  if(dial.visible){dial.rotation.z=st.reduced?0:Math.sin(t*.3)*.04;for(const n of eraNodes)if(n.open)n.mesh.scale.setScalar(st.p2Era===n.id?1.25+(st.reduced?0:Math.sin(t*5)*.15):1);sitePin.visible=p2==='CONFIRM'}
+  if(dial.visible){dial.rotation.z=st.reduced?0:Math.sin(t*.3)*.04;for(const n of eraNodes)if(n.open)n.mesh.scale.setScalar(st.p2Era===n.id?1.25+(st.reduced?0:Math.sin(t*5)*.15):1);sitePin.visible=p2==='SITE'}
   coreMat.emissiveIntensity=1.2+power*3.5;seamMat.emissiveIntensity=.8+power*2.5;innerMat.emissiveIntensity=.6+power*2.4;markMat.emissiveIntensity=.15+power*.9;palmMat.emissiveIntensity=.6+power*2+(st.reduced?0:Math.sin(t*4)*.2*(1-power))
   coreLight.intensity=3+power*10;veilMat.uniforms.power.value=power;veilMat.uniforms.time.value=st.reduced?0:t
   spin+=dt*(st.reduced?0:.05+power*1.6);ring.rotation.z=spin

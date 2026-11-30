@@ -12,6 +12,7 @@ export const worldRoutes:WorldRoute[]=[
  // Prologue P5: the Story (and Memory) journey lands in S1 (Q1). S2 stays a valid Free Exploration shortcut.
  {...route('TIME_OUT','S0','S1','Củ Chi01/1967 · bìa rừng','TEMPORAL_PORTAL'),target:'MACHINE'},
  {...route('TIME_OUT_FREE','S0','S2','Củ Chi1967 · góc lao động (khám phá tự do)','TEMPORAL_PORTAL',-1),target:'MACHINE'},
+ ...(['S3','S4','S5'] as Zone[]).map(z=>({...route('TIME_SITE_'+z,'S0',z,'Đến '+z,'TEMPORAL_PORTAL'),target:'MACHINE',spawn:(z==='S5'?[0,6.5]:[0,2]) as Point})),
  route('FOREST_LABOR','S1','S2','Theo lối mòn về xóm','THEMATIC_SCENE'),
  route('FOREST_ENTRANCE','S1','L1-A','Chui xuống · lối xuống phục dựng','THEMATIC_SCENE',-1),
  route('ENTRANCE_SURFACE','L1-A','S1','Leo lên bìa rừng','THEMATIC_SCENE',-1),
@@ -61,6 +62,8 @@ for(const p of Object.values(passages)){
  if(!r){r=route(p.id,p.from as Zone,p.to as Zone,label,'THEMATIC_SCENE');worldRoutes.push(r)}
  const arrival=passageArrival(p.id);r.passage=p.id;r.type=p.truth;r.label=label;r.approach=[...p.at];r.at=[p.at[0]+p.out[0]*.6,p.at[1]+p.out[1]*.6];r.spawn=arrival.position;r.heading=arrival.heading
 }
+// Travel never skips a floor, and only the concealed forest hatch enters the underground.
+for(let i=worldRoutes.length-1;i>=0;i--){const r=worldRoutes[i];if((r.from.startsWith('L')&&r.to.startsWith('L')&&Math.abs(Number(r.from[1])-Number(r.to[1]))>1)||(r.from.startsWith('S')&&r.to.startsWith('L')&&r.id!=='FOREST_ENTRANCE'))worldRoutes.splice(i,1)}
 // LOCK §5/§8: "Về hiện tại" is FAST_RETURN — always available, independent of Q6, never an Epilogue.
 export const typeLabels={FAST_RETURN:'Về nhanh hiện tại · không phải Epilogue, không phụ thuộc Q6',THEMATIC_SCENE:'Chuyển cảnh chủ đề · không phải đường hầm khảo sát',TEMPORAL_PORTAL:'Cổng thời gian hư cấu · hiện tại ↔ khung1967',KNOWLEDGE_LINK:'Đổi góc nhìn mô hình diễn giải · không phải lối đi thật'}
 export const routesFrom=(zone:Zone)=>worldRoutes.filter(r=>r.from===zone)
@@ -90,7 +93,7 @@ export function nextRouteStep(from:Zone,to:Zone):WorldRoute|undefined{
  return routesFrom(from).find(r=>r.to===to&&playable(r))
 }
 /** Time-machine departure: Story/Memory → S1 (P5); Free Exploration → S2 shortcut. */
-export const timeRoute=(mode:string)=>worldRoutes.find(r=>r.id===(mode==='FREE'?'TIME_OUT_FREE':'TIME_OUT'))!
+export const timeRoute=(mode:string,destination?:Zone)=>worldRoutes.find(r=>r.from==='S0'&&r.target==='MACHINE'&&r.to===(destination??(mode==='FREE'?'S2':'S1')))!
 type Nav={version:1;zone:Zone;position:Point;heading:number;rice:number;last:'LEFT'|'RIGHT'|null;facts?:string[];callbackSeen?:boolean;mode?:string;q1?:string[];activities?:string[];synthesisDraft?:string[];modelCompared?:boolean;smokeDraft?:string[];memorial?:unknown;kitchenEcho?:unknown;epilogue?:unknown}
 const storage=(owner:string)=>owner==='guest'?sessionStorage:localStorage
 export function saveNavigation(owner:string,value:Nav){try{storage(owner).setItem('timelens-proof-nav:'+owner,JSON.stringify(value))}catch{/* Server checkpoint remains authoritative when storage is unavailable. */}}

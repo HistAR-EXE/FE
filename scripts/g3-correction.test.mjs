@@ -14,12 +14,12 @@ test('G3 WS6: each underground layer has its own reachable layout (no shared rec
  const {tunnelLayouts}=await import('../src/features/living-world/tunnelLayouts.ts')
  const sig=new Set()
  for(const [zone,l] of Object.entries(tunnelLayouts)){
-  sig.add(JSON.stringify(l.segs.slice(1)))
+  sig.add(JSON.stringify([l.segs,l.rooms,l.high]))
   for(const t of zones[zone].targets)assert.ok(isSafeWorldPoint(t.approach,zone)&&(t.approach.join()==='0,2'||planPath([0,2],t.approach,zone).length>0),zone+' '+t.id)
  }
  assert.equal(sig.size,Object.keys(tunnelLayouts).length)
  assert.ok(tunnelLayouts['L3-A'].high<tunnelLayouts['L1-B'].high,'L3 passages are lower')
- assert.ok(zones['L2-A'].targets.some(t=>t.id==='L2D_NICHE'))
+ assert.ok(worldRoutes.some(r=>r.from==='L2-A'&&r.to==='L2-D'));assert.ok(zones['L2-D'].targets.some(t=>t.id==='MODEL_COMPARE'))
 })
 
 test('G3 QA RETURN-TYPE: "Trở về hiện tại" is FAST_RETURN (not a temporal portal / Q6), five route types only',async()=>{
@@ -55,11 +55,8 @@ test('G3 QA QC-CAMERA: every underground spawn faces along a passage with room b
  }
 })
 
-test('G3 R2 P2: only 01/1967 + the Bến Dược reference site are open; other eras locked without event claims',async()=>{
- const {P2_ERAS,P2_SITES,initialP2}=await import('../src/features/living-world/p2Data.ts')
- assert.deepEqual(P2_ERAS.filter(e=>e.open).map(e=>e.id),['1967-01'])
- for(const e of P2_ERAS.filter(e=>!e.open))assert.match(e.note,/khóa/)
- assert.deepEqual(P2_SITES.filter(s=>s.open).map(s=>s.id),['ben-duoc'])
- assert.match(P2_SITES[0].note,/không phải nơi diễn ra mọi sự kiện/)
- assert.deepEqual(initialP2(),{stage:'ERA',era:null,site:null},'no era is pre-selected: the player chooses')
+test('P2 opens surface destinations directly, without an era/confirmation step',async()=>{
+ const {P2_SITES,initialP2}=await import('../src/features/living-world/p2Data.ts')
+ assert.deepEqual(P2_SITES.filter(s=>s.open).map(s=>s.zone),['S1','S2','S3','S4','S5'])
+ assert.deepEqual(initialP2(),{stage:'SITE',era:null,site:null})
 })

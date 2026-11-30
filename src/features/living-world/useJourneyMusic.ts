@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {createJourneyMusic} from './journeyMusic'
 import musicUrl from './assets/valiant-awakening.mp3?url'
 
-export function useJourneyMusic(quiet:boolean,memorial:boolean){
+export function useJourneyMusic(quiet:boolean,memorial:boolean,multiplier=1){
  const player=useRef<ReturnType<typeof createJourneyMusic>|null>(null),intent=useRef(true),start=useRef<(()=>void)|null>(null)
  const [enabled,setEnabled]=useState(true),[error,setError]=useState('')
  const [volume,setVolume]=useState(()=>{try{const raw=localStorage.getItem('timelens-music-volume');const v=raw===null ? .3 : Number(raw);return Number.isFinite(v)&&v>=0&&v<=1?v:.3}catch{return .3}})
@@ -30,11 +30,11 @@ export function useJourneyMusic(quiet:boolean,memorial:boolean){
   play()
   return()=>{active=false;intent.current=false;player.current=null;start.current=null;document.removeEventListener('visibilitychange',visible);document.removeEventListener('pointerdown',play,true);document.removeEventListener('keydown',play,true);media.removeEventListener('error',failed);p.close()}
  },[])
- useEffect(()=>{player.current?.volume(volume,quiet,memorial);try{localStorage.setItem('timelens-music-volume',String(volume))}catch{/* Optional device preference. */}},[volume,quiet,memorial])
+ useEffect(()=>{player.current?.volume(volume*multiplier,quiet,memorial);try{localStorage.setItem('timelens-music-volume',String(volume))}catch{/* Optional device preference. */}},[volume,quiet,memorial,multiplier])
  const toggle=()=>{
   const p=player.current;if(!p)return
   if(intent.current){intent.current=false;p.pause();setEnabled(false);setError('');return}
-  intent.current=true;setEnabled(true);setError('');p.volume(volume,quiet,memorial);start.current?.()
+  intent.current=true;setEnabled(true);setError('');p.volume(volume*multiplier,quiet,memorial);start.current?.()
  }
  return {enabled,volume,setVolume,error,toggle}
 }
