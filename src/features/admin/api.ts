@@ -1372,6 +1372,8 @@ export const adminApi = {
 
   listNarrativePilots: (query: { page?: number; size?: number; q?: string; reviewStatus?: string; rolloutState?: string; locationId?: string; sort?: string } = {}) =>
     getPageData<NarrativePilotAdmin>(httpClient.get('/api/admin/narrative-investigations', { params: query })),
+  moveNarrativePilotToTrash: (questId: string, reason: string) =>
+    getData<null>(httpClient.delete(`/api/admin/narrative-investigations/${questId}`, { data: { reason } })),
   narrativeDetail: (questId: string) =>
     getData<NarrativePilotDetail>(httpClient.get(`/api/admin/narrative-investigations/${questId}`)),
   narrativeReadiness: (questId: string, draftVersion?: number | null) =>

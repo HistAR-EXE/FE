@@ -536,6 +536,29 @@ export function AdminNarrativePilotsPage() {
       setWorking(null);
     }
   };
+  const moveToTrash = async () => {
+    if (!detail) return;
+    const reason = window.prompt(
+      `Chuyển kịch bản "${detail.questTitle}" vào Thùng rác? Có thể khôi phục lại từ Thùng rác.\nNhập lý do (ít nhất 10 ký tự):`,
+      "Kịch bản nội bộ, không dùng trên production",
+    );
+    if (reason === null) return;
+    if (reason.trim().length < 10) {
+      showToast({ message: "Lý do cần ít nhất 10 ký tự.", type: "error" });
+      return;
+    }
+    setWorking("trash");
+    try {
+      await adminApi.moveNarrativePilotToTrash(detail.questId, reason.trim());
+      showToast({ message: `Đã chuyển "${detail.questTitle}" vào Thùng rác.`, type: "success" });
+      setSelectedQuestId(null);
+      loadList();
+    } catch (error) {
+      handleMutationError(error);
+    } finally {
+      setWorking(null);
+    }
+  };
   const setTab = (tab: Tab) =>
     setSearchParams((current) => {
       const next = new URLSearchParams(current);
@@ -916,6 +939,18 @@ export function AdminNarrativePilotsPage() {
                           className="ops-btn-primary disabled:opacity-50"
                         >
                           {working === "create" ? "Đang tạo…" : "Tạo bản nháp"}
+                        </button>
+                      )}
+                      {rolloutState !== "ACTIVE" && (
+                        <button
+                          type="button"
+                          onClick={() => void moveToTrash()}
+                          disabled={Boolean(working)}
+                          title="Chuyển quest của kịch bản này vào Thùng rác (có thể khôi phục)"
+                          className="inline-flex items-center gap-1 rounded-full border border-error/40 px-3 py-2 font-label-md text-label-md text-error hover:bg-error/10 disabled:opacity-50"
+                        >
+                          <MaterialIcon name="delete" className="text-[16px]" />
+                          {working === "trash" ? "Đang xóa…" : "Xóa"}
                         </button>
                       )}
                       {rolloutActions.map((action) => {
