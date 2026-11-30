@@ -1,3 +1,4 @@
+import {benDuocTargets,benDuocWalkable} from './benDuocLayout'
 export type Point = [number, number]
 import {routesFrom} from './worldContinuity'
 import {tunnelLayouts,isTunnelZone,inLayout,isQuestTarget} from './tunnelLayouts'
@@ -11,12 +12,7 @@ export const factLabels:Record<string,string>={Q1_TRAIL_OBSERVED:'Lối mòn d�
 Object.assign(factLabels,{KITCHEN_HEARTH_INSPECTED:'Công việc quanh bữa ăn',KITCHEN_SMOKE_INSPECTED:'Mô hình dẫn khói',KITCHEN_SMOKE_PATH_CORRECT:'Đường khói qua rãnh và khoang phân tán',KITCHEN_MEANING_CONFIRMED:'Bếp gắn với bữa ăn cộng đồng',WATER_STORAGE_INSPECTED:'Vật dụng trữ nước',WATER_USES_CONNECTED:'Nước cho nhiều nhu cầu',MEDICAL_PREPARATION_INSPECTED:'Chuẩn bị cho việc chăm sóc',MEDICAL_SUPPORT_CONNECTED:'Sự hỗ trợ giữa con người',CARE_MEANING_CONFIRMED:'Nước và chăm sóc duy trì cộng đồng',KITCHEN_CARE_REFLECTED:'Nhìn lại bếp sau khi hiểu chăm sóc',MS_SYNTHESIS_COMPLETE:'Một cộng đồng hiện ra'})
 const m2TargetsFor=(z:'S2'|'S3'|'S4'):Target[]=>Object.values(m2SurfaceTargets).filter(t=>t.zone===z).map(t=>({id:t.id,label:t.label,at:t.at,approach:t.approach,description:t.description}))
 export const zones: Record<Zone, { title: string; targets: Target[] }> = {
- S5:{title:'Củ Chi hôm nay · ký ức và tri ân',targets:[
-  {id:'MEMORIAL_READ',label:'Đọc lời tưởng niệm',at:[0,-3.35],approach:[0,-2.5],description:'Không gian diễn giải hiện đại dành cho ký ức và tri ân. Bạn có thể tham quan, dừng lại yên lặng hoặc trở về trạm bất cứ lúc nào. Bố cục đang chờ đối chiếu tư liệu Đền Bến Dược.'},
-  {id:'MEMORIAL_FLOWERS',label:'Góc hoa tưởng niệm',at:[-1.5,-1.7],approach:[-1.5,-1],description:'Một khoảng dành cho sự tri ân tự nguyện. Hoạt động nghi lễ đang được hoàn thiện và chờ kiểm duyệt.'},
-  {id:'MEMORIAL_INCENSE',label:'Lư hương',at:[0,-2],approach:[0,-1.5],description:'Nghi thức tưởng niệm tự nguyện trong bối cảnh hiện đại. Cử chỉ trong bản dựng đang chờ kiểm duyệt.'},
-  {id:'MEMORIAL_QUIET',label:'Dừng lại yên lặng',at:[2,-.8],approach:[2,0],description:'Bạn có thể dành một khoảng yên lặng để nhớ về những con người vừa gặp trong hành trình, rồi tự chọn lúc tiếp tục.'},
- ]},
+ S5:{title:'Đền tưởng niệm liệt sĩ Bến Dược',targets:benDuocTargets},
  S0: { title: 'Trạm thời gian', targets: [
   {id:'KHA',label:'An Miên · người gác cổng thời gian',at:[-2,-1],approach:[-2,0],description:'An Miên là nhân vật giáo dục hư cấu. Chọn một cách khám phá rồi bước qua cổng; bạn có thể quay lại bất cứ lúc nào.'},
   {id:'MACHINE',label:'Cỗ máy thời gian',at:[0,-1],approach:[0,0],description:'Một chuyến đi vào bối cảnh tái dựng Củ Chi năm 1967. Đây không phải bản đồ khảo cổ hay tái hiện một trận đánh cụ thể.'}] },
@@ -107,7 +103,7 @@ const blocked = ([x,z]:Point, zone:Zone) => zone==='S2'
  : zone==='S3'||zone==='S4' ? Math.abs(x)>4.5 || Math.abs(z)>3.5
  : zone==='S1' ? Math.abs(x)>4.5 || Math.abs(z)>3 || Math.hypot(x-2.5,z+2.5)<.6
  : zone==='S0' ? Math.abs(x)>3.5 || Math.abs(z)>2.5 || (Math.abs(x)<0.8 && z < -0.2 && z > -1.8)
- : zone==='S5' ? Math.abs(x)>3.5 || z>3 || z< -3 || (Math.abs(x+1.5)<.8&&Math.abs(z+1.7)<.5) || (Math.abs(x-2)<.9&&Math.abs(z+.8)<.45) || (Math.abs(x)<.35&&Math.abs(z+2)<.35)
+ : zone==='S5' ? !benDuocWalkable([x,z])
    // G3 immersive: L1-B / L1-D / L2-A / L3-A are enterable tunnel sections; walking is limited to the carved
    // corridors of that layer's own layout (tunnelLayouts.ts, carved by r2/r2Tunnel.ts). The interpretive cutaway (X-ray) view uses the same points.
    : isLivingZone(zone)?!livingWalkable([x,z],zone):!(isTunnelZone(zone)&&inLayout(zone,x,z))
@@ -144,6 +140,8 @@ export function planPath(from:Point,to:Point,zone:Zone):Point[] {
 }
 export type Shell = {zone:Zone; position:Point; path:Point[]; intent:string|null; heading:number}
 export const initialShell = ():Shell=>({zone:'S0',position:[0,2],path:[],intent:null,heading:Math.PI})
+/** First-time visitors arrive at the present-day memorial; saved journeys still resume normally. */
+export const firstVisitShell = ():Shell=>({...initialShell(),zone:'S5',position:[0,6.5]})
 export const enterZone = (s:Shell,zone:Zone):Shell=>isTunnelZone(zone)?{...s,zone,position:[...tunnelLayouts[zone].spawn.at],heading:tunnelLayouts[zone].spawn.heading,path:[],intent:null}:({...s,zone,position:[0,2],path:[],intent:null})
 export const moveTo = (s:Shell,to:Point):Shell=>({...s,path:planPath(s.position,to,s.zone),intent:null})
 export function startApproach(s:Shell,id:string):Shell {

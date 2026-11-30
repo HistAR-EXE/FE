@@ -1,15 +1,15 @@
 import type {QueueRow} from './worldQueue'
 
-export type MemorialChoice = 'FLOWERS' | 'INCENSE' | 'QUIET' | 'SKIP'
+export type MemorialChoice = 'FLOWERS' | 'FRUIT' | 'INCENSE' | 'QUIET' | 'SKIP'
 export type MemorialPhase = 'SELECTED' | 'OFFERED' | 'REFLECTING' | 'LEFT'
 export type MemorialCheckpoint = {choice: MemorialChoice; phase: MemorialPhase}
 
 export function readMemorialCheckpoint(value: unknown): MemorialCheckpoint | null {
  if (!value || typeof value !== 'object') return null
  const candidate = value as Record<string, unknown>
- if (!['FLOWERS', 'INCENSE', 'QUIET', 'SKIP'].includes(String(candidate.choice))) return null
+ if (!['FLOWERS', 'FRUIT', 'INCENSE', 'QUIET', 'SKIP'].includes(String(candidate.choice))) return null
  if (!['SELECTED', 'OFFERED', 'REFLECTING', 'LEFT'].includes(String(candidate.phase))) return null
- if (candidate.phase === 'OFFERED' && !['FLOWERS', 'INCENSE'].includes(String(candidate.choice))) return null
+ if (candidate.phase === 'OFFERED' && !['FLOWERS', 'FRUIT', 'INCENSE'].includes(String(candidate.choice))) return null
  if (candidate.choice === 'SKIP' && candidate.phase !== 'LEFT') return null
  return {choice: candidate.choice as MemorialChoice, phase: candidate.phase as MemorialPhase}
 }
@@ -41,6 +41,8 @@ export function describeMemorialContext(checkpoint: MemorialCheckpoint | null, e
  const isEpilogue = Boolean(epilogueReturned && synthesisConfirmed)
  const targetForChoice = checkpoint?.choice === 'FLOWERS'
   ? 'MEMORIAL_FLOWERS'
+  : checkpoint?.choice === 'FRUIT'
+  ? 'MEMORIAL_FRUIT'
   : checkpoint?.choice === 'INCENSE'
   ? 'MEMORIAL_INCENSE'
   : checkpoint?.choice === 'QUIET'
@@ -48,16 +50,18 @@ export function describeMemorialContext(checkpoint: MemorialCheckpoint | null, e
   : null
  const epilogueSummary = isEpilogue
   ? 'Hành trình khám phá Mạch Sống 1967 đã khép lại tại Củ Chi hôm nay. Những căn hầm, bếp lửa, nguồn nước và bàn tay chăm sóc vừa đi qua nay lắng lại trong không gian tri ân hiện đại. Mọi nghi thức đều tự nguyện và không tính điểm thưởng.'
-  : 'Không gian tưởng niệm hiện đại tại Củ Chi hôm nay. Bạn có thể tự nguyện dâng hoa, dâng hương, dành một khoảng lặng hoặc trở về trạm thời gian bất cứ lúc nào.'
+  : 'Đền tưởng niệm liệt sĩ Bến Dược trong bối cảnh hiện tại. Bản dựng kiến trúc diễn giải từ ảnh và tư liệu, chưa phải bản đo đạc số. Bạn có thể tự nguyện dâng hoa, dâng hương, dành một khoảng lặng hoặc trở về trạm thời gian bất cứ lúc nào.'
  const phaseOutcome = !checkpoint || checkpoint.phase === 'LEFT'
   ? 'Bạn đang tham quan tự do tại sân tưởng niệm. Có thể chọn một nghi thức tri ân, đọc lời tưởng niệm hoặc trở về trạm thời gian.'
   : checkpoint.phase === 'SELECTED'
   ? (checkpoint.choice === 'FLOWERS'
    ? 'Bạn đã chọn dâng hoa. Hãy chạm bó hoa trên bàn tưởng niệm hoặc dùng nút đặt hoa để thực hiện.'
+   : checkpoint.choice === 'FRUIT' ? 'Bạn đã chọn dâng quả. Đến bàn dâng quả và chọn đặt quả để thực hiện.'
    : 'Bạn đã chọn dâng hương. Hãy chạm lư hương hoặc dùng nút thắp hương để thực hiện.')
   : checkpoint.phase === 'OFFERED'
   ? (checkpoint.choice === 'FLOWERS'
    ? 'Bó hoa đã được đặt trang trọng trên bàn tưởng niệm. Bạn có thể ở lại yên lặng hoặc tiếp tục hành trình.'
+   : checkpoint.choice === 'FRUIT' ? 'Đĩa quả đã được đặt tại bàn tưởng niệm. Bạn có thể ở lại hoặc tiếp tục tham quan.'
    : 'Nén hương đã được thắp tại lư hương trong không gian tĩnh lặng. Bạn có thể ở lại yên lặng hoặc tiếp tục hành trình.')
   : 'Khoảng lặng tưởng niệm tự nguyện đang diễn ra. Không có giới hạn thời gian hay điểm số; bạn có thể rời đi hoặc trở về trạm bất cứ lúc nào.'
  return {

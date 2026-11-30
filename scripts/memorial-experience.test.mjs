@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readMemorialCheckpoint,reconcileMemorial,reconcileEpilogue,describeMemorialContext} from '../src/features/living-world/memorialExperience.ts'
 
 test('memorial validates choices without inventing completion for skipping',()=>{
+ assert.deepEqual(readMemorialCheckpoint({choice:'FRUIT',phase:'OFFERED'}),{choice:'FRUIT',phase:'OFFERED'})
  assert.equal(readMemorialCheckpoint({choice:'SKIP',phase:'OFFERED'}),null)
  assert.equal(readMemorialCheckpoint({choice:'QUIET',phase:'OFFERED'}),null)
  assert.equal(readMemorialCheckpoint({choice:'FLOWERS',phase:'UNKNOWN'}),null)

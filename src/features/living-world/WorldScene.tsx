@@ -109,7 +109,7 @@ export default function WorldScene(props:Props){
   const s2=zone==='S2'?buildPreparedS2(scene,kit,R?R.buildVillage(scene,kit,renderer).r2:undefined,createPlayer):null
   let env:ReturnType<typeof buildPreparedZone>|null=null
   if(zone!=='S2'){
-   if(R&&zone==='S5'){env=R.buildMemorial(scene,kit);camClamp=(_t,c)=>{c.y=Math.max(.35,c.y);c.z=Math.max(-3.2,c.z)}}
+   if(R&&zone==='S5'){env=R.buildMemorial(scene,kit);camClamp=(_t,c)=>{c.y=Math.max(.35,c.y);c.z=Math.max(-14,c.z)}}
    else if(R&&zone==='S1'){env=R.buildForest(scene,kit,renderer);const H=R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
    else if(R&&zone==='S3'){env=R.buildField(scene,kit,renderer);const H=R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
    else if(R&&zone==='S4'){env=R.buildCommunity(scene,kit,renderer);const H=env.heightAt??R.villageHeight;camClamp=(_t,c)=>{c.y=Math.max(c.y,H(c.x,c.z)+.35)}}
@@ -178,17 +178,17 @@ export default function WorldScene(props:Props){
   if(s2){const geometries=new Set<THREE.BufferGeometry>();let instanceBytes=0;scene.traverse(o=>{if(o instanceof THREE.Mesh)geometries.add(o.geometry);if(o instanceof THREE.InstancedMesh)instanceBytes+=o.instanceMatrix.array.byteLength+(o.instanceColor?.array.byteLength??0)});let bufferBytes=instanceBytes;for(const g of geometries){for(const a of Object.values(g.attributes))bufferBytes+=a.array.byteLength;if(g.index)bufferBytes+=g.index.array.byteLength}renderer.domElement.dataset.s2Assets=JSON.stringify({uniqueGeometryCount:geometries.size,geometryAndInstanceBufferBytes:bufferBytes,groundTextureRGBABytes:256*256*4,shadowMapPixels:1024*1024,external3DFileBytes:0,note:'Generated CPU buffer bytes; texture RGBA estimate; GPU allocation/driver overhead not measured'})}
   // G3 Phase 2: third-person follow camera on walkable surface zones (S0/S2) of the default journey.
   // Underground cutaway zones keep the orbit viewer until their enterable interiors land (Phase 5).
-  const follow=(!!props.proof||zone==='S1'||zone==='S3'||zone==='S4'||tunnelWalk)&&(zone==='S0'||zone==='S1'||zone==='S2'||zone==='S3'||zone==='S4'||tunnelWalk)
+  const follow=(!!props.proof||zone==='S1'||zone==='S3'||zone==='S4'||zone==='S5'||tunnelWalk)&&(zone==='S0'||zone==='S1'||zone==='S2'||zone==='S3'||zone==='S4'||zone==='S5'||tunnelWalk)
   const colliders:THREE.Object3D[]=[]
   const keys=new Set<string>();let lastDrag=-10,lastMoveSent=0,roomOrbitIntent:string|null=null
   const followTarget=new THREE.Vector3(),camOffset=new THREE.Vector3(),shoulder=new THREE.Vector3(),sph=new THREE.Spherical()
   if(follow){
    camera.fov=tunnelWalk?74:55;camera.near=tunnelWalk?.04:.1;camera.updateProjectionMatrix()
-   controls.minDistance=tunnelWalk?.05:2.2;controls.maxDistance=tunnelWalk?2.2:7;controls.minPolarAngle=tunnelWalk?.4:.35;controls.maxPolarAngle=tunnelWalk?2.6:1.42;controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.rotateSpeed=.7;controls.zoomSpeed=.6
+   controls.minDistance=tunnelWalk?.05:2.2;controls.maxDistance=tunnelWalk?2.2:zone==='S5'?24:7;controls.minPolarAngle=tunnelWalk?.4:.35;controls.maxPolarAngle=tunnelWalk?2.6:1.42;controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;controls.rotateSpeed=.7;controls.zoomSpeed=.6
    const exclude=new Set<THREE.Object3D>([avatar.g,chrono,...(npc?[npc.g]:[]),...markers.map(m=>m.group)])
    // R2 zones clamp the camera analytically (hall box / terrain height / carved tunnel); legacy zones raycast.
    if(!camClamp)scene.traverse(o=>{if(!(o instanceof THREE.Mesh)||o instanceof THREE.InstancedMesh||o instanceof THREE.SkinnedMesh)return;let at:THREE.Object3D|null=o;while(at){if(exclude.has(at))return;at=at.parent}colliders.push(o)})
-   const s0=live.current.shell,ty=tunnelWalk?.62:1.15,dist=tunnelWalk?2:4,lift=tunnelWalk?.36:.85;followTarget.set(s0.position[0],ty,s0.position[1]);controls.target.copy(followTarget)
+   const s0=live.current.shell,ty=tunnelWalk?.62:1.15,dist=tunnelWalk?2:zone==='S5'?13:4,lift=tunnelWalk?.36:zone==='S5'?6:.85;followTarget.set(s0.position[0],ty,s0.position[1]);controls.target.copy(followTarget)
    const back=(tunnelWalk?openHeading(zone,s0.position,s0.heading):s0.heading)+Math.PI;camera.position.set(followTarget.x+Math.sin(back)*dist,followTarget.y+lift,followTarget.z+Math.cos(back)*dist)
    controls.addEventListener('start',()=>{lastDrag=(performance.now()-started)/1000})
    renderer.domElement.dataset.camera='third-person'
@@ -247,7 +247,7 @@ export default function WorldScene(props:Props){
    if(t-lastAdjust>1.5&&frameCount>=8){const avg=frameSum/frameCount,next=zone==='L1-C'?kitchenPixelRatio(ratio,maxRatio,kitchenFrames):avg>.045?Math.max(zone==='S4'?.85:.6,ratio-.15):avg<.022?Math.min(maxRatio,ratio+.1):ratio;frameSum=0;frameCount=0;kitchenFrames.length=0;lastAdjust=t;if(Math.abs(next-ratio)>.01){ratio=next;renderer.setPixelRatio(ratio);renderer.setSize(element.clientWidth,element.clientHeight);renderer.domElement.dataset.pixelRatio=ratio.toFixed(2)}}
    if(s2)s2.update(t,s.position,s.heading,!!s.path.length,p.a04Phase??'IDLE',p.rice,p.working,reduced,()=>live.current.onImpact?.(),()=>live.current.onPartnerImpact?.(),p.completed,p.talk??p.selectedTarget,p.atmosphere==='ALERT',document.hidden)
    else{
-    const moving=!!s.path.length;avatar.g.position.set(s.position[0],0,s.position[1]);avatar.g.rotation.y=s.heading;avatar.contact.position.set(s.position[0],.005,s.position[1])
+    const moving=!!s.path.length;avatar.g.position.set(s.position[0],zone==='S5'?(env?.heightAt(...s.position)??0):0,s.position[1]);avatar.g.rotation.y=s.heading;avatar.contact.position.set(s.position[0],(zone==='S5'?(env?.heightAt(...s.position)??0):0)+.005,s.position[1])
     avatar.legs.forEach((leg,i)=>{leg.rotation.x=moving&&!reduced?Math.sin(t*9+i*Math.PI)*.32:0});avatar.left.rotation.x=moving&&!reduced?Math.sin(t*9)*.25:0;avatar.right.rotation.x=moving&&!reduced?-Math.sin(t*9)*.25:0
     if(npc&&npc===rigNpc&&R){R.updateStationGuardian(rigNpc,s.position,p.talk??null,dt)}
     else if(npc){const talking=p.talk==='KHA'||p.talk==='MACHINE';npcFacing.set(s.position[0],0,s.position[1]);const want=talking?Math.atan2(npcFacing.x-npc.g.position.x,npcFacing.z-npc.g.position.z):.5;npc.g.rotation.y+=(want-npc.g.rotation.y)*Math.min(1,dt*4);npc.g.position.y=reduced?0:Math.sin(t*1.6)*.008

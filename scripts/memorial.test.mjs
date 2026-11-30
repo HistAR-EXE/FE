@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {zones,enterZone,initialShell,startApproach,advanceShell,arrivedInteraction,isSafeWorldPoint} from '../src/features/living-world/worldModel.ts'
+import {zones,enterZone,initialShell,firstVisitShell,startApproach,advanceShell,arrivedInteraction,isSafeWorldPoint} from '../src/features/living-world/worldModel.ts'
 import {routesFrom,readNavigation} from '../src/features/living-world/worldContinuity.ts'
 
 test('modern memorial is independently reachable and all stations have accessible approaches',()=>{
@@ -12,12 +12,20 @@ test('modern memorial is independently reachable and all stations have accessibl
   for(let i=0;i<500&&shell.path.length;i++)shell=advanceShell(shell,.1)
   assert.equal(arrivedInteraction(shell),target.id)
  }
- assert.equal(isSafeWorldPoint([-1.5,-1.5],'S5'),false)
- assert.equal(isSafeWorldPoint([2,-1],'S5'),false)
+ assert.equal(isSafeWorldPoint([0,4],'S5'),false)
+ assert.equal(isSafeWorldPoint([2,-9],'S5'),false)
 })
 
 test('memorial navigation resumes without requiring synthesis',()=>{
  const value={version:1,zone:'S5',position:[0,2],heading:0,rice:0,last:null,facts:[]}
  globalThis.sessionStorage={getItem:()=>JSON.stringify(value)}
  try{assert.deepEqual(readNavigation('guest'),value)}finally{delete globalThis.sessionStorage}
+})
+
+test('first visit starts at Ben Duoc on a safe approach while the time station remains available',()=>{
+ const first=firstVisitShell()
+ assert.equal(first.zone,'S5')
+ assert.ok(isSafeWorldPoint(first.position,first.zone))
+ assert.ok(routesFrom(first.zone).some(r=>r.to==='S0'))
+ assert.equal(initialShell().zone,'S0')
 })

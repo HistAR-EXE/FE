@@ -1,0 +1,10 @@
+.lw-game .lw-dialog.lw-memorial-book{position:fixed;top:12dvh;right:16px;z-index:80;box-sizing:border-box;width:min(520px,calc(100vw - 32px));max-height:78dvh;overflow:auto;padding:22px;background:linear-gradient(135deg,#fcf3df,#eadebf);color:#30251c;border:1px solid #aa8043;border-radius:12px;box-shadow:0 12px 60px #0007}
+.lw-game .lw-memorial-book .lw-eyebrow,.lw-game .lw-memorial-book .lw-small{color:#66563f}
+.lw-memorial-book .lw-eyebrow,.lw-memorial-book .lw-small{color:#66563f}
+.lw-memorial-book label{display:block;font-weight:600;margin:12px 0 6px}
+.lw-memorial-book textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #ab9572;border-radius:8px;padding:12px;background:#fffcf4;color:#30251c;font:inherit;line-height:1.6}
+.lw-memorial-book button{min-height:42px;margin:4px 6px 4px 0}
+.lw-memorial-entries{list-style:none;padding:0}.lw-memorial-entries li{padding:16px 0;border-top:1px solid #bda782}.lw-memorial-entries time{font-size:.8rem;color:#66563f}.lw-memorial-entries p{white-space:pre-wrap;overflow-wrap:anywhere}
+.lw-memorial-guide{position:absolute;left:16px;bottom:18px;z-index:4;display:flex;gap:6px;flex-wrap:wrap;max-width:min(620px,calc(100vw - 32px));padding:8px;background:#172a22e8;border:1px solid #c7a665;border-radius:12px}
+.lw-memorial-guide button{padding:8px 12px;border:1px solid #b79860;border-radius:7px;background:#f2e7cc;color:#342818;font:inherit;font-size:.82rem;min-height:42px}
+@media(max-width:600px){.lw-memorial-guide{bottom:12px;left:8px;max-width:calc(100vw - 16px);gap:4px;padding:5px}.lw-memorial-guide button{padding:6px 9px;font-size:.74rem}.lw-memorial-book{max-height:65dvh}}
