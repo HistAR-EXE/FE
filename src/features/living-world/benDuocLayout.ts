@@ -3,7 +3,7 @@ import type {Point,Target} from './worldModel'
 /** Compressed interpretive layout, not a measured site plan. Shared by navigation and rendering. */
 export const benDuocTargets:Target[]=[
  {id:'MEMORIAL_HALL',label:'Chính điện · Tổ quốc ghi công',at:[0,-12],approach:[0,-8],description:'Chính điện đặt bàn thờ Tổ quốc và tượng Chủ tịch Hồ Chí Minh; hai bên dành cho việc tưởng nhớ đồng bào, chiến sĩ đã hy sinh. Phần tượng và trang trí trong mô hình là diễn giải hình khối, chưa phải bản số hóa hiện vật.'},
- {id:'MEMORIAL_READ',label:'Nhà văn bia · Đời đời ghi nhớ',at:[0,4],approach:[0,2.5],description:'Bài văn bia của nhà thơ Viễn Phương tưởng nhớ đồng bào, chiến sĩ đã hy sinh. Bản dựng chỉ thể hiện nhan đề; không sao chép toàn văn hoặc tạo danh sách tên liệt sĩ.'},
+ {id:'MEMORIAL_READ',label:'Nhà văn bia · thơ về Củ Chi',at:[0,4],approach:[0,2.5],description:'Bia trong bản dựng hiển thị đoạn thơ “Về Củ Chi” của Đỗ Xuân Thu theo nội dung người dùng cung cấp. Đây là nội dung bổ sung, không phải văn bia gốc “Đời đời ghi nhớ” của Viễn Phương ngoài thực địa. Chọn bản đọc phóng lớn để xem thuận tiện.'},
  {id:'MEMORIAL_FLOWERS',label:'Dâng hoa tưởng niệm',at:[-2,-9],approach:[-2,-8],description:'Đặt hoa bằng một cử chỉ tự nguyện tại bàn tưởng niệm trong chính điện.'},
  {id:'MEMORIAL_FRUIT',label:'Dâng quả tri ân',at:[2,-9],approach:[2,-8],description:'Dâng một đĩa quả tại bàn tưởng niệm. Đây là lựa chọn tự nguyện, không tính điểm.'},
  {id:'MEMORIAL_INCENSE',label:'Thắp hương tưởng niệm',at:[0,-9.8],approach:[0,-9],description:'Thắp nén hương mô phỏng và dành một khoảng lặng. Bạn có thể kết thúc bất cứ lúc nào.'},

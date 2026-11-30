@@ -2,6 +2,7 @@ import * as T from 'three'
 import type {Kit} from '../../time-portal/tunnel3d/kit'
 import {mergeStaticDescendants} from '../worldBatching'
 import {buildBenDuocSanctuary} from './benDuocSanctuary'
+import {addMemorialStoneText} from './memorialStoneText'
 
 type At=[number,number,number]
 /** Photo-informed architecture; dimensions compressed for play, not survey data. */
@@ -60,8 +61,7 @@ export function createBenDuocArchitecture(scene:T.Scene,kit:Kit){
  box([4.5,.7,.3],[0,3.75,9],red);sign('ĐỀN BẾN DƯỢC',3.6,.6,[0,3.75,9.18])
  pavilion(3.4,2.5,2.7,0,4.3)
  const stele=box([1.5,2.2,.28],[0,1.4,4],light);box([2,.3,.8],[0,.15,4],stone)
- sign('ĐỜI ĐỜI GHI NHỚ',1.32,.38,[0,2.15,4.16],'#cec8b5','#584d39',64);sign('Văn bia · Viễn Phương',1.25,.24,[0,1.65,4.16],'#cec8b5','#584d39',48)
- for(let r=0;r<9;r++)box([.95-r%3*.06,.012,.01],[0,.55+r*.1,4.15],stone)
+ addMemorialStoneText(stele,kit)
  // Nine explicit floors and balconies on the left of the main axis.
  box([4.7,.4,4.7],[-10,.2,-3],stone)
  for(let i=0;i<9;i++){const y=.4+i*1.27,w=3.6-i*.13;box([w,.92,w],[-10,y+.5,-3],light);for(const x of [-1,1])box([.38,.65,.04],[-10+x*w*.26,y+.5,-3+w/2+.03],dark);box([w+.4,.16,w+.4],[-10,y+.12,-3],stone);roof(w+.8,w+.8,.45,[-10,y+.9,-3]);for(const x of [-1,1])for(const z of [-1,1])cyl(.12,1.27,[-10+x*w*.39,y+.6,-3+z*w*.39],red)}

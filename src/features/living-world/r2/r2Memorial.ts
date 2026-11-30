@@ -6,9 +6,10 @@ import {createBenDuocArchitecture} from './benDuocArchitecture'
 import {createRigActor,R2_CHAR_FILES} from './r2Actors'
 import {preload,roomEnvironment} from './r2Assets'
 import {prepareMemorialPortrait} from './benDuocPortrait'
+import {prepareMemorialStoneText} from './memorialStoneText'
 import {mergeStaticDescendants} from '../worldBatching'
 
-export async function prepareMemorial(){await Promise.all([preload({chars:R2_CHAR_FILES}),prepareMemorialPortrait()])}
+export async function prepareMemorial(){await Promise.all([preload({chars:R2_CHAR_FILES}),prepareMemorialPortrait(),prepareMemorialStoneText()])}
 
 /** Contemporary Bến Dược, photo-informed and compressed for exploration, not a measured digital twin. */
 export function buildMemorial(scene:T.Scene,kit:Kit,renderer?:T.WebGLRenderer):ZoneEnv & {hands:()=>T.Vector3|null} {

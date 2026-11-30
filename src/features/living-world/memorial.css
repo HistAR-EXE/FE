@@ -2,6 +2,17 @@
 .lw-game .lw-memorial-book .lw-eyebrow,.lw-game .lw-memorial-book .lw-small{color:#66563f}
 .lw-memorial-book .lw-eyebrow,.lw-memorial-book .lw-small{color:#66563f}
 .lw-memorial-book label{display:block;font-weight:600;margin:12px 0 6px}
+.lw-inscription-preview{white-space:pre-line;font-family:MemorialText,Lora,serif;line-height:1.7;margin:12px 0;padding-left:12px;border-left:2px solid #b99c64}
+.lw-inscription-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(720px,calc(100vw - 28px));max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(20px,5vw,48px);border:1px solid #9e8658;border-radius:10px;background:#f4eddc;color:#302c22;box-shadow:0 20px 80px #0006;font-family:MemorialText,Lora,serif}
+.lw-inscription-dialog::backdrop{background:#0c1716c9}
+.lw-inscription-dialog header{position:sticky;top:0;z-index:1;background:#f4eddc;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.lw-inscription-dialog header p{font:12px sans-serif;letter-spacing:.12em;color:#685a3d}
+.lw-inscription-dialog button{border:1px solid #92805b;border-radius:6px;padding:10px 16px;background:#fffaf0;color:#352d21;min-height:44px;cursor:pointer;font:inherit}
+.lw-inscription-dialog h2{font-size:clamp(24px,5vw,38px);text-align:center;line-height:1.3;margin:30px 0 14px}
+.lw-inscription-author{text-align:center;font-size:18px}.lw-inscription-caption{font:14px/1.6 sans-serif;color:#6b6049}
+.lw-inscription-dialog blockquote{white-space:pre-line;text-align:center;font-size:clamp(22px,4.2vw,32px);line-height:1.85;margin:22px 0 30px;padding:22px 0;border-block:1px solid #c2ad82}
+.lw-inscription-dialog>p{line-height:1.7}.lw-inscription-dialog a{color:#285746;text-decoration:underline;text-underline-offset:4px;line-height:1.8}
+.lw-inscription-dialog :focus-visible{outline:3px solid #8a602a;outline-offset:4px}
 .lw-memorial-book textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #ab9572;border-radius:8px;padding:12px;background:#fffcf4;color:#30251c;font:inherit;line-height:1.6}
 .lw-memorial-book button{min-height:42px;margin:4px 6px 4px 0}
 .lw-memorial-entries{list-style:none;padding:0}.lw-memorial-entries li{padding:16px 0;border-top:1px solid #bda782}.lw-memorial-entries time{font-size:.8rem;color:#66563f}.lw-memorial-entries p{white-space:pre-wrap;overflow-wrap:anywhere}
