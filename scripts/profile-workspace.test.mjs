@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { avatarInitials, safeProfileImage, metricValue, stampsForLocation, premiumSources, validateProfileEdit } from '../src/features/profile/profileState.ts'
+import { readFileSync } from 'node:fs'
+import { avatarInitials, avatarPreviewSource, safeProfileImage, metricValue, stampsForLocation, premiumSources, validateProfileEdit } from '../src/features/profile/profileState.ts'
+import { validateProfileDetails } from '../src/features/profile/profileDetails.ts'
 
 test('a failed metric is unavailable, not a fake zero', () => {
   assert.equal(metricValue(null, 'completedQuests'), null)
@@ -28,4 +30,24 @@ test('personal edits trim inputs, enforce limits and preserve explicit clearing'
   assert.throws(() => validateProfileEdit('A', '', ''), /2–80/)
   assert.throws(() => validateProfileEdit('Minh', 'x'.repeat(121), ''), /120/)
   assert.throws(() => validateProfileEdit('Minh', '', 'javascript:alert(1)'), /ảnh/)
+})
+test('edit preview prefers the chosen file, then the saved avatar, and falls back to initials when an image fails', () => {
+  const saved = 'https://media.timelens.asia/avatars/u/a.jpg'
+  assert.equal(avatarPreviewSource('blob:local', saved, null), 'blob:local')
+  assert.equal(avatarPreviewSource(null, saved, null), saved)
+  assert.equal(avatarPreviewSource(null, saved, saved), null)
+  assert.equal(avatarPreviewSource(null, '', null), null)
+  assert.equal(avatarPreviewSource(null, 'javascript:alert(1)', null), null)
+})
+test('personal details round-trip as trimmed strings and empty values clear them', () => {
+  assert.deepEqual(validateProfileDetails({ fullName: '  Nguyễn An ', dateOfBirth: '2000-02-29', gender: 'FEMALE', phone: ' 0901234567 ' }),
+    { fullName: 'Nguyễn An', dateOfBirth: '2000-02-29', gender: 'FEMALE', phone: '0901234567' })
+  assert.deepEqual(validateProfileDetails({ fullName: '', dateOfBirth: '', gender: '', phone: '' }), { fullName: '', dateOfBirth: '', gender: '', phone: '' })
+  assert.throws(() => validateProfileDetails({ dateOfBirth: '2001-02-29' }), /Ngày sinh/)
+})
+test('avatar images remount when the URL changes so an earlier load error cannot hide the new avatar', () => {
+  assert.match(readFileSync('src/components/layout/SideNavAccount.tsx', 'utf8'), /key=\{avatar\}\s+src=\{avatar\}/)
+  const form = readFileSync('src/features/profile/ProfileEditForm.tsx', 'utf8')
+  assert.match(form, /uploadAvatar\(avatarFile\)[\s\S]*updateMe\(payload\)/)
+  assert.match(form, /onError=\{\(\) => setFailedPreview\(previewSrc\)\}/)
 })

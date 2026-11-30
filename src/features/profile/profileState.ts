@@ -3,6 +3,16 @@ export function avatarInitials(name: string): string {
   return words.length ? `${words[0][0]}${words.length > 1 ? words[words.length - 1][0] : ''}`.toLocaleUpperCase('vi-VN') : 'TL'
 }
 
+/**
+ * Image shown in the profile edit preview: the chosen local file first, then
+ * the saved avatar. Returns null (show initials) when there is none or the
+ * saved avatar already failed to load, instead of a broken image.
+ */
+export function avatarPreviewSource(localPreview: string | null, savedAvatarUrl: string, failedSrc: string | null): string | null {
+  const src = localPreview || safeProfileImage(savedAvatarUrl)
+  return src && src !== failedSrc ? src : null
+}
+
 export function safeProfileImage(value: string | null | undefined): string | null {
   const trimmed = value?.trim()
   if (!trimmed || trimmed.includes('\\') || [...trimmed].some(char => char.charCodeAt(0) <= 32)) return null

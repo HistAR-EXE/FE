@@ -1,5 +1,5 @@
 import { validateAvatarFile, validateProfileDetails, type ProfileDetails } from './profileDetails'
-import { avatarInitials } from './profileState'
+import { avatarInitials, avatarPreviewSource } from './profileState'
 // src/features/profile/ProfileEditForm.tsx
 import { useEffect, useState } from 'react'
 import { profileApi, type ProfileMe } from './api'
@@ -24,6 +24,8 @@ export function ProfileEditForm({ profile, onSaved, onCancel }: Props) {
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [fileKey, setFileKey] = useState(0)
+  const [failedPreview, setFailedPreview] = useState<string | null>(null)
+  const previewSrc = avatarPreviewSource(preview, avatarUrl, failedPreview)
   useEffect(() => {
     if (!avatarFile) return
     const url = URL.createObjectURL(avatarFile)
@@ -96,7 +98,7 @@ export function ProfileEditForm({ profile, onSaved, onCancel }: Props) {
       <fieldset className="pf-avatar-editor" disabled={saving}>
         <legend>Ảnh đại diện</legend>
         <div className="pf-avatar-editor-row">
-          <div className="pf-avatar-preview">{(preview || avatarUrl) ? <img src={preview || avatarUrl} alt="Xem trước ảnh đại diện" /> : <span>{avatarInitials(displayName)}</span>}</div>
+          <div className="pf-avatar-preview">{previewSrc ? <img key={previewSrc} src={previewSrc} alt="Xem trước ảnh đại diện" onError={() => setFailedPreview(previewSrc)} /> : <span>{avatarInitials(displayName)}</span>}</div>
           <div><label className="block text-sm"><span>Chọn ảnh từ thiết bị</span><input key={fileKey} type="file" accept="image/jpeg,image/png,image/webp" onChange={e => {
             const file = e.target.files?.[0]
             if (!file) return

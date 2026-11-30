@@ -195,6 +195,9 @@ export function SideNavAccount({
         <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#FDC908] bg-gradient-to-br from-[#0353B8] to-[#0275FB] font-black text-white shadow-xs">
           {user.displayName.trim().slice(0, 1).toUpperCase() || 'T'}
             <img
+                // A new key remounts the image when the avatar changes, so a
+                // previous load error (display:none) does not hide the new one.
+                key={avatar}
                 src={avatar}
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover"
