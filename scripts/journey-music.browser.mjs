@@ -1,13 +1,13 @@
 import {chromium,expect} from '@playwright/test'
-const browser=await chromium.launch({channel:'chrome',headless:true})
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--autoplay-policy=no-user-gesture-required']})
 try{
  const page=await browser.newPage()
  await page.addInitScript(()=>{const Native=window.Audio;window.Audio=class extends Native{constructor(...args){super(...args);window.testMusic=this}};localStorage.setItem('timelens-player-character:v1:guest','female')})
  await page.goto('http://127.0.0.1:5173/living-world')
  const consent=page.getByTestId('consent-decline');if(await consent.isVisible())await consent.click()
  await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.readiness==='ready',null,{timeout:90000})
+ await page.waitForFunction(()=>window.testMusic?.currentTime>0,null,{timeout:10000})
  await page.getByRole('button',{name:'Menu',exact:true}).click()
- await page.getByRole('button',{name:'Bật nhạc hành trình',exact:true}).click()
  await expect(page.getByRole('button',{name:'Tắt nhạc hành trình',exact:true})).toHaveAttribute('aria-pressed','true')
  await page.waitForFunction(()=>window.testMusic?.currentTime>1)
  const initial=await page.evaluate(()=>({src:window.testMusic.src,time:window.testMusic.currentTime,loop:window.testMusic.loop,volume:window.testMusic.volume}))
@@ -18,5 +18,21 @@ try{
  await page.getByRole('button',{name:'Menu',exact:true}).click()
  await page.getByRole('button',{name:'Tắt nhạc hành trình',exact:true}).click()
  expect(await page.evaluate(()=>window.testMusic.paused)).toBe(true)
- console.log('PASS: real MP3 playback, looping, continuity across scenes, pause')
+ await page.mouse.click(2,2)
+ expect(await page.evaluate(()=>window.testMusic.paused)).toBe(true)
+ const blocked=await browser.newPage()
+ await blocked.addInitScript(()=>{
+  const Native=window.Audio
+  document.addEventListener('pointerdown',()=>{window.musicGesture=true},true)
+  window.Audio=class extends Native{constructor(...args){super(...args);window.testMusic=this}play(){if(!window.musicGesture)return Promise.reject(new DOMException('Autoplay blocked','NotAllowedError'));return super.play()}}
+  localStorage.setItem('timelens-player-character:v1:guest','female')
+ })
+ await blocked.goto('http://127.0.0.1:5173/living-world')
+ await blocked.waitForFunction(()=>!!window.testMusic)
+ await blocked.waitForTimeout(500)
+ expect(await blocked.evaluate(()=>window.testMusic.paused)).toBe(true)
+ await blocked.mouse.click(2,2)
+ await blocked.waitForFunction(()=>window.testMusic.currentTime>0,null,{timeout:15000})
+ await blocked.close()
+ console.log('PASS: autoplay, gesture recovery, scene continuity, manual mute stays off')
 }finally{await browser.close()}
