@@ -622,6 +622,22 @@ export function AdminBillingPage() {
     }
   }
 
+  const deleteInquiry = async (item: AdminB2b2cInquiry) => {
+    if (!window.confirm(`Xóa vĩnh viễn yêu cầu "${item.siteName}"? Không thể hoàn tác.`)) return
+    try {
+      await adminApi.deleteB2b2cInquiry(item.id)
+      if (userId && typeof sessionStorage !== 'undefined') {
+        clearAdminDraft(sessionStorage, userId, ROUTE, `inquiry:${item.id}`)
+      }
+      setExpandedLeadIds((current) => current.filter((id) => id !== item.id))
+      showToast({ message: `Đã xóa yêu cầu "${item.siteName}".`, type: 'success' })
+      void loadInquiries()
+      void loadPipeline()
+    } catch (cause) {
+      showToast({ message: getFriendlyErrorMessage(cause, 'quest'), type: 'error' })
+    }
+  }
+
   const flushLeadNotes = async (items: AdminB2b2cInquiry[]) => {
     const unique = [...new Map(items.map((item) => [item.id, item])).values()]
     const dirty = unique.filter((item) => notes[item.id] !== undefined && notes[item.id] !== (item.adminNotes ?? ''))
@@ -1732,6 +1748,15 @@ export function AdminBillingPage() {
                                     className={`mt-1 ${inputClass}`}
                                   />
                                 </label>
+                                <button
+                                  type="button"
+                                  data-lead-control
+                                  onClick={() => void deleteInquiry(item)}
+                                  className="inline-flex items-center gap-1 rounded px-2 py-1 font-label-sm text-label-sm text-error hover:bg-error/10"
+                                >
+                                  <MaterialIcon name="delete" className="text-[14px]" />
+                                  Xóa yêu cầu
+                                </button>
                                 </div>}
                                 <div className="flex items-center justify-between gap-2 pt-1">
                                   <span className="admin-billing-lead-status font-code-sm text-code-sm">{stage.label}</span>
@@ -1859,6 +1884,17 @@ export function AdminBillingPage() {
                               className={`mt-1 w-full ${inputClass}`}
                             />
                           </label>}
+                          {expandedLeadIds.includes(item.id) && (
+                            <button
+                              type="button"
+                              data-lead-control
+                              onClick={() => void deleteInquiry(item)}
+                              className="mt-2 inline-flex items-center gap-1 rounded px-2 py-1 text-sm text-error hover:bg-error/10"
+                            >
+                              <MaterialIcon name="delete" className="text-[14px]" />
+                              Xóa yêu cầu
+                            </button>
+                          )}
                         </article>
                       ))}
                     </div>
