@@ -5,10 +5,12 @@ import path from 'node:path'
 const output=path.resolve(process.argv[2]??'../docs/ben-duoc-2026-11-29'),base=process.env.BEN_DUOC_URL??'http://127.0.0.1:5173'
 mkdirSync(output,{recursive:true})
 const results={runs:[],errors:[]},browser=await chromium.launch({channel:'chrome',headless:true,args:['--ignore-gpu-blocklist']})
+let activePage
 try{
  for(const width of [1440,390]){
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'})
   const page=await context.newPage();page.setDefaultTimeout(30000)
+  activePage=page
   page.on('pageerror',e=>results.errors.push(e.message))
   await page.addInitScript(()=>{
    localStorage.setItem('timelens-player-character:v1:guest','female')
@@ -45,7 +47,7 @@ try{
   await book.getByRole('button',{name:'Xóa trang sổ'}).click();await expect(book).toContainText('Trang sổ đang chờ')
   await book.getByRole('button',{name:'Đóng sổ'}).click()
   await page.getByRole('navigation',{name:'Tham quan Bến Dược'}).getByRole('button',{name:'Về trạm',exact:true}).click()
-  await page.getByRole('button',{name:'Tiếp tục qua điểm chuyển',exact:true}).click({timeout:60000})
+  await page.getByRole('button',{name:'Tiếp tục qua điểm chuyển',exact:true}).click({timeout:60000,noWaitAfter:true})
   await expect(page.getByRole('heading',{name:'Trạm thời gian',exact:true})).toBeVisible({timeout:60000})
   await page.getByRole('button',{name:'Menu',exact:true}).click()
   await page.getByRole('button',{name:'Tham quan Đền Bến Dược · hiện tại',exact:true}).click()
@@ -55,5 +57,5 @@ try{
  }
  expect(results.errors).toEqual([])
  results.status='PASS'
-}catch(e){results.status='FAIL';results.failure=String(e);throw e}
+}catch(e){results.status='FAIL';results.failure=String(e);if(activePage&&!activePage.isClosed()){await activePage.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});results.visibleState=await activePage.locator('body').innerText().catch(()=>'unavailable')}throw e}
 finally{writeFileSync(path.join(output,'results.json'),JSON.stringify(results,null,2));await browser.close()}

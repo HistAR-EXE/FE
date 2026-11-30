@@ -413,7 +413,8 @@ export default function WorldScene(props:Props){
     const station=env?.targets[s.intent??'']
     if(station){
      const look=station.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.22,0))
-     const want=look.clone().add(new THREE.Vector3(camera.aspect<1?1.55:1.15,.95,2.35))
+     const side=s.intent==='MEMORIAL_BOOK'||s.intent==='MEMORIAL_QUIET'?-1.3:camera.aspect<1?1.55:1.15
+     const want=look.clone().add(new THREE.Vector3(side,.95,2.35))
      controls.target.lerp(look,Math.min(1,dt*3))
      camera.position.lerp(want,Math.min(1,dt*3))
     }

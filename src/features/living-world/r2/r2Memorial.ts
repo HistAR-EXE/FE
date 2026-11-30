@@ -38,8 +38,8 @@ export function buildMemorial(scene:T.Scene,kit:Kit):ZoneEnv & {hands:()=>T.Vect
  gradient.addColorStop(0,'rgba(230,224,211,.4)');gradient.addColorStop(1,'rgba(230,224,211,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64)
  const smokeMap=kit.track(new T.CanvasTexture(smokeCanvas))
  const smoke=Array.from({length:8},()=>{const s=new T.Sprite(kit.track(new T.SpriteMaterial({map:smokeMap,transparent:true,depthWrite:false})));scene.add(s);return s})
- const book=box([.9,.07,.55],[5,1.17,-6.8],mat('#e6d7b4'));box([1.2,.12,.8],[5,1.08,-6.8],mat('#683e29'));for(const x of [4.6,5.4])box([.08,.6,.6],[x,.75,-6.8],mat('#683e29'))
- const cover=sign('SỔ TƯỞNG NIỆM',.8,.4,[5,1.215,-6.8],'#eadcbe','#59402a');cover.rotation.x=-Math.PI/2
+ const book=box([.9,.07,.55],[5.8,1.17,-7.6],mat('#e6d7b4'));box([1.2,.12,.8],[5.8,1.08,-7.6],mat('#683e29'));for(const x of [5.4,6.2])box([.08,.6,.6],[x,.75,-7.6],mat('#683e29'))
+ const cover=sign('SỔ TƯỞNG NIỆM',.8,.4,[5.8,1.215,-7.6],'#eadcbe','#59402a');cover.rotation.x=-Math.PI/2
  const anchor=(x:number,y:number,z:number)=>{const p=new T.Mesh(kit.geo('bd-anchor',()=>new T.BoxGeometry(.3,.3,.3)),kit.memo('bd-anchor-material',()=>new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})));p.position.set(x,y,z);scene.add(p);return p}
  const tower=anchor(-10,5,-3),gate=anchor(0,3,9),hall=anchor(0,2.65,-12)
  const visitors=[[-5,0,-2,'female','#d6d9c7'],[7,0,-3,'male','#d4e0dd'],[-5.8,0,6,'male','#6b838b'],[5.7,.45,-11,'female','#b7aeb6']] as const
