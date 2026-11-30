@@ -1187,6 +1187,8 @@ div.dashboard-event-meta { display:flex; flex-wrap:wrap; align-items:baseline; g
 .admin-console .ops-paper-page .admin-users-table :is(th,td) { padding:.65rem .45rem; }
 .admin-console .ops-paper-page .admin-table-actions { flex-wrap:wrap; gap:.25rem; }
 .admin-console .ops-paper-page .admin-table-actions > button { min-width:2rem; width:2rem; height:2rem; box-shadow:none; }
+/* Text buttons (e.g. "Khôi phục") keep their label instead of being squeezed into the 2rem icon size. */
+.admin-console .ops-paper-page .admin-table-actions > button.admin-table-action-labeled { width:auto; padding-inline:.65rem; gap:.25rem; white-space:nowrap; }
 .admin-console .ops-paper-page .fb-entry-head { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; }
 .admin-console .ops-paper-page .fb-entry-head .review-stars { margin-inline-start:auto; white-space:nowrap; }
 .admin-console .admin-page .user-row-tools { white-space:normal; text-align:left; }

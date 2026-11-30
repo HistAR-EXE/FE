@@ -512,7 +512,7 @@ export function AdminTrashPage() {
                               type="button"
                               disabled={busy}
                               onClick={() => setRestoreTarget(item)}
-                              className="ops-btn-primary inline-flex items-center gap-1 px-3 py-1.5 disabled:opacity-50"
+                              className="admin-table-action-labeled ops-btn-primary inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 disabled:opacity-50"
                             >
                               <MaterialIcon name="restore_from_trash" className="text-[15px]" />
                               Khôi phục
