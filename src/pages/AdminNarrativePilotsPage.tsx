@@ -6,6 +6,7 @@ import {
   AdminLoading,
 } from "../components/admin/AdminAsyncState";
 import { AdminModal } from "../components/admin/AdminModal";
+import { AdminConfirmDialog } from "../components/admin/AdminConfirmDialog";
 import { AdminPagination } from "../components/admin/AdminPagination";
 import { AdminPageHeader } from "../components/admin/AdminPageHeader";
 import {
@@ -196,6 +197,7 @@ export function AdminNarrativePilotsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [working, setWorking] = useState<string | null>(null);
+  const [confirmTrash, setConfirmTrash] = useState(false);
   const [permissionError, setPermissionError] = useState<string | null>(null);
   const [rollbackAction, setRollbackAction] = useState<"pause" | "rollback" | null>(null);
   const [gateErrors, setGateErrors] = useState<StructuredGateError[]>([]);
@@ -536,21 +538,13 @@ export function AdminNarrativePilotsPage() {
       setWorking(null);
     }
   };
-  const moveToTrash = async () => {
+  const moveToTrash = async (reason: string) => {
     if (!detail) return;
-    const reason = window.prompt(
-      `Chuyển kịch bản "${detail.questTitle}" vào Thùng rác? Có thể khôi phục lại từ Thùng rác.\nNhập lý do (ít nhất 10 ký tự):`,
-      "Kịch bản nội bộ, không dùng trên production",
-    );
-    if (reason === null) return;
-    if (reason.trim().length < 10) {
-      showToast({ message: "Lý do cần ít nhất 10 ký tự.", type: "error" });
-      return;
-    }
     setWorking("trash");
     try {
-      await adminApi.moveNarrativePilotToTrash(detail.questId, reason.trim());
+      await adminApi.moveNarrativePilotToTrash(detail.questId, reason);
       showToast({ message: `Đã chuyển "${detail.questTitle}" vào Thùng rác.`, type: "success" });
+      setConfirmTrash(false);
       setSelectedQuestId(null);
       loadList();
     } catch (error) {
@@ -944,7 +938,7 @@ export function AdminNarrativePilotsPage() {
                       {rolloutState !== "ACTIVE" && (
                         <button
                           type="button"
-                          onClick={() => void moveToTrash()}
+                          onClick={() => setConfirmTrash(true)}
                           disabled={Boolean(working)}
                           title="Chuyển quest của kịch bản này vào Thùng rác (có thể khôi phục)"
                           className="inline-flex items-center gap-1 rounded-full border border-error/40 px-3 py-2 font-label-md text-label-md text-error hover:bg-error/10 disabled:opacity-50"
@@ -1227,6 +1221,23 @@ export function AdminNarrativePilotsPage() {
           busy={working === rollbackAction}
           onClose={() => setRollbackAction(null)}
           onConfirm={(reason) => void runRollout(rollbackAction, reason)}
+        />
+      )}
+      {confirmTrash && detail && (
+        <AdminConfirmDialog
+          title="Xóa kịch bản pilot"
+          message={
+            <>
+              Chuyển <strong className="text-on-surface">{detail.questTitle}</strong> vào Thùng rác. Kịch bản sẽ
+              biến mất khỏi danh sách và có thể khôi phục lại từ trang Thùng rác.
+            </>
+          }
+          confirmLabel="Chuyển vào Thùng rác"
+          busyLabel="Đang xóa…"
+          busy={working === "trash"}
+          reason={{ label: "Lý do xóa", defaultValue: "Kịch bản nội bộ, không dùng trên production", minLength: 10 }}
+          onClose={() => setConfirmTrash(false)}
+          onConfirm={(reason) => void moveToTrash(reason)}
         />
       )}
     </section>
