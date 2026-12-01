@@ -290,6 +290,7 @@ export function createRigActor(parent:T.Object3D,kit:Kit,o:RigOptions):RigActor{
    }
   }}
  let hatchPose=false
+ const memorialRest=new Map<T.Object3D,T.Quaternion>()
  const actor:RigActor={g,contact,legs,left,right,
   reach:t=>{reachTarget=t?t.clone():null},
   grip:(l,r)=>{gripL=l?l.clone():null;gripR=r?r.clone():null},
@@ -301,6 +302,8 @@ export function createRigActor(parent:T.Object3D,kit:Kit,o:RigOptions):RigActor{
    const walking=!hatchPose&&(typeof g.userData.walkingIntent==='boolean'?g.userData.walkingIntent:moveHold>0),raised=left.rotation.x<-.5||right.rotation.x<-.5
    play(hatchPose?'Crouch_Idle_Loop':walking?(crouch?'Crouch_Fwd_Loop':'Walk_Loop'):crouch?'Crouch_Idle_Loop':talking?'Idle_Talking_Loop':idle,reduced?0:.25)
    const a=actions.get(current);if(a)a.timeScale=walking&&!crouch?T.MathUtils.clamp(speed/1.4,g.userData.walkingIntent===true?.05:.6,1.6):1
+   for(const [bone,rotation] of memorialRest)bone.quaternion.copy(rotation)
+   memorialRest.clear()
    build.reset();mixer.update(reduced&&!walking?0:dt);build.apply();model.updateMatrixWorld(true)
    // Once both feet are planted, IK already preserves their grounded positions.
    // Avoid re-skinning every sandal vertex each frame until motion invalidates the anchors.
@@ -315,6 +318,17 @@ export function createRigActor(parent:T.Object3D,kit:Kit,o:RigOptions):RigActor{
     if(soles){let low=Infinity;const p=soles.geometry.attributes.position,v=new T.Vector3()
      for(let i=0;i<p.count;i++){soles.getVertexPosition(i,v).applyMatrix4(soles.matrixWorld);low=Math.min(low,v.y)}
      if(Number.isFinite(low)){model.position.y+=g.position.y-low;model.updateMatrixWorld(true)}
+    }
+   }
+   // Add the respectful waist bow after the idle clip, before hand IK; feet stay planted.
+   const memorialBow=Number(g.userData.memorialBow)||0
+   if(memorialBow>0){
+    const axis=new T.Vector3(1,0,0).applyQuaternion(g.quaternion)
+    for(const [name,weight] of [['spine_01',.45],['spine_02',.35],['spine_03',.2],['Head',.2]] as const){
+     const bone=model.getObjectByName(name);if(!bone?.parent)continue
+     memorialRest.set(bone,bone.quaternion.clone())
+     const world=bone.getWorldQuaternion(new T.Quaternion()).premultiply(new T.Quaternion().setFromAxisAngle(axis,memorialBow*weight))
+     bone.quaternion.copy(bone.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(world));bone.updateMatrixWorld(true)
     }
    }
    reachW=T.MathUtils.lerp(reachW,reachTarget||(gripL&&gripR)||raised?1:0,Math.min(1,dt*8));ik(reachW)

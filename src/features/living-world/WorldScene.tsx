@@ -1,3 +1,5 @@
+import type {MemorialRitual} from './memorialRitual'
+import type {MemorialPose} from './r2/memorialOfferings3d'
 import {playerRigOptions,type PlayerCharacter} from './playerCharacter'
 import { roomName } from './worldJourneyGuide'
 import {useEffect,useLayoutEffect,useRef} from 'react'
@@ -23,7 +25,7 @@ import {createModelViewerCamera} from './modelViewerCamera'
 import {createChronoMascot,type ChronoCompanionInput} from './r2/chronoMascot'
 
 const gripOf=(a:unknown)=>(a as {grip?:(l:THREE.Vector3|null,r:THREE.Vector3|null)=>void}).grip
-type Props={playerCharacter?:PlayerCharacter;chronoCue?:boolean;kitchenLidOpen?:boolean;guideTarget?:string;guideLabel?:string;modelView?:ModelView;atmosphere?:AtmospherePhase;selectedTarget?:string;passageMotion?:{id:string;phase:string;token:number};onPassageComplete?:()=>void;completed?:string[];onImpact?:()=>void;onPartnerImpact?:()=>void;proof?:boolean;departing?:boolean;controlsActive?:boolean;view?:'walk'|'xray';onReady?:(zone:Shell['zone'])=>void;shell:Shell;rice:number;a04Phase?:A04Phase;working:boolean;airConfirmed:boolean;structureConfirmed:boolean;linkMode:boolean;path:string[];pairs:string[][];talk?:string|null;hatch?:string;firstPerson?:boolean;p2?:string;p2Era?:string|null;onBusy:(busy:boolean)=>void;onMove:(p:Point)=>void;onWalk?:(p:Point)=>void;onPick:(id:string)=>void;onFailure:()=>void}
+type Props={memorialRitual?:MemorialRitual;onMemorialComplete?:(token:number)=>void;playerCharacter?:PlayerCharacter;chronoCue?:boolean;kitchenLidOpen?:boolean;guideTarget?:string;guideLabel?:string;modelView?:ModelView;atmosphere?:AtmospherePhase;selectedTarget?:string;passageMotion?:{id:string;phase:string;token:number};onPassageComplete?:()=>void;completed?:string[];onImpact?:()=>void;onPartnerImpact?:()=>void;proof?:boolean;departing?:boolean;controlsActive?:boolean;view?:'walk'|'xray';onReady?:(zone:Shell['zone'])=>void;shell:Shell;rice:number;a04Phase?:A04Phase;working:boolean;airConfirmed:boolean;structureConfirmed:boolean;linkMode:boolean;path:string[];pairs:string[][];talk?:string|null;hatch?:string;firstPerson?:boolean;p2?:string;p2Era?:string|null;onBusy:(busy:boolean)=>void;onMove:(p:Point)=>void;onWalk?:(p:Point)=>void;onPick:(id:string)=>void;onFailure:()=>void}
 type Label={id:string;object:THREE.Object3D;element:HTMLElement;actor?:boolean;text:string}
 export default function WorldScene(props:Props){
  const host=useRef<HTMLDivElement>(null),live=useRef(props)
@@ -252,7 +254,7 @@ export default function WorldScene(props:Props){
     if(npc&&npc===rigNpc&&R){R.updateStationGuardian(rigNpc,s.position,p.talk??null,dt)}
     else if(npc){const talking=p.talk==='KHA'||p.talk==='MACHINE';npcFacing.set(s.position[0],0,s.position[1]);const want=talking?Math.atan2(npcFacing.x-npc.g.position.x,npcFacing.z-npc.g.position.z):.5;npc.g.rotation.y+=(want-npc.g.rotation.y)*Math.min(1,dt*4);npc.g.position.y=reduced?0:Math.sin(t*1.6)*.008
      npc.reach(p.talk==='MACHINE'||(talking&&!reduced&&Math.sin(t*1.2)>.3)?new THREE.Vector3(0,1.4,-1.05):null)}
-    env?.update(t,dt,{reduced,kitchenLidOpen:p.kitchenLidOpen,working:p.working||!!p.departing,active:p.departing?'MACHINE':p.talk??null,hatch:p.hatch,p2:p.p2,p2Era:p.p2Era,completed:p.completed,selectedTarget:p.selectedTarget,hidden:document.hidden,player:p.passageMotion?null:s.position,heading:s.heading,atmosphere:p.atmosphere,modelView:p.modelView})
+    env?.update(t,dt,{reduced,memorialRitual:p.memorialRitual,kitchenLidOpen:p.kitchenLidOpen,working:p.working||!!p.departing,active:p.departing?'MACHINE':p.talk??null,hatch:p.hatch,p2:p.p2,p2Era:p.p2Era,completed:p.completed,selectedTarget:p.selectedTarget,hidden:document.hidden,player:p.passageMotion?null:s.position,heading:s.heading,atmosphere:p.atmosphere,modelView:p.modelView})
     // Q1 hatch: kneel and sweep, lift the lid with both hands, then crawl down into the shaft (S1 only, rigged Avatar).
     if(zone==='S1'&&R){const rig=avatar as unknown as {setIdle?:(c:string)=>void;setCrouch?:(b:boolean)=>void;reach:(v:THREE.Vector3|null)=>void},h=p.hatch??'HIDDEN',busy=h==='SWEEPING'||h==='OPENING'
      const atHatch=['SWEEPING','REVEALED','OPENING','OPEN','DESCENDING'].includes(h)&&Math.hypot(hatchAt.x-s.position[0],hatchAt.z-s.position[1])<1.6
@@ -396,6 +398,17 @@ export default function WorldScene(props:Props){
     renderer.domElement.dataset.passageMotion=JSON.stringify({visible:motionVisible,id:travel.id,phase:travel.phase,progress:+k.toFixed(3),position:avatar.g.position.toArray(),heading:avatar.g.rotation.y,rig:surfaceHatch||levelHatch?(squeezing?'Crouch_Idle_Loop':'Crouch_Fwd_Loop'):'Crouch_Fwd_Loop + per-hand rail grip IK',truth:'THEMATIC_SCENE'})
     if(k===1&&!passageReported){passageReported=true;requestAnimationFrame(()=>live.current.onPassageComplete?.())}
    }else{passageKey='';delete renderer.domElement.dataset.passageMotion;if(gripping){gripOf(avatar)?.(null,null);gripping=false}}
+   if(zone==='S5'){
+    const pose=(env as {ritualPose?:()=>MemorialPose|null}|null)?.ritualPose?.()
+    avatar.g.userData.memorialBow=pose?.frame.bow??0
+    if(pose){
+     avatar.g.rotation.y=['PRESENT','BOW'].includes(pose.frame.stage)?Math.atan2(-s.position[0],-13.2-s.position[1]):Math.atan2(pose.center.x-s.position[0],pose.center.z-s.position[1])
+     avatar.reach(null);gripOf(avatar)?.(pose.left,pose.right)
+     renderer.domElement.dataset.memorialRitual=JSON.stringify(scene.userData.memorialRitual)
+     if(pose.frame.done&&!p.memorialRitual?.paused&&avatar.g.userData.memorialCompletedToken!==pose.token){avatar.g.userData.memorialCompletedToken=pose.token;requestAnimationFrame(()=>live.current.onMemorialComplete?.(pose.token))}
+    }else{gripOf(avatar)?.(null,null);delete renderer.domElement.dataset.memorialRitual}
+    renderer.domElement.dataset.memorialOfferings=JSON.stringify(scene.userData.memorialOfferings??[])
+   }
    R?.tickRigActors(dt,reduced);R?.tickFlora(t,reduced)
    // Keep kitchen readability light outside the torso. The old 20 cm offset
    // put a point light inside clothing, producing pale shoulder/chest patches.
@@ -415,6 +428,7 @@ export default function WorldScene(props:Props){
      const look=station.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.22,0))
      const side=s.intent==='MEMORIAL_BOOK'||s.intent==='MEMORIAL_QUIET'?-1.3:camera.aspect<1?1.55:1.15
      const want=s.intent==='MEMORIAL_HALL'?new THREE.Vector3(.65,3.15,-7.35):look.clone().add(new THREE.Vector3(side,.95,2.35))
+     if(p.memorialRitual){look.set(s.position[0]*.4,2.3,-11);want.set(s.position[0]+(camera.aspect<1?1.2:2),3,s.position[1]+(camera.aspect<1?4.1:2.5))}
      controls.target.lerp(look,Math.min(1,dt*3))
      camera.position.lerp(want,Math.min(1,dt*3))
     }

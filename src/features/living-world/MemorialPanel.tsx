@@ -24,15 +24,15 @@ export function MemorialPanel({checkpoint,pending,available,epilogueReturned=fal
   {!available && <p role="status">Hoạt động chưa được mở trên môi trường này. Bạn vẫn có thể tham quan và rời đi.</p>}
   <p className="lw-small">Các nghi thức đều tự nguyện, không tính điểm hay phần thưởng.</p>
   {choosing && <div className="lw-targets">
-   <button disabled={!available} onClick={()=>onChange({choice:'FLOWERS',phase:'SELECTED'})}>Chọn hoa</button>
+   <button disabled={!available} onClick={()=>onChange({choice:'FLOWERS',phase:'SELECTED'})}>Chọn hoa sen</button>
    <button disabled={!available} onClick={()=>onChange({choice:'FRUIT',phase:'SELECTED'})}>Chọn quả</button>
    <button disabled={!available} onClick={()=>onChange({choice:'INCENSE',phase:'SELECTED'})}>Chọn hương</button>
    <button disabled={!available} onClick={()=>onChange({choice:'QUIET',phase:'REFLECTING'})}>Dành một khoảng yên lặng</button>
    <button onClick={onClose}>Tiếp tục tham quan</button>
   </div>}
   {checkpoint?.phase === 'SELECTED' && <>
-   <p role="status">{checkpoint.choice === 'FLOWERS' ? 'Chạm bó hoa trên bàn để đặt hoa.' : checkpoint.choice === 'FRUIT' ? 'Chạm bàn dâng quả để đặt đĩa quả.' : 'Chạm lư hương để tiếp tục nghi thức.'}</p>
-   {onOffer && <button onClick={onOffer}>{checkpoint.choice === 'FLOWERS' ? 'Đặt hoa tại bàn tưởng niệm' : checkpoint.choice === 'FRUIT' ? 'Đặt quả tại bàn tưởng niệm' : 'Thắp hương tại lư hương'}</button>}
+   <p role="status">{checkpoint.choice === 'FLOWERS' ? 'Đến bàn hoa để cắm sen vào bình và kính dâng.' : checkpoint.choice === 'FRUIT' ? 'Chạm bàn dâng quả để đặt đĩa quả.' : 'Chạm lư hương để tiếp tục nghi thức.'}</p>
+   {onOffer && <button onClick={onOffer}>{checkpoint.choice === 'FLOWERS' ? 'Cắm sen và dâng bình hoa' : checkpoint.choice === 'FRUIT' ? 'Đặt quả tại bàn tưởng niệm' : 'Châm hương, cúi lạy và cắm hương'}</button>}
   </>}
   {checkpoint?.phase === 'OFFERED' && <>
    <p role="status">{context.phaseOutcome}</p>
