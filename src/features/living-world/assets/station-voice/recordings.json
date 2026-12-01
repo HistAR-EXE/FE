@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "file": "tram_01_chao_mung.mp3",
+    "sha256": "826db805109fb2ce251bba0535eadc70026c1b1984f74e36334e89418f880257",
+    "bytes": 251013
+  },
+  {
+    "id": 2,
+    "file": "tram_02_gioi_thieu_an_mien.mp3",
+    "sha256": "a04b80b3f77d36ed6e54507c61fd5ab8813a63be7cf5f72b7f879efc12c84718",
+    "bytes": 164133
+  },
+  {
+    "id": 3,
+    "file": "tram_03_huong_dan_di_chuyen.mp3",
+    "sha256": "6979a061a81f617adcbeb85cf760a51c3d24aa96e5dacddbc3e9245841f4f0bf",
+    "bytes": 216213
+  },
+  {
+    "id": 4,
+    "file": "tram_04_mo_co_may.mp3",
+    "sha256": "5f42ba5344e95e2e9a66aa15a08b2038f4508f828e0332c91d0146ab2c3a96a9",
+    "bytes": 189861
+  },
+  {
+    "id": 5,
+    "file": "tram_05_goi_y_diem_den.mp3",
+    "sha256": "afb2c0a8eb8c41df0e9ef4364638b4f90952e31c0661b5b917e3615631e1397c",
+    "bytes": 244533
+  },
+  {
+    "id": 6,
+    "file": "tram_06_goi_y_loi_xuong_dia_dao.mp3",
+    "sha256": "50cc590c7bbd823e6c176e193ab41c22f86ca544560c43c2fd3bda9e0dbc381c",
+    "bytes": 217293
+  },
+  {
+    "id": 7,
+    "file": "tram_07_gioi_thieu_diem_tuong_niem.mp3",
+    "sha256": "7ea78210261246c366804ea272a3be353f570290654895e4cd8b2d189bcb3b05",
+    "bytes": 232869
+  },
+  {
+    "id": 8,
+    "file": "tram_08_chao_don_quay_lai.mp3",
+    "sha256": "6ebc1cd7ac81ed0ad4b90a1cae3afed51921b352f50b4d36ad26510226e43bd3",
+    "bytes": 170325
+  }
+]

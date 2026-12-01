@@ -363,7 +363,8 @@ test('billing keeps its page within narrow mobile viewports', async ({ page }) =
   }
 })
 
-test('all admin pages use the landing palette and remain readable at desktop and mobile widths', async ({ page }, testInfo) => {
+for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844], ['mobile-small', 320, 720]] as const) {
+test(`all admin pages use the landing palette and remain readable at ${viewport} width`, async ({ page }, testInfo) => {
   test.setTimeout(180_000)
   const routes = [
     ['dashboard', '/admin'],
@@ -377,12 +378,12 @@ test('all admin pages use the landing palette and remain readable at desktop and
     ['audit', '/admin/audit'],
   ] as const
 
-  for (const [viewport, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844], ['mobile-small', 320, 720]] as const) {
     await page.setViewportSize({ width, height })
     for (const [name, route] of routes) {
       await page.goto(route, { waitUntil: 'domcontentloaded' })
       const shell = page.locator('.admin-console')
-      await expect(shell).toBeVisible()
+      // Each hard navigation loads the lazy admin route on a cold Vite server.
+      await expect(shell).toBeVisible({ timeout: 30_000 })
       if (viewport === 'mobile' && name === 'dashboard') {
         await page.getByRole('button', { name: 'Tìm trang quản trị' }).click()
         await expect(page.getByRole('dialog', { name: 'Điều hướng nhanh' })).toBeVisible()
@@ -410,5 +411,5 @@ test('all admin pages use the landing palette and remain readable at desktop and
       expect(await page.evaluate(() => document.documentElement.scrollWidth), `${route} ${viewport} horizontal overflow`).toBeLessThanOrEqual(width + 1)
       await page.screenshot({ path: testInfo.outputPath(`${viewport}-${name}.png`), animations: 'disabled' })
     }
-  }
 })
+}

@@ -28,6 +28,9 @@ const graph = {
 }
 
 export async function seedAdminSession(page: Page, role = 'ADMIN') {
+  // Admin contracts use the supported fallback fonts, without depending on
+  // Google's availability or leaving document.fonts.ready pending in CI.
+  await page.route(/^https:\/\/fonts\.(?:googleapis|gstatic)\.com\//, route => route.abort())
   await page.addInitScript(({ role, storageKeys, token }) => {
     for (const [key, value] of Object.entries({
       [storageKeys.token]: token,

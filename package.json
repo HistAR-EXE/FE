@@ -62,7 +62,8 @@
     "test:chat-voice": "node scripts/chat-voice.test.cjs",
     "test:chat-call:browser": "node scripts/chat-call-browser.mjs",
     "test:chat-call:visuals": "node scripts/chat-call-visuals.test.cjs",
-    "test:chat-mouth-sync": "node scripts/chat-mouth-sync.test.cjs"
+    "test:chat-mouth-sync": "node scripts/chat-mouth-sync.test.cjs",
+    "test:station-narration": "node --import tsx --test scripts/station-narration.test.mjs scripts/station-audio-assets.test.mjs scripts/forest-narration.test.mjs"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.1.1",

@@ -37,6 +37,9 @@ jobs:
       - name: Source admin tests
         run: npm run test:admin
 
+      - name: World narration contracts
+        run: npm run test:station-narration
+
       - name: Heritage Studio contracts
         run: npm run test:heritage-studio
 
