@@ -50,6 +50,8 @@ timeout and failure report.
   cancellation, existing forest narration, exact MP3 integrity.
 - `node scripts/station-narration.browser.mjs`: actual MP3 decoding/playback,
   music ducking, pause/resume, contextual cues, travel cancellation and return.
+- `node scripts/station-briefing-cancel.browser.mjs`: closing the machine via
+  safe-position recovery cancels the trip and ignores late audio ended events.
 - `npm run ci`, `npm run test:admin`, `npm audit --audit-level=high`.
 - Playwright projects `admin-ui`, `admin-e2e`, and `heritage-studio`.
 

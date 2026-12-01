@@ -33,7 +33,7 @@ try{
  await page.getByRole('button',{name:'Menu',exact:true}).click()
  await expect.poll(()=>page.evaluate(()=>window.__stationTracks.filter(a=>!a.paused&&a.src.includes('tram_')).length)).toBe(0)
  await page.getByRole('button',{name:'Đóng menu',exact:true}).click();await played(1)
- await endVoices();await page.locator('canvas').focus();await page.keyboard.down('w');await page.waitForTimeout(1800);await page.keyboard.up('w');await played(3)
+ await endVoices();await page.locator('canvas').focus();await page.keyboard.down('s');await page.waitForTimeout(1800);await page.keyboard.up('s');await played(3)
  await endVoices();await relocate([-2,0]);await played(2)
  await endVoices();await relocate([0,0]);await played(4)
  await page.locator('canvas').focus();await page.keyboard.press('e')
