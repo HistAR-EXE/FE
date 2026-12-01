@@ -12,9 +12,11 @@ The former scene rendered only the current choice and immediately marked it offe
 
 ## Verification
 
-- 14 frontend memorial/state/inscription/journal tests passed; TypeScript, targeted ESLint and production build passed.
+- 15 frontend memorial/state/inscription/journal tests passed; TypeScript, targeted ESLint and production build passed.
 - Desktop male and mobile female/reduced-motion browser runs passed all three ceremonies, lighting-before-bowing-before-placement, cancellation, accumulation and reload. The production build was exercised locally. Screenshots and results: workspace `docs/memorial-ritual-2026-12-01/`.
-- Backend `MemorialOfferingsTest` (2 tests) and the focused WorldCore service persistence/replay/no-reward contract (1 test) passed against isolated H2. No production database was used.
+- Backend `MemorialOfferingsTest` (2 tests) and the focused WorldCore service persistence/replay/no-reward contract (1 test) passed against isolated H2. No production database was used. Re-ran the same three checks after fast-forwarding the ten teammate commits on master.
+
+The ceremony clock uses monotonic elapsed time rather than the movement delta capped by the renderer. A slow-renderer regression covers four frames per second; menu/visibility revisions reset the clock anchor to avoid hidden-time catch-up.
 
 Frontend browser regression: `BEN_DUOC_URL=http://127.0.0.1:<port> node scripts/memorial-ritual.browser.mjs`.
 Account persistence requires the companion BE update to `MemorialOfferings` and `WorldService`; deploy both repositories.

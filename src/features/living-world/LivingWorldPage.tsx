@@ -267,6 +267,7 @@ function InternalWorldPage({presentation}:{presentation:'standalone'|'product'})
  useEffect(()=>{const change=()=>setVisibility(document.visibilityState);document.addEventListener('visibilitychange',change);return()=>document.removeEventListener('visibilitychange',change)},[])
  const surfaceVisits=useSurfaceVisits(user?.id??'guest',shell.zone,presentationOwner===(user?.id??'guest')&&!bootLoading&&!transfer&&(fallback||readyZone===shell.zone))
  const [raidMuted,setRaidMuted]=useState(false),[voiceActive,setVoiceActive]=useState(false),raidPhaseRef=useRef('CALM')
+ useEffect(()=>{setMemorialRitual(current=>current?{...current,clockRevision:(current.clockRevision??0)+1}:undefined)},[visibility,menu])
  const raidPaused=characterPickerOpen||storyOpen||!!modelView||bootLoading||menu||!!routePrompt||memorialOpen||memorialBookOpen||panel!=='WORLD'||visibility!=='visible'||!!transfer
  const raid=useForestRaid({active:shell.zone==='S1',ready:fallback||readyZone===shell.zone,paused:raidPaused,onReturn:()=>{
   routeEpoch.current++;passageWait.current?.();passageWait.current=null;pendingDoor.current=null;pendingHatch.current=false;hatchEntryPermit.current=false

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type {Kit} from '../../time-portal/tunnel3d/kit'
-import {ritualSample,type MemorialRitual,type OfferingChoice,type RitualSample} from '../memorialRitual'
+import {ritualSample,stepRitualClock,type RitualClock,type MemorialRitual,type OfferingChoice,type RitualSample} from '../memorialRitual'
 import {benDuocHeight} from '../benDuocLayout'
 import {mergeStaticDescendants} from '../worldBatching'
 
@@ -60,12 +60,13 @@ export function createMemorialOfferings(scene:T.Scene,kit:Kit) {
  const ctx=canvas.getContext('2d')!,gradient=ctx.createRadialGradient(32,32,0,32,32,32);gradient.addColorStop(0,'rgba(223,219,209,.45)');gradient.addColorStop(1,'rgba(223,219,209,0)');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64)
  const map=kit.track(new T.CanvasTexture(canvas))
  const smoke=Array.from({length:8},()=>{const sprite=new T.Sprite(kit.track(new T.SpriteMaterial({map,transparent:true,depthWrite:false})));sprite.name='MEMORIAL_INCENSE_SMOKE';scene.add(sprite);return sprite})
- let token:number|null=null,elapsed=0,pose:MemorialPose|null=null
+ let token:number|null=null,clock:RitualClock|undefined,pose:MemorialPose|null=null
  const final:Record<OfferingChoice,T.Vector3>={FLOWERS:new T.Vector3(-2,1.30,-9),FRUIT:new T.Vector3(2,1.30,-9),INCENSE:new T.Vector3(0,1.28,-9.8)}
- return {pose:()=>pose,update(time:number,dt:number,input:{ritual?:MemorialRitual;offerings:OfferingChoice[];player?:[number,number]|null;reduced:boolean;hidden?:boolean}){
+ return {pose:()=>pose,update(time:number,input:{ritual?:MemorialRitual;offerings:OfferingChoice[];player?:[number,number]|null;reduced:boolean;hidden?:boolean}){
   const ritual=input.ritual
-  if(ritual?.token!==token){token=ritual?.token??null;elapsed=0}
-  if(ritual&&!ritual.paused&&!input.hidden)elapsed+=Math.max(0,Math.min(dt,.1))
+  if(ritual?.token!==token){token=ritual?.token??null;clock=undefined}
+  clock=stepRitualClock(clock,time,!!ritual?.paused||!!input.hidden,ritual?.clockRevision??0)
+  const elapsed=clock.elapsed
   const frame=ritual?ritualSample(ritual.choice,elapsed,input.reduced):null
   pose=null
   for(const choice of Object.keys(groups) as OfferingChoice[]){placed[choice].position.copy(final[choice]);placed[choice].visible=input.offerings.includes(choice);groups[choice].position.copy(final[choice]);groups[choice].rotation.set(0,0,0);groups[choice].visible=false}

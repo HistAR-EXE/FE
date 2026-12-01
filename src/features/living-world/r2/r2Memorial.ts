@@ -36,8 +36,8 @@ export function buildMemorial(scene:T.Scene,kit:Kit,renderer?:T.WebGLRenderer):Z
 
  return {floor,heightAt:benDuocHeight,targets:{MEMORIAL_HALL:hall,MEMORIAL_READ:stele,MEMORIAL_FLOWERS:flowers,MEMORIAL_FRUIT:fruits,MEMORIAL_INCENSE:urn,MEMORIAL_QUIET:bench,MEMORIAL_BOOK:book,MEMORIAL_TOWER:tower,MEMORIAL_GATE:gate},
   endpoints:new Map(),pipes:[],links:[],camera:{position:[10,8,16],target:[0,2.7,-4],min:2,max:32,polar:1.5},hands:()=>gifts.pose()?.center??null,ritualPose:gifts.pose,
-  update:(time,delta,state)=>{
+  update:(time,_delta,state)=>{
    if(!state.reduced&&!state.hidden){const angle=time*.13;guests[0].g.position.set(-6.5+Math.sin(angle)*.5,0,-1+Math.cos(angle)*1.2);guests[0].g.rotation.y=Math.atan2(Math.cos(angle)*.5,-Math.sin(angle)*1.2)}
-   gifts.update(time,delta,{ritual:state.memorialRitual,offerings:offeringChoices.filter(choice=>state.completed?.includes('MEMORIAL_GIFT_'+choice)),player:state.player,reduced:state.reduced,hidden:state.hidden})
+   gifts.update(time,{ritual:state.memorialRitual,offerings:offeringChoices.filter(choice=>state.completed?.includes('MEMORIAL_GIFT_'+choice)),player:state.player,reduced:state.reduced,hidden:state.hidden})
   }}
 }

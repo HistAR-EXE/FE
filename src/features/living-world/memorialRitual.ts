@@ -2,7 +2,12 @@ import type {MemorialCheckpoint} from './memorialExperience'
 
 export const offeringChoices = ['FLOWERS','FRUIT','INCENSE'] as const
 export type OfferingChoice = typeof offeringChoices[number]
-export type MemorialRitual = {choice:OfferingChoice;token:number;paused?:boolean}
+export type MemorialRitual = {choice:OfferingChoice;token:number;paused?:boolean;clockRevision?:number}
+export type RitualClock={elapsed:number;last:number;revision:number}
+export function stepRitualClock(previous:RitualClock|undefined,time:number,paused:boolean,revision:number):RitualClock {
+ const delta=previous&&previous.revision===revision&&!paused?Math.max(0,Math.min(1,time-previous.last)):0
+ return {elapsed:(previous?.elapsed??0)+delta,last:time,revision}
+}
 export type RitualStage = 'TAKE'|'LIGHT'|'ARRANGE'|'PRESENT'|'BOW'|'PLACE'|'DONE'
 const smooth = (x:number) => {const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)}
 

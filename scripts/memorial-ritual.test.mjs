@@ -1,6 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ritualSample,mergeMemorialOfferings,memorialOfferings} from '../src/features/living-world/memorialRitual.ts'
+import {ritualSample,mergeMemorialOfferings,memorialOfferings,stepRitualClock} from '../src/features/living-world/memorialRitual.ts'
+
+test('ceremony uses elapsed time on slow renderers and never catches up hidden/menu time',()=>{
+ let clock=stepRitualClock(undefined,0,false,0)
+ for(let i=1;i<=40;i++)clock=stepRitualClock(clock,i*.25,false,0)
+ assert.equal(clock.elapsed,10)
+ clock=stepRitualClock(clock,100,true,1)
+ clock=stepRitualClock(clock,200,false,2)
+ assert.equal(clock.elapsed,10)
+})
 
 test('incense is picked up, lit, respectfully bowed with, then planted',()=>{
  const stages=[0,2.5,4,6,8,10].map(t=>ritualSample('INCENSE',t).stage)
