@@ -46,7 +46,7 @@ test('personal details round-trip as trimmed strings and empty values clear them
   assert.throws(() => validateProfileDetails({ dateOfBirth: '2001-02-29' }), /Ngày sinh/)
 })
 test('avatar images remount when the URL changes so an earlier load error cannot hide the new avatar', () => {
-  assert.match(readFileSync('src/components/layout/SideNavAccount.tsx', 'utf8'), /key=\{avatar\}\s+src=\{avatar\}/)
+  assert.match(readFileSync('src/components/ui/UserAvatar.tsx', 'utf8'), /key=\{key\} src=\{src\}/)
   const form = readFileSync('src/features/profile/ProfileEditForm.tsx', 'utf8')
   assert.match(form, /uploadAvatar\(avatarFile\)[\s\S]*updateMe\(payload\)/)
   assert.match(form, /onError=\{\(\) => setFailedPreview\(previewSrc\)\}/)

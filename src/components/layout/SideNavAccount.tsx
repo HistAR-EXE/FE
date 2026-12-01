@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../shared/auth/useAuth'
-import { useUserAvatar } from '../../shared/auth/useUserAvatar'
+import { UserAvatar } from '../ui/UserAvatar'
 import { isAdmin, isTeacher } from '../../shared/auth/types'
 import { MaterialIcon } from '../ui/MaterialIcon'
 
@@ -23,7 +23,6 @@ export function SideNavAccount({
     placement?: 'sidebar' | 'header'
 }) {
     const { user, isAuthenticated, logout } = useAuth()
-    const avatar = useUserAvatar()
     const { pathname } = useLocation()
     const navigate = useNavigate()
     const [open, setOpen] = useState(false)
@@ -193,18 +192,7 @@ export function SideNavAccount({
                 }
             >
         <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#FDC908] bg-gradient-to-br from-[#0353B8] to-[#0275FB] font-black text-white shadow-xs">
-          {user.displayName.trim().slice(0, 1).toUpperCase() || 'T'}
-            <img
-                // A new key remounts the image when the avatar changes, so a
-                // previous load error (display:none) does not hide the new one.
-                key={avatar}
-                src={avatar}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover"
-                onError={(event) => {
-                    event.currentTarget.style.display = 'none'
-                }}
-            />
+          <UserAvatar className="h-full w-full" />
         </span>
                 {!compact && !header && (
                     <>

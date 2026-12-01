@@ -12,7 +12,7 @@ export type AuthContextValue = {
   loginWithGoogle: (idToken: string) => Promise<AuthUser>
   acceptSession: (payload: AuthPayload) => AuthUser
   logout: () => void
-  updateUser: (patch: Partial<AuthUser>) => void
+  updateUser: (patch: Partial<AuthUser>, expectedUserId?: string) => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

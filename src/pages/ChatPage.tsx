@@ -1,10 +1,10 @@
+import { UserAvatar } from '../components/ui/UserAvatar'
 // src/pages/ChatPage.tsx
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AppLayout } from '../components/layout/AppLayout'
 import { MaterialIcon } from '../components/ui/MaterialIcon'
 import { Button } from '../components/ui/Button'
-import { images } from '../assets/images'
 import { resolveMediaUrl } from '../shared/config/env'
 import { chatApi, normalizeChatSources, type ChatMessage, type ChatSource } from '../features/chat/api'
 import { emitEvent } from '../lib/pilotEvents'
@@ -1313,7 +1313,7 @@ export function ChatPage() {
                                         {showMascot && !isUser ? (
                                             <img src={MASCOT_STILL} alt={m.role} className="h-full w-full object-contain drop-shadow" />
                                         ) : (
-                                            <img alt={m.role} className="w-full h-full object-cover" src={isUser ? images.chatUserAvatar : resolveMediaUrl(displayProfile.avatar)} />
+                                            <>{isUser ? <UserAvatar className="h-full w-full" /> : <img alt={m.role} className="w-full h-full object-cover" src={resolveMediaUrl(displayProfile.avatar)} />}</>
                                         )}
                                     </div>
 

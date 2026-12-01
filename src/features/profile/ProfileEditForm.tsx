@@ -56,7 +56,7 @@ export function ProfileEditForm({ profile, onSaved, onCancel }: Props) {
         orgId: saved.orgId,
         orgSubscription: saved.orgSubscription,
         emailVerified: saved.emailVerified,
-      })
+      }, profile.id)
       onSaved(saved)
       showToast({ message: 'Đã cập nhật hồ sơ', type: 'success' })
     } catch (err) {

@@ -208,9 +208,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }
 
-  const updateUser = useCallback((patch: Partial<AuthUser>) => {
+  const updateUser = useCallback((patch: Partial<AuthUser>, expectedUserId?: string) => {
     setUser((current) => {
-      if (!current) return current
+      if (!current || (expectedUserId && current.id !== expectedUserId)) return current
       const next: AuthUser = { ...current, ...patch }
       if (current.id !== next.id) clearAdminDrafts(current.id)
       persistUserSession(next)

@@ -1,5 +1,6 @@
+import { profileIdentityPatch } from '../features/profile/profileIdentity'
 // src/pages/ProfilePage.tsx
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AppLayout } from '../components/layout/AppLayout'
 import { useAuth } from '../shared/auth/useAuth'
@@ -47,9 +48,14 @@ export function ProfilePage() {
 }
 
 function ProfileWorkspace({ userId }: { userId: string }) {
+    const {user,updateUser}=useAuth()
     const identity = useProfileResource(userId, profileApi.me)
     const overview = useProfileResource(`${userId}:overview`, profileApi.overview)
     const [savedProfile, setSavedProfile] = useState<ProfileMe | null>(null)
+    useEffect(()=>{
+        const patch=profileIdentityPatch(user,savedProfile||identity.data)
+        if(patch)updateUser(patch,userId)
+    },[user,savedProfile,identity.data,updateUser,userId])
     const [tab, setTab] = useState(0)
     const buttons = useRef<Array<HTMLButtonElement | null>>([])
 
